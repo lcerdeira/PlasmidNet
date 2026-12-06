@@ -24,6 +24,9 @@ def api_docs():
             "/api/typing?inc=<inc_group>": "Get plasmids by Inc group",
             "/api/typing/mobility": "Mobility distribution",
             "/api/taxonomy?genus=<genus>": "Get plasmids by genus",
+            "/api/pling/<accession>": "pling community and subcommunity of a plasmid",
+            "/api/pling?community=<n>&subcommunity=<m>": "Plasmids in a pling community or subcommunity",
+            "/api/pling/stats": "pling clustering summary",
             "/api/stats": "Database summary statistics",
         },
     })
@@ -152,8 +155,8 @@ def get_taxonomy():
         where.append("t.TAXONOMY_genus LIKE ?")
         params.append(f"%{genus}%")
     if species:
-        where.append("t.TAXONOMY_species LIKE ?")
-        params.append(f"%{species}%")
+        where.append("REPLACE(t.TAXONOMY_species, '_', ' ') LIKE ?")
+        params.append(f"%{species.replace('_', ' ')}%")
 
     if not where:
         return jsonify({"error": "Provide ?genus= or ?species= parameter"}), 400
@@ -175,6 +178,40 @@ def top_genera():
     """Top genera with counts."""
     limit = min(int(request.args.get("limit", 20)), 50)
     return jsonify(db.top_genera(limit))
+
+
+@api_bp.route("/pling/stats")
+def pling_stats():
+    """pling clustering summary."""
+    data = db.pling_stats()
+    if not data:
+        return jsonify({"error": "pling clusters are not loaded"}), 404
+    return jsonify(data)
+
+
+@api_bp.route("/pling/<accession>")
+def pling_for_plasmid(accession):
+    """pling community and subcommunity of one plasmid."""
+    data = db.pling_info(accession)
+    if not data:
+        return jsonify({"error": f"No pling assignment for {accession}"}), 404
+    return jsonify(data)
+
+
+@api_bp.route("/pling")
+def pling_members():
+    """Plasmids in a pling community (optionally one subcommunity)."""
+    try:
+        community = int(request.args["community"])
+        sub = request.args.get("subcommunity")
+        sub = int(sub) if sub not in (None, "") else None
+        limit = min(int(request.args.get("limit", 100)), 500)
+    except (KeyError, ValueError):
+        return jsonify({"error": "Provide ?community=<integer> "
+                                 "(and optionally &subcommunity=<integer>)"}), 400
+    rows = db.pling_members(community, sub, limit)
+    return jsonify({"community": community, "subcommunity": sub,
+                    "count": len(rows), "results": rows})
 
 
 @api_bp.route("/stats")

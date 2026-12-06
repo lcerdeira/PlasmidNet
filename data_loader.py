@@ -231,20 +231,49 @@ def build_amr_data():
 NCBI_EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 
 
+def _prune_genbank_cache(max_files: int = 300):
+    """Delete expired GenBank cache files, and the oldest beyond max_files."""
+    try:
+        files = sorted(CACHE_DIR.glob("gb_*.json"), key=lambda f: f.stat().st_mtime)
+        now = time.time()
+        expired = [f for f in files if now - f.stat().st_mtime > CACHE_TTL]
+        keep = [f for f in files if f not in expired]
+        for f in expired + keep[:max(0, len(keep) - max_files)]:
+            f.unlink(missing_ok=True)
+    except OSError as e:
+        logger.warning(f"GenBank cache pruning failed: {e}")
+
+
 def _fetch_genbank_text(accession: str):
-    """Fetch and cache raw GenBank flat file text from NCBI."""
+    """Fetch and cache the GenBank flat file of an accession from NCBI.
+
+    ``gbwithparts`` is requested so that RefSeq records (``NZ_...``), which
+    NCBI otherwise returns as a CONTIG pointer with no sequence, come back
+    with their full sequence and features.
+    """
     cache_name = f"gb_text_{accession.replace('.', '_')}"
     if _is_cache_valid(cache_name):
-        return _read_cache(cache_name)
+        cached = _read_cache(cache_name)
+        # Older cache entries were fetched without the sequence.
+        if cached and "\nORIGIN" in cached:
+            return cached
 
     logger.info(f"Fetching GenBank text for {accession} from NCBI...")
+    params = {
+        "db": "nuccore", "id": accession,
+        "rettype": "gbwithparts", "retmode": "text", "tool": "plasmidnet",
+    }
+    api_key = os.environ.get("NCBI_API_KEY")
+    if api_key:
+        params["api_key"] = api_key
     try:
-        resp = requests.get(NCBI_EFETCH, params={
-            "db": "nuccore", "id": accession,
-            "rettype": "gb", "retmode": "text",
-        }, timeout=60)
+        resp = requests.get(NCBI_EFETCH, params=params, timeout=120)
         resp.raise_for_status()
         text = resp.text
+        if not text.lstrip().startswith("LOCUS"):
+            logger.error(f"NCBI returned no GenBank record for {accession}")
+            return None
+        _prune_genbank_cache()
         _write_cache(cache_name, text)
         return text
     except Exception as e:
@@ -299,6 +328,43 @@ def fetch_genbank_full(accession: str) -> dict:
         metadata["gc_overall"] = sum(1 for c in sequence if c in "gcGC") / len(sequence)
         gc_profile = _compute_gc_windows(sequence, metadata.get("length", len(sequence)))
 
+    return {"metadata": metadata, "features": features,
+            "sequence": sequence, "gc_profile": gc_profile}
+
+
+def split_genbank_records(text: str) -> list:
+    """Split a (possibly multi-record) GenBank flat file into its records."""
+    records = []
+    for chunk in re.split(r"^//[ \t]*$", text or "", flags=re.MULTILINE):
+        start = chunk.find("LOCUS")
+        if start >= 0:
+            records.append(chunk[start:].rstrip() + "\n//\n")
+    return records
+
+
+def parse_genbank_text(gb_text: str):
+    """Parse one GenBank record held in memory (an upload or an NCBI fetch).
+
+    Returns {"metadata", "features", "sequence", "gc_profile"}; None when the
+    text has no LOCUS line.  ``metadata["accession"]`` carries the version
+    (``CP000001.1``) when the record has a VERSION line.
+    """
+    metadata = _parse_genbank_header(gb_text or "")
+    if not metadata:
+        return None
+    version = re.search(r"^VERSION\s+(\S+)", gb_text, re.MULTILINE)
+    if version:
+        metadata["accession"] = version.group(1)
+    elif not metadata.get("accession") or metadata["accession"].lower() == "unknown":
+        locus = re.search(r"^LOCUS\s+(\S+)", gb_text, re.MULTILINE)
+        metadata["accession"] = locus.group(1) if locus else ""
+    features = _parse_genbank_cds(gb_text)
+    sequence = _parse_genbank_sequence(gb_text)
+    gc_profile = []
+    if sequence:
+        metadata["length"] = metadata.get("length") or len(sequence)
+        metadata["gc_overall"] = sum(1 for c in sequence if c in "GC") / len(sequence)
+        gc_profile = _compute_gc_windows(sequence, metadata["length"])
     return {"metadata": metadata, "features": features,
             "sequence": sequence, "gc_profile": gc_profile}
 

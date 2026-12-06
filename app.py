@@ -1,10 +1,11 @@
 """
-PlasmidNet Dashboard - Interactive explorer for the PLSDB 2025 plasmid database.
-Built with Dash + Plotly. Deployable on Heroku / AWS free tier.
+PlasmidNet Dashboard - Interactive explorer of complete plasmids from PLSDB
+and NCBI.  Built with Dash + Plotly.
 """
 
 import math
 import os
+import re
 import logging
 
 import dash
@@ -12,10 +13,13 @@ from dash import dcc, html, dash_table, callback, Input, Output, State
 import plotly.express as px
 import plotly.graph_objects as go
 import pandas as pd
-from data_loader import fetch_genbank_full, _fetch_genbank_text, _parse_genbank_sequence
+from data_loader import (fetch_genbank_full, _fetch_genbank_text,
+                         _parse_genbank_sequence, parse_genbank_text,
+                         split_genbank_records)
 import db
 import seq_analysis
 import plasmid_compare
+import amr_harmonize
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -26,9 +30,7 @@ logger = logging.getLogger(__name__)
 logger.info("Loading data from SQLite ...")
 overview = db.overview_stats()
 taxonomy = db.top_genera(20)
-amr = db.amr_gene_counts(30)
-amr_with_class = db.amr_genes_with_class(30)
-amr_classes = db.amr_drug_class_counts()
+amr_h = db.amr_harmonized()
 mob_typing = {
     "rep_types": db.inc_group_counts(20),
     "relaxase_types": db.relaxase_counts(),
@@ -46,7 +48,6 @@ else:
     with open(_corr_cache, "w") as _f:
         _json.dump(correlations, _f)
     logger.info("Built and cached correlations")
-temporal = db.temporal_distribution()
 gc_dist = db.gc_distribution()
 length_dist = db.length_distribution()
 logger.info(f"Loaded {overview['total']:,} plasmids from SQLite")
@@ -192,68 +193,88 @@ def make_taxonomy_chart():
     return fig
 
 
-def make_amr_chart():
-    """Bar chart of top AMR genes coloured by their real drug class from the DB."""
-    if not amr_with_class:
+# One colour per class, the same in every chart.  Classes beyond the eight
+# slots share the neutral "other" colour and are named in the hover text.
+OTHER_SERIES_COLOR = "#9c9c9c"
+AMR_CLASS_COLORS = {
+    "Beta-lactam": "#257de0", "Aminoglycoside": "#f47230",
+    "Sulfonamide": "#00b894", "Tetracycline": "#f2a600",
+    "Trimethoprim": "#ee7fac", "Phenicol": "#008a17",
+    "Quinolone": "#6a4ce2", "Macrolide": "#ec4647",
+}
+METAL_CLASS_COLORS = {
+    "Mercury": "#257de0", "Copper": "#f47230", "Silver": "#00b894",
+    "Tellurium": "#f2a600", "Arsenic": "#ee7fac", "Cadmium": "#008a17",
+    "Nickel": "#6a4ce2",
+}
+QAC_COLOR = "#257de0"
+
+
+def _primary_class(drug_class, palette):
+    """The class a multi-class gene is coloured by: its first class that has
+    a colour slot, else "Other classes"."""
+    for c in drug_class.split("/"):
+        if c in palette:
+            return c
+    return "Other classes"
+
+
+def make_resistance_gene_chart(category, limit=30):
+    """Top genes of one category (antimicrobial, biocide or metal), counted
+    once per plasmid whichever nomenclature annotated them."""
+    genes = amr_h["genes"].get(category, [])[:limit]
+    if not genes:
         return go.Figure()
-    df = pd.DataFrame(amr_with_class)
-    # Normalise class names for display
-    class_map = {
-        "BETA-LACTAM": "Beta-lactam", "AMINOGLYCOSIDE": "Aminoglycoside",
-        "aminoglycoside antibiotic": "Aminoglycoside",
-        "SULFONAMIDE": "Sulfonamide", "sulfonamide antibiotic": "Sulfonamide",
-        "TETRACYCLINE": "Tetracycline", "tetracycline antibiotic": "Tetracycline",
-        "QUATERNARY AMMONIUM": "QAC", "PHENICOL": "Phenicol",
-        "macrolide antibiotic": "Macrolide", "TRIMETHOPRIM": "Trimethoprim",
-        "MERCURY": "Mercury", "COPPER": "Copper", "COPPER/SILVER": "Copper/Silver",
-        "TELLURIUM": "Tellurium", "ARSENIC": "Arsenic",
-        "QUINOLONE": "Quinolone", "fluoroquinolone antibiotic": "Quinolone",
-        "FOSFOMYCIN": "Fosfomycin", "COLISTIN": "Colistin",
-        "GLYCOPEPTIDE": "Glycopeptide",
-    }
-    df["Drug Class"] = df["drug_class"].map(class_map).fillna(df["drug_class"])
-    fig = px.bar(
-        df, x="gene", y="count", color="Drug Class",
-        color_discrete_sequence=px.colors.qualitative.Set2 + px.colors.qualitative.Pastel,
-    )
-    fig.update_layout(
+    df = pd.DataFrame(genes)
+    # CARD names some genes by a full sentence; shorten those on the axis
+    # (the hover text keeps the whole name).
+    df["full_name"] = df["gene"]
+    df["gene"] = [g if len(g) <= 24 else g[:23] + "\u2026" for g in df["gene"]]
+    layout = dict(
         template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
         margin=dict(t=10, b=10, l=10, r=10), height=450,
         xaxis_title="", yaxis_title="Number of Plasmids",
-        xaxis_tickangle=-45, legend=dict(
-            orientation="h", yanchor="bottom", y=1.02,
-            xanchor="center", x=0.5, font_size=9,
-        ),
+        xaxis_tickangle=-45,
     )
-    return fig
+    hover = ("<b>%{customdata[1]}</b><br>%{customdata[0]}<br>"
+             "Plasmids: %{y:,}<extra></extra>")
+    if category == "biocide":
+        fig = go.Figure(go.Bar(
+            x=df["gene"], y=df["count"],
+            customdata=df[["drug_class", "full_name"]],
+            marker_color=QAC_COLOR, hovertemplate=hover,
+        ))
+        fig.update_layout(showlegend=False, **layout)
+        return fig
 
-
-def make_temporal_chart():
-    if not temporal:
-        return go.Figure()
-    df = pd.DataFrame(
-        sorted(temporal.items(), key=lambda x: x[0]),
-        columns=["Year", "Count"],
-    )
-    fig = px.bar(
-        df, x="Year", y="Count",
-        color_discrete_sequence=[COLORS["accent"]],
-    )
+    palette = METAL_CLASS_COLORS if category == "metal" else AMR_CLASS_COLORS
+    df["series"] = [_primary_class(c, palette) for c in df["drug_class"]]
+    fig = go.Figure()
+    for name in list(palette) + ["Other classes"]:
+        sub = df[df["series"] == name]
+        if sub.empty:
+            continue
+        fig.add_trace(go.Bar(
+            x=sub["gene"], y=sub["count"], name=name,
+            customdata=sub[["drug_class", "full_name"]], hovertemplate=hover,
+            marker_color=palette.get(name, OTHER_SERIES_COLOR),
+        ))
     fig.update_layout(
-        template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
-        margin=dict(t=10, b=10, l=10, r=10), height=300,
-        xaxis_title="Creation Year", yaxis_title="Number of Plasmids",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02,
+                    xanchor="center", x=0.5, font_size=11),
+        xaxis=dict(categoryorder="array", categoryarray=list(df["gene"])),
+        **layout,
     )
     return fig
 
 
-def make_gc_chart():
-    if not gc_dist:
+def make_gc_chart(data=None):
+    data = gc_dist if data is None else data
+    if not data:
         return go.Figure()
     df = pd.DataFrame(
-        list(gc_dist.items()), columns=["GC Range (%)", "Count"],
+        list(data.items()), columns=["GC Range (%)", "Count"],
     )
     fig = px.bar(
         df, x="GC Range (%)", y="Count",
@@ -268,11 +289,12 @@ def make_gc_chart():
     return fig
 
 
-def make_length_chart():
-    if not length_dist:
+def make_length_chart(data=None):
+    data = length_dist if data is None else data
+    if not data:
         return go.Figure()
     df = pd.DataFrame(
-        list(length_dist.items()), columns=["Size Range", "Count"],
+        list(data.items()), columns=["Size Range", "Count"],
     )
     fig = px.bar(
         df, x="Size Range", y="Count",
@@ -305,21 +327,19 @@ def make_kingdom_chart():
 
 
 def make_drug_class_summary():
-    """Bar chart of AMR drug class distribution from full database."""
-    if not amr_classes:
+    """Plasmids per harmonised antimicrobial class (biocides and heavy metals
+    have their own charts)."""
+    classes = amr_h["classes"].get("antimicrobial", {})
+    if not classes:
         return go.Figure()
-    # Filter out empty class, heavy metals (shown elsewhere), take top 20
-    skip = {"", "COPPER", "COPPER/SILVER", "MERCURY", "SILVER",
-            "TELLURIUM", "ARSENIC", "ZINC", "LEAD", "CADMIUM", "CHROMIUM"}
-    filtered = {k: v for k, v in amr_classes.items() if k.upper() not in skip}
-    df = pd.DataFrame(
-        sorted(filtered.items(), key=lambda x: x[1], reverse=True)[:20],
-        columns=["Drug Class", "Plasmid Count"],
-    )
-    fig = px.bar(
-        df, x="Plasmid Count", y="Drug Class", orientation="h",
-        color="Drug Class", color_discrete_sequence=px.colors.qualitative.Set2,
-    )
+    df = pd.DataFrame(list(classes.items())[:20],
+                      columns=["Drug Class", "Plasmid Count"])
+    fig = go.Figure(go.Bar(
+        x=df["Plasmid Count"], y=df["Drug Class"], orientation="h",
+        marker_color=[AMR_CLASS_COLORS.get(c, OTHER_SERIES_COLOR)
+                      for c in df["Drug Class"]],
+        hovertemplate="<b>%{y}</b><br>Plasmids: %{x:,}<extra></extra>",
+    ))
     fig.update_layout(
         template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
@@ -334,19 +354,65 @@ def make_drug_class_summary():
 # Circular Plasmid Architecture Map  (interactive Plotly polar)
 # ---------------------------------------------------------------------------
 
+# Gene categories from classify_gene(): one colour each, the same in the
+# circular map, the linear map and the comparison views.
+GENE_CATEGORIES = [  # (key, legend label, colour)
+    ("AMR", "Antimicrobial resistance", "#ec4647"),
+    ("MOB", "Mobility / conjugation", "#257de0"),
+    ("TA", "Toxin\u2013antitoxin", "#f2a600"),
+    ("VIR", "Virulence", "#6a4ce2"),
+    ("QAC", "Biocide (QAC)", "#00b894"),
+    ("Metal", "Heavy metal", "#f47230"),
+    ("CDS", "Other CDS", "#9c9c9c"),
+]
+GENE_CAT_COLOR = {key: color for key, _, color in GENE_CATEGORIES}
+GENE_CAT_LABEL = {key: label for key, label, _ in GENE_CATEGORIES}
+
+# PLSDB resistance hits (AMRFinderPlus / CARD), by harmonised category
+PLSDB_HIT_CATEGORIES = [  # (amr_harmonize category, legend label, colour)
+    (amr_harmonize.ANTIMICROBIAL, "Antimicrobial resistance (PLSDB)", GENE_CAT_COLOR["AMR"]),
+    (amr_harmonize.BIOCIDE, "Biocide / QAC (PLSDB)", GENE_CAT_COLOR["QAC"]),
+    (amr_harmonize.METAL, "Heavy metal (PLSDB)", GENE_CAT_COLOR["Metal"]),
+    (amr_harmonize.OTHER, "Virulence / stress (PLSDB)", GENE_CAT_COLOR["VIR"]),
+]
+
+
+def _plsdb_hit_groups(hits):
+    """PLSDB resistance hits split by category: [(label, colour, hits)]."""
+    groups = []
+    for cat, label, color in PLSDB_HIT_CATEGORIES:
+        members = [h for h in hits
+                   if h.get("category", amr_harmonize.ANTIMICROBIAL) == cat]
+        if members:
+            groups.append((label, color, members))
+    return groups
+
+
+def _plsdb_hit_hover(f):
+    return (f"<b>{f.get('gene', '')}</b><br>{f.get('product', '')}<br>"
+            f"{f.get('class_label', '') or f.get('drug_class', '') or f.get('agent', '')}")
+
+
 FEAT_COLORS = {
-    "CDS_fwd": "#4a90d9",
-    "CDS_rev": "#5cb85c",
-    "AMR": "#e74c3c",
-    "MOB": "#f0ad4e",
-    "BGC": "#9b59b6",
-    "TA": "#e67e22",
-    "VIR": "#c0392b",
-    "QAC": "#1abc9c",
-    "GC_high": "#0d9488",
-    "GC_low": "#e74c3c",
-    "GC_mean": "#94a3b8",
+    "AMR": GENE_CAT_COLOR["AMR"],
+    "MOB": GENE_CAT_COLOR["MOB"],
+    "BGC": "#ee7fac",
+    "GC_high": "#6b7280",
+    "GC_low": "#c4c9d1",
 }
+
+
+def _gene_label(f):
+    return f.get("gene") or f.get("locus_tag") or ""
+
+
+def _annotate_genes(features):
+    """Copy of the CDS list with ``_cat`` and ``_color`` set on each gene."""
+    out = []
+    for f in features or []:
+        cat = classify_gene(_gene_label(f), f.get("product", ""))
+        out.append({**f, "_cat": cat, "_color": GENE_CAT_COLOR[cat]})
+    return out
 
 
 def make_plasmid_map(plasmid_features: dict, genbank_features: list = None,
@@ -373,16 +439,6 @@ def make_plasmid_map(plasmid_features: dict, genbank_features: list = None,
     R_FEAT = (5.0, 1.5)   # PLSDB features (AMR/MOB/BGC with positions)
     R_GC   = (2.5, 2.0)   # GC content bars
 
-    # Map classify_gene() categories → colour
-    CAT_COLOR = {
-        "AMR":   FEAT_COLORS["AMR"],
-        "MOB":   FEAT_COLORS["MOB"],
-        "TA":    FEAT_COLORS["TA"],
-        "VIR":   FEAT_COLORS["VIR"],
-        "QAC":   FEAT_COLORS["QAC"],
-        "Metal": "#8e44ad",
-    }
-
     # ── helper: add a Barpolar ring ─────────────────────────────────
     def _add_ring(feats, base, height, default_color, name, lg,
                   hover_fn, show_legend=True):
@@ -391,6 +447,8 @@ def make_plasmid_map(plasmid_features: dict, genbank_features: list = None,
         thetas, widths, hovers, colors_list = [], [], [], []
         for f in feats:
             s, e = f["start"], f["end"]
+            if e < s:  # gene spanning the origin of a circular plasmid
+                e += length
             thetas.append(bp_to_deg((s + e) / 2))
             widths.append(max(bp_to_deg(e - s), 0.6))
             hovers.append(hover_fn(f))
@@ -415,32 +473,26 @@ def make_plasmid_map(plasmid_features: dict, genbank_features: list = None,
             f"Strand: {strand_label}"
         )
 
-    # ── Classify GenBank CDS genes ──────────────────────────────────
+    # ── GenBank CDS: outer ring forward strand, inner ring reverse ──
+    # One trace per gene category and strand; the legend lists categories.
     if genbank_features:
-        fwd, rev = [], []
-        for f in genbank_features:
-            gene = f.get("gene") or f.get("locus_tag") or ""
-            product = f.get("product", "")
-            cat = classify_gene(gene, product)
-            color = CAT_COLOR.get(cat, FEAT_COLORS["CDS_fwd"] if f.get("strand", 1) == 1
-                                  else FEAT_COLORS["CDS_rev"])
-            entry = {**f, "_color": color, "_cat": cat}
-            if f.get("strand", 1) == 1:
-                fwd.append(entry)
-            else:
-                rev.append(entry)
-
-        _add_ring(fwd, *R_FWD, FEAT_COLORS["CDS_fwd"], "CDS forward", "cds_fwd",
-                  lambda f: _cds_hover(f, "forward (+)"))
-        _add_ring(rev, *R_REV, FEAT_COLORS["CDS_rev"], "CDS reverse", "cds_rev",
-                  lambda f: _cds_hover(f, "reverse (–)"))
+        genes = _annotate_genes(genbank_features)
+        for cat, label, color in GENE_CATEGORIES:
+            shown = False
+            for strand, ring, strand_label in ((1, R_FWD, "forward (+)"),
+                                               (-1, R_REV, "reverse (\u2013)")):
+                feats = [g for g in genes
+                         if g["_cat"] == cat and (g.get("strand", 1) == 1) == (strand == 1)]
+                _add_ring(feats, *ring, color, label, f"cat_{cat}",
+                          lambda f, sl=strand_label: _cds_hover(f, sl),
+                          show_legend=not shown)
+                shown = shown or bool(feats)
 
     # ── PLSDB positioned features (AMR / MOB / BGC) ────────────────
+    for label, color, feats in _plsdb_hit_groups(plasmid_features.get("amr", [])):
+        _add_ring(feats, *R_FEAT, color, label, f"plsdb_{label}",
+                  lambda f: f"{_plsdb_hit_hover(f)}<br>{f['start']:,} – {f['end']:,} bp")
     for feats, color, name, lg, hover_fn in [
-        (plasmid_features.get("amr", []), FEAT_COLORS["AMR"], "AMR (PLSDB)", "amr_p",
-         lambda f: f"<b>AMR: {f.get('gene','')}</b><br>{f.get('product','')}<br>"
-                   f"Drug: {f.get('drug_class','') or f.get('agent','')}<br>"
-                   f"{f['start']:,} – {f['end']:,} bp"),
         (plasmid_features.get("mob", []), FEAT_COLORS["MOB"], "MOB (PLSDB)", "mob_p",
          lambda f: f"<b>MOB: {f.get('element','')}</b><br>"
                    f"Biomarker: {f.get('biomarker','')}<br>"
@@ -477,22 +529,39 @@ def make_plasmid_map(plasmid_features: dict, genbank_features: list = None,
             hovertext=gc_hovers, hoverinfo="text",
         ))
 
-    # ── Gene name annotations ───────────────────────────────────────
+    # ── Gene names (a polar text trace: annotations are cartesian) ──
     if genbank_features:
-        for f in genbank_features:
-            gene = f.get("gene") or ""
-            if not gene:
+        # Every named gene on small plasmids; on large ones only the genes
+        # of a functional category, or the labels pile up.
+        named = [f for f in _annotate_genes(genbank_features) if f.get("gene")]
+        if len(named) > 60:
+            named = [f for f in named if f["_cat"] != "CDS"]
+        # Up to three label rows around the map; a gene whose neighbours
+        # fill all of them keeps its name in the hover text only.
+        placed = {0: [], 1: [], 2: []}
+        last = {0: -999.0, 1: -999.0, 2: -999.0}
+        for f in sorted(named, key=lambda f: f["start"]):
+            s_, e_ = f["start"], f["end"]
+            if e_ < s_:
+                e_ += length
+            theta = bp_to_deg((s_ + e_) / 2) % 360
+            # horizontal text takes more of the circle at the top and bottom
+            room = 2.6 + (1.1 + 0.55 * len(f["gene"])) * abs(math.cos(math.radians(theta)))
+            for row_ in (0, 1, 2):
+                if theta - last[row_] >= room:
+                    placed[row_].append((theta, f["gene"]))
+                    last[row_] = theta
+                    break
+        for row_, labels in placed.items():
+            if not labels:
                 continue
-            mid_deg = bp_to_deg((f["start"] + f["end"]) / 2)
-            strand = f.get("strand", 1)
-            r_lbl = R_FWD[0] + R_FWD[1] + 0.5 if strand == 1 else R_REV[0] - 0.5
-            angle_rad = math.radians(90 - mid_deg)
-            fig.add_annotation(
-                x=r_lbl * math.cos(angle_rad),
-                y=r_lbl * math.sin(angle_rad),
-                text=f"<b>{gene}</b>", showarrow=False,
-                font=dict(size=8, color=COLORS["text"]),
-            )
+            fig.add_trace(go.Scatterpolar(
+                r=[R_FWD[0] + R_FWD[1] + 0.7 + 0.85 * row_] * len(labels),
+                theta=[t for t, _ in labels], mode="text",
+                text=[g for _, g in labels],
+                textfont=dict(size=9, color=COLORS["text"]),
+                hoverinfo="skip", showlegend=False, cliponaxis=False,
+            ))
 
     # ── Tick labels & center text ───────────────────────────────────
     tick_interval = _nice_tick_interval(length)
@@ -521,7 +590,7 @@ def make_plasmid_map(plasmid_features: dict, genbank_features: list = None,
     )
 
     # ── Layout ──────────────────────────────────────────────────────
-    outer = R_FWD[0] + R_FWD[1] + 2
+    outer = R_FWD[0] + R_FWD[1] + 3
     fig.update_layout(
         template=PLOTLY_TEMPLATE,
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
@@ -551,6 +620,337 @@ def make_plasmid_map(plasmid_features: dict, genbank_features: list = None,
     return fig
 
 
+# ---------------------------------------------------------------------------
+# Linear maps: single plasmid, and Easyfig-style comparison
+# ---------------------------------------------------------------------------
+
+def _gene_arrow(start, end, strand, y, half, head):
+    """Closed polygon (x list, y list, each ending in None) for a gene arrow."""
+    head = min(head, (end - start) * 0.45)
+    if strand == 1:
+        tip = end - head
+        xs = [start, tip, end, tip, start, start]
+    else:
+        tip = start + head
+        xs = [end, tip, start, tip, end, end]
+    ys = [y - half, y - half, y, y + half, y + half, y - half]
+    return xs + [None], ys + [None]
+
+
+def _add_gene_tracks(fig, tracks, span, half=0.16, row=None, col=None):
+    """Draw gene arrows for several plasmids on one figure.
+
+    ``tracks`` is a list of dicts with ``genes`` (from _annotate_genes),
+    ``y``, ``length``, ``name`` and optionally ``flip`` (plasmid shown
+    reverse-complemented) and ``shift`` (origin moved).  One filled trace per
+    gene category (so the legend lists categories once) plus one invisible
+    marker trace that carries the hover text of every gene.
+    """
+    kw = {"row": row, "col": col} if row else {}
+    head = span * 0.006
+    polys = {cat: ([], []) for cat, _, _ in GENE_CATEGORIES}
+    hx, hy, htext = [], [], []
+    for t in tracks:
+        length = t["length"]
+        flip, shift = t.get("flip", False), t.get("shift", 0)
+        for g in t["genes"]:
+            strand = g.get("strand", 1) * (-1 if flip else 1)
+            # A gene across the displayed origin is drawn in two parts
+            parts = [tuple(sorted(piece)) for piece in plasmid_compare.display_pieces(
+                g["start"], g["end"], length, flip, shift)]
+            for a, b in parts:
+                xs, ys = _gene_arrow(a, b, strand, t["y"], half, head)
+                polys[g["_cat"]][0].extend(xs)
+                polys[g["_cat"]][1].extend(ys)
+                label = GENE_CAT_LABEL[g["_cat"]]
+                text = (f"<b>{_gene_label(g) or 'CDS'}</b> · {label}<br>"
+                        f"{g.get('product', '')}<br>"
+                        f"{t['name']}: {g['start']:,}–{g['end']:,} bp "
+                        f"({'+' if g.get('strand', 1) == 1 else '–'} strand)")
+                # hover points along the gene, so long genes respond anywhere
+                n_pts = 1 + min(4, int((b - a) / max(span / 150, 1)))
+                for k in range(n_pts):
+                    hx.append(a + (b - a) * (k + 0.5) / n_pts)
+                    hy.append(t["y"])
+                    htext.append(text)
+    for cat, label, color in GENE_CATEGORIES:
+        xs, ys = polys[cat]
+        if not xs:
+            continue
+        fig.add_trace(go.Scatter(
+            x=xs, y=ys, mode="lines", fill="toself", fillcolor=color,
+            line=dict(color="#ffffff", width=0.6), name=label,
+            legendgroup="genes", legendgrouptitle_text="Genes",
+            hoverinfo="skip",
+        ), **kw)
+    if hx:
+        fig.add_trace(go.Scatter(
+            x=hx, y=hy, mode="markers", marker=dict(size=14, opacity=0),
+            hovertext=htext, hoverinfo="text", showlegend=False,
+        ), **kw)
+
+
+def make_linear_map(plasmid_features: dict, genbank_features: list = None,
+                    gc_profile: list = None):
+    """Linear map of one plasmid: gene arrows, PLSDB features, GC content.
+
+    Drag horizontally to zoom; the slider under the plot moves the window.
+    """
+    from plotly.subplots import make_subplots
+
+    length = plasmid_features.get("length", 0) or 1
+    acc = plasmid_features.get("accession", "")
+    genes = _annotate_genes(genbank_features)
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True,
+                        row_heights=[0.62, 0.38], vertical_spacing=0.06)
+
+    # backbone
+    fig.add_trace(go.Scatter(
+        x=[1, length], y=[0, 0], mode="lines",
+        line=dict(color="#94a3b8", width=1.5), hoverinfo="skip", showlegend=False,
+    ), row=1, col=1)
+    _add_gene_tracks(fig, [{"genes": genes, "y": 0, "length": length,
+                            "flip": False, "name": acc}],
+                     span=length, half=0.22, row=1, col=1)
+
+    # PLSDB features with coordinates (AMRFinderPlus / CARD and MOB-suite hits)
+    bars = [(label, color, hits, -0.62, _plsdb_hit_hover)
+            for label, color, hits in _plsdb_hit_groups(plasmid_features.get("amr", []))]
+    if plasmid_features.get("mob"):
+        bars.append(("MOB (PLSDB)", FEAT_COLORS["MOB"], plasmid_features["mob"], -0.86,
+                     lambda f: f"<b>MOB: {f.get('element', '')}</b><br>"
+                               f"{f.get('biomarker', '')}"))
+    for name, color, feats, y, text_fn in bars:
+        xs, ys, hx, htext = [], [], [], []
+        for f in feats:
+            a, b = sorted((f["start"], f["end"]))
+            xs += [a, b, None]
+            ys += [y, y, None]
+            hx.append((a + b) / 2)
+            htext.append(f"{text_fn(f)}<br>{a:,}–{b:,} bp")
+        fig.add_trace(go.Scatter(
+            x=xs, y=ys, mode="lines", line=dict(color=color, width=7),
+            name=name, legendgroup="plsdb",
+            legendgrouptitle_text="PLSDB annotations", hoverinfo="skip",
+        ), row=1, col=1)
+        fig.add_trace(go.Scatter(
+            x=hx, y=[y] * len(hx), mode="markers",
+            marker=dict(size=12, opacity=0), hovertext=htext,
+            hoverinfo="text", showlegend=False,
+        ), row=1, col=1)
+
+    # names of the classified genes (and of every named gene on small plasmids)
+    named = [g for g in genes if g.get("gene")]
+    to_label = named if len(named) <= 60 else [g for g in named if g["_cat"] != "CDS"]
+    for g in to_label[:150]:
+        a, b = (g["start"], g["end"]) if g["start"] <= g["end"] else (g["start"], length)
+        fig.add_annotation(
+            x=(a + b) / 2, y=0.27, text=g["gene"], showarrow=False,
+            textangle=-60, xanchor="left", yanchor="bottom",
+            font=dict(size=9, color=COLORS["text"]), row=1, col=1,
+        )
+
+    # GC content
+    if gc_profile:
+        gc_x = [p["pos"] for p in gc_profile]
+        gc_y = [p["gc"] * 100 for p in gc_profile]
+        mean = sum(gc_y) / len(gc_y)
+        fig.add_trace(go.Scatter(
+            x=gc_x, y=gc_y, mode="lines", line=dict(color="#6b7280", width=1.2),
+            name="GC content (500 bp window)", legendgroup="gc",
+            hovertemplate="%{x:,.0f} bp<br>GC %{y:.1f}%<extra></extra>",
+        ), row=2, col=1)
+        fig.add_trace(go.Scatter(
+            x=[1, length], y=[mean, mean], mode="lines",
+            line=dict(color="#94a3b8", width=1, dash="dot"),
+            name=f"mean GC {mean:.1f}%", legendgroup="gc", hoverinfo="skip",
+        ), row=2, col=1)
+
+    fig.update_xaxes(range=[1 - length * 0.01, length * 1.01], showgrid=False,
+                     zeroline=False, tickformat=",d")
+    fig.update_xaxes(title_text="Position (bp)",
+                     rangeslider=dict(visible=True, thickness=0.07), row=2, col=1)
+    fig.update_yaxes(visible=False, range=[-1.1, 1.9], fixedrange=True, row=1, col=1)
+    fig.update_yaxes(title_text="GC %", fixedrange=True, gridcolor="#eee9e1",
+                     zeroline=False, row=2, col=1)
+    fig.update_layout(
+        template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
+        margin=dict(t=20, b=60, l=50, r=20), height=600,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0,
+                    font_size=11, groupclick="toggleitem"),
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#e2ddd5",
+                        font_size=12, font_color="#1e293b"),
+        hoverdistance=30, dragmode="zoom",
+    )
+    return fig
+
+
+def make_comparison_linear(names, lengths, genes_list, hsps, order, flips,
+                           shifts=None, max_ribbons=400):
+    """Easyfig-style comparison: one track of gene arrows per plasmid and,
+    between neighbouring tracks, a ribbon for every BLASTn match.
+
+    Ribbons are shaded by identity; grey joins same-strand matches and
+    orange inverted ones, after the orientation changes in ``flips`` and the
+    origin changes in ``shifts``.
+    """
+    n = len(order)
+    span = max(lengths)
+    shifts = shifts or [0] * len(lengths)
+    track_y = {idx: float(n - 1 - k) for k, idx in enumerate(order)}
+    half, pad = 0.11, 0.15
+
+    fig = go.Figure()
+
+    # Ribbons first, so genes are drawn on top of them
+    groups = {}  # (identity bin, inverted) -> [xs, ys]
+    hover = {"x": [], "y": [], "text": []}
+    for k in range(n - 1):
+        a, b = order[k], order[k + 1]
+        pair = [h for h in hsps if h["q"] == a and h["s"] == b]
+        pair = sorted(pair, key=lambda h: -h["length"])[:max_ribbons]
+        ya, yb = track_y[a] - pad, track_y[b] + pad
+        for h in pair:
+            text = (
+                f"<b>{h['identity']:.1f}% identity</b> over {h['length']:,} bp"
+                "{inv}<br>"
+                f"{names[a]}: {min(h['q_start'], h['q_end']):,}–"
+                f"{max(h['q_start'], h['q_end']):,}<br>"
+                f"{names[b]}: {min(h['s_start'], h['s_end']):,}–"
+                f"{max(h['s_start'], h['s_end']):,}")
+            # A match across a displayed origin comes back as two pieces
+            for (a1, a2), (b1, b2) in plasmid_compare.ribbon_pieces(
+                    h, lengths, flips, shifts):
+                inverted = (a2 - a1) * (b2 - b1) < 0
+                xs, ys = groups.setdefault(
+                    (plasmid_compare.identity_bin(h["identity"]), inverted), ([], []))
+                xs.extend([a1, a2, b2, b1, a1, None])
+                ys.extend([ya, ya, yb, yb, ya, None])
+                hover["x"].append((a1 + a2 + b1 + b2) / 4)
+                hover["y"].append((ya + yb) / 2)
+                hover["text"].append(text.format(inv=" (inverted)" if inverted else ""))
+    bins = plasmid_compare.IDENTITY_BINS
+    for inverted in (False, True):
+        for b in range(len(bins) - 1, -1, -1):  # low identity first, high on top
+            if (b, inverted) not in groups:
+                continue
+            xs, ys = groups[(b, inverted)]
+            _, label, same_color, inv_color = bins[b]
+            fig.add_trace(go.Scatter(
+                x=xs, y=ys, mode="lines", fill="toself",
+                fillcolor=inv_color if inverted else same_color,
+                opacity=0.6, line=dict(width=0), name=label,
+                legendgroup="inv" if inverted else "same",
+                legendgrouptitle_text=("BLASTn identity, inverted" if inverted
+                                       else "BLASTn identity, same strand"),
+                hoverinfo="skip",
+            ))
+    if hover["x"]:
+        fig.add_trace(go.Scatter(
+            x=hover["x"], y=hover["y"], mode="markers",
+            marker=dict(size=14, opacity=0), hovertext=hover["text"],
+            hoverinfo="text", showlegend=False,
+        ))
+
+    # Backbones and genes
+    bx, by = [], []
+    for idx in order:
+        bx += [1, lengths[idx], None]
+        by += [track_y[idx], track_y[idx], None]
+    fig.add_trace(go.Scatter(x=bx, y=by, mode="lines",
+                             line=dict(color="#94a3b8", width=1.5),
+                             hoverinfo="skip", showlegend=False))
+    _add_gene_tracks(fig, [
+        {"genes": genes_list[idx], "y": track_y[idx], "length": lengths[idx],
+         "flip": flips[idx], "shift": shifts[idx], "name": names[idx]}
+        for idx in order
+    ], span=span, half=half)
+
+    ticktext = []
+    for idx in order:
+        notes = []
+        if flips[idx]:
+            notes.append("reverse complement")
+        if shifts[idx]:
+            # first base drawn, in the coordinates of the deposited sequence
+            first = lengths[idx] - shifts[idx] if flips[idx] else shifts[idx] + 1
+            notes.append(f"starts at {first:,}")
+        ticktext.append(f"{names[idx]}<br>{_format_size(lengths[idx])}"
+                        + "".join(f"<br>{note}" for note in notes))
+    fig.update_layout(
+        template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
+        margin=dict(t=20, b=40, l=10, r=20), height=150 + 130 * n,
+        xaxis=dict(title="Distance from the start of each track (bp)",
+                   range=[1 - span * 0.01, span * 1.01],
+                   showgrid=False, zeroline=False, tickformat=",d"),
+        yaxis=dict(tickvals=[track_y[idx] for idx in order], ticktext=ticktext,
+                   range=[-0.5, n - 0.5], showgrid=False, zeroline=False,
+                   fixedrange=True, automargin=True),
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, x=0,
+                    font_size=11, groupclick="toggleitem"),
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#e2ddd5",
+                        font_size=12, font_color="#1e293b"),
+        hoverdistance=30, dragmode="zoom",
+    )
+    return fig
+
+
+def make_similarity_figure(names, sim, clustering, threshold=0.8):
+    """Clustered heatmap of pairwise similarity with its dendrogram."""
+    from plotly.subplots import make_subplots
+
+    n = len(names)
+    order = clustering["order"]
+    labels = [f"{names[i]} · C{clustering['labels'][i]}" for i in order]
+    ypos = [5 + 10 * k for k in range(n)]
+    z = [[sim["similarity"][i][j] * 100 for j in order] for i in order]
+    custom = [[[sim["coverage"][i][j] * 100, sim["coverage"][j][i] * 100,
+                sim["identity"][i][j], names[i], names[j]]
+               for j in order] for i in order]
+
+    fig = make_subplots(rows=1, cols=2, column_widths=[0.2, 0.8],
+                        shared_yaxes=True, horizontal_spacing=0.01)
+    if clustering["linkage"] is not None:
+        from scipy.cluster.hierarchy import dendrogram
+        tree = dendrogram(clustering["linkage"], no_plot=True)
+        for xs, ys in zip(tree["dcoord"], tree["icoord"]):
+            fig.add_trace(go.Scatter(
+                x=xs, y=ys, mode="lines", line=dict(color="#475569", width=1.3),
+                hoverinfo="skip", showlegend=False,
+            ), row=1, col=1)
+        fig.add_vline(x=1 - threshold, line=dict(color="#94a3b8", width=1, dash="dot"),
+                      row=1, col=1)
+    fig.add_trace(go.Heatmap(
+        z=z, x=list(range(n)), y=ypos, customdata=custom,
+        colorscale=[[0, "#f1f6fd"], [0.5, "#86b6ee"], [1, "#12499a"]],
+        zmin=0, zmax=100, xgap=2, ygap=2,
+        text=[[f"{v:.0f}" for v in row] for row in z], texttemplate="%{text}",
+        textfont=dict(size=11),
+        colorbar=dict(title="Similarity (%)", thickness=12, len=0.8),
+        hovertemplate=("<b>%{customdata[3]}</b> vs <b>%{customdata[4]}</b><br>"
+                       "Similarity: %{z:.1f}%<br>"
+                       "Identity of aligned regions: %{customdata[2]:.1f}%<br>"
+                       "%{customdata[3]} aligned: %{customdata[0]:.1f}%<br>"
+                       "%{customdata[4]} aligned: %{customdata[1]:.1f}%"
+                       "<extra></extra>"),
+    ), row=1, col=2)
+    fig.update_xaxes(autorange="reversed", title_text="Distance (1 – similarity)",
+                     showgrid=False, zeroline=False, range=[1, 0], row=1, col=1)
+    fig.update_xaxes(tickvals=list(range(n)), ticktext=[names[i] for i in order],
+                     tickangle=-40, showgrid=False, row=1, col=2)
+    fig.update_yaxes(tickvals=ypos, ticktext=labels, autorange="reversed",
+                     showgrid=False, zeroline=False, row=1, col=1)
+    fig.update_yaxes(autorange="reversed", showgrid=False, row=1, col=2)
+    fig.update_layout(
+        template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
+        margin=dict(t=20, b=20, l=10, r=10), height=max(360, 170 + 42 * n),
+    )
+    return fig
+
+
 def _is_amr_gene(gene_name: str, product: str) -> bool:
     """Check if a gene is an AMR gene based on name or product."""
     amr_prefixes = ("bla", "aph", "aac", "ant", "aad", "mec", "van", "erm",
@@ -560,8 +960,14 @@ def _is_amr_gene(gene_name: str, product: str) -> bool:
     if any(g.startswith(p) for p in amr_prefixes):
         return True
     p = product.lower()
+    # "phosphotransferase" alone is not enough: it also names the sugar
+    # transport (PTS) proteins.
     return any(kw in p for kw in ("beta-lactamase", "carbapenem",
-                                   "aminoglycoside", "phosphotransferase"))
+                                   "aminoglycoside", "chloramphenicol",
+                                   "tetracycline", "macrolide", "sulfonamide",
+                                   "trimethoprim", "quinolone resistance",
+                                   "colistin", "fosfomycin", "streptomycin",
+                                   "bleomycin"))
 
 
 def _is_mob_gene(gene_name: str, product: str) -> bool:
@@ -619,6 +1025,11 @@ def _is_qac_gene(gene_name: str, product: str) -> bool:
                                    "small multidrug resistance"))
 
 
+_METAL_PRODUCT_RE = re.compile(
+    r"\b(mercur(y|ic)|arseni(c|te|cal)|arsenate|copper|silver|tellurium|"
+    r"tellurite|lead|cadmium|chromate|heavy[- ]metal)\b")
+
+
 def _is_metal_gene(gene_name: str, product: str) -> bool:
     """Check if a gene confers heavy metal resistance."""
     metal_prefixes = ("mer", "ars", "pco", "sil", "ter", "cop", "cus", "czc",
@@ -626,10 +1037,8 @@ def _is_metal_gene(gene_name: str, product: str) -> bool:
     g = gene_name.lower()
     if any(g.startswith(p) for p in metal_prefixes):
         return True
-    p = product.lower()
-    return any(kw in p for kw in ("mercury", "arsenic", "copper", "silver",
-                                   "tellurium", "lead", "cadmium", "chromate",
-                                   "heavy metal"))
+    # Whole words only: "lead" must not match "leader peptide".
+    return bool(_METAL_PRODUCT_RE.search(product.lower()))
 
 
 def classify_gene(gene_name: str, product: str) -> str:
@@ -2234,73 +2643,76 @@ HEADER = html.Div(className="header", children=[
     ]),
 ])
 
-_total_plasmids = overview.get("total", 0) + overview.get("ncbi_extra", 0)
-STATS_ROW = html.Div(className="hero-banner", children=[
-    html.Div(className="hero-inner", children=[
-        html.Img(src="/assets/logo.png", className="hero-logo"),
-        html.Div(className="hero-stats", children=[
-            html.H2(f"{_total_plasmids:,}", className="hero-number"),
-            html.P("Total Plasmids", className="hero-title"),
-            html.Div(className="hero-breakdown", children=[
-                html.Span(f"PLSDB {overview.get('total',0):,}", className="hero-tag"),
-                html.Span("+", className="hero-plus"),
-                html.Span(f"NCBI {overview.get('ncbi_extra',0):,}", className="hero-tag"),
-            ]),
-            html.Div(className="hero-badges", children=[
-                html.Span(f"{overview.get('total_amr',0):,} AMR", className="badge"),
-                html.Span(f"{overview.get('total_virulence_factors',0):,} Virulence",
-                          className="badge"),
-                html.Span(f"{overview.get('source_RefSeq',0):,} RefSeq", className="badge"),
-                html.Span(f"{overview.get('source_INSDC',0):,} INSDC", className="badge"),
-            ]),
-        ]),
-    ]),
-    # About section
-    html.Div(className="hero-about", children=[
-        html.Details([
-            html.Summary("About PlasmidNet", className="about-toggle"),
-            html.Div(className="about-text", children=[
-                html.P([
-                    "Plasmids are the primary vehicles of antimicrobial resistance (AMR) "
-                    "gene dissemination among bacteria, yet understanding their global "
-                    "distribution, mobility, and evolutionary dynamics remains fragmented "
-                    "across disconnected databases and tools."
+def stats_row():
+    """Hero banner.  Built on every page load from live counts, so plasmids
+    added by sync_ncbi.py show up without restarting the app."""
+    live = db.live_totals()
+    total = live["plsdb"] + live["ncbi_extra"]
+    synced = []
+    if live["last_sync"]:
+        synced = [html.P(f"Synced with NCBI on {live['last_sync'][:10]} (UTC)",
+                         className="hero-sync")]
+    return html.Div(className="hero-banner", children=[
+        html.Div(className="hero-inner", children=[
+            html.Img(src="/assets/logo.png", className="hero-logo"),
+            html.Div(className="hero-stats", children=[
+                html.H2(f"{total:,}", className="hero-number"),
+                html.P("Total Plasmids", className="hero-title"),
+                html.Div(className="hero-breakdown", children=[
+                    html.Span(f"PLSDB {live['plsdb']:,}", className="hero-tag"),
+                    html.Span("+", className="hero-plus"),
+                    html.Span(f"NCBI {live['ncbi_extra']:,}", className="hero-tag"),
                 ]),
-                html.P([
-                    "PlasmidNet was created to bridge this gap \u2014 providing a single, "
-                    "interactive platform that unifies ",
-                    html.B("182,362 complete plasmids"),
-                    " from PLSDB and NCBI with comprehensive analytics for AMR, "
-                    "virulence, mobilization, geographic spread, and sequence analysis. "
-                    "By combining classical epidemiological approaches with machine learning, "
-                    "PlasmidNet enables researchers to ask questions that span the full "
-                    "complexity of plasmid biology:"
-                ]),
-                html.Ul([
-                    html.Li("Which incompatibility groups carry the most dangerous "
-                            "resistance genes, and are they spreading?"),
-                    html.Li("Are regional differences in plasmid mobility driven by "
-                            "biology or sequencing bias?"),
-                    html.Li("Which mobilizable plasmids are hitchhiking on conjugative "
-                            "ones, and can we predict co-mobilization?"),
-                    html.Li("Is a plasmid sequence natural or engineered \u2014 and what "
-                            "cloning artifacts reveal about its history?"),
-                ]),
-                html.P([
-                    "Built for the One Health community \u2014 from clinical microbiologists "
-                    "tracking hospital outbreaks to environmental scientists monitoring "
-                    "resistance in soil and water. PlasmidNet is open-source and freely "
-                    "available, with a REST API for programmatic access and full "
-                    "documentation at ",
-                    html.A("plasmidnet.readthedocs.io",
-                           href="https://plasmidnet.readthedocs.io/en/latest/",
-                           target="_blank", style={"color": COLORS["accent"]}),
-                    ".",
-                ]),
+                *synced,
             ]),
         ]),
-    ]),
-])
+        # About section
+        html.Div(className="hero-about", children=[
+            html.Details([
+                html.Summary("About PlasmidNet", className="about-toggle"),
+                html.Div(className="about-text", children=[
+                    html.P([
+                        "Plasmids are the primary vehicles of antimicrobial resistance (AMR) "
+                        "gene dissemination among bacteria, yet understanding their global "
+                        "distribution, mobility, and evolutionary dynamics remains fragmented "
+                        "across disconnected databases and tools."
+                    ]),
+                    html.P([
+                        "PlasmidNet was created to bridge this gap \u2014 providing a single, "
+                        "interactive platform that unifies ",
+                        html.B(f"{total:,} complete plasmids"),
+                        " from PLSDB and NCBI with comprehensive analytics for AMR, "
+                        "virulence, mobilization, geographic spread, and sequence analysis. "
+                        "By combining classical epidemiological approaches with machine learning, "
+                        "PlasmidNet enables researchers to ask questions that span the full "
+                        "complexity of plasmid biology:"
+                    ]),
+                    html.Ul([
+                        html.Li("Which incompatibility groups carry the most dangerous "
+                                "resistance genes, and are they spreading?"),
+                        html.Li("Are regional differences in plasmid mobility driven by "
+                                "biology or sequencing bias?"),
+                        html.Li("Which mobilizable plasmids are hitchhiking on conjugative "
+                                "ones, and can we predict co-mobilization?"),
+                        html.Li("Is a plasmid sequence natural or engineered \u2014 and what "
+                                "cloning artifacts reveal about its history?"),
+                    ]),
+                    html.P([
+                        "Built for the One Health community \u2014 from clinical microbiologists "
+                        "tracking hospital outbreaks to environmental scientists monitoring "
+                        "resistance in soil and water. PlasmidNet is open-source and freely "
+                        "available, with a REST API for programmatic access and full "
+                        "documentation at ",
+                        html.A("plasmidnet.readthedocs.io",
+                               href="https://plasmidnet.readthedocs.io/en/latest/",
+                               target="_blank", style={"color": COLORS["accent"]}),
+                        ".",
+                    ]),
+                ]),
+            ]),
+        ]),
+    ])
+
 
 TABS = html.Div(className="tabs-container", children=[
     dcc.Tabs(
@@ -2310,14 +2722,12 @@ TABS = html.Div(className="tabs-container", children=[
             dcc.Tab(label="Overview", value="overview", className="tab", selected_className="tab--selected"),
             dcc.Tab(label="Taxonomy", value="taxonomy", className="tab", selected_className="tab--selected"),
             dcc.Tab(label="AMR", value="amr", className="tab", selected_className="tab--selected"),
-            dcc.Tab(label="Viewer", value="viewer", className="tab", selected_className="tab--selected"),
             dcc.Tab(label="Inc/MOB/IS", value="mobility", className="tab", selected_className="tab--selected"),
             dcc.Tab(label="Correlations", value="correlations", className="tab", selected_className="tab--selected"),
             dcc.Tab(label="Geography", value="geography", className="tab", selected_className="tab--selected"),
             dcc.Tab(label="Analytics", value="analytics", className="tab", selected_className="tab--selected"),
-            dcc.Tab(label="Compare", value="compare", className="tab", selected_className="tab--selected"),
-            dcc.Tab(label="Seq Analysis", value="seqanalysis", className="tab", selected_className="tab--selected"),
             dcc.Tab(label="API", value="api_explorer", className="tab", selected_className="tab--selected"),
+            dcc.Tab(label="Viewer", value="viewer", className="tab", selected_className="tab--selected"),
         ],
     ),
 ])
@@ -2341,18 +2751,12 @@ def overview_tab():
         ]),
         html.Div(className="chart-grid-2", children=[
             html.Div(className="chart-card", children=[
-                html.H3("Temporal Distribution", className="chart-title"),
-                dcc.Graph(figure=make_temporal_chart(), config={"displayModeBar": False}),
+                html.H3("Plasmid Length Distribution", className="chart-title"),
+                dcc.Graph(figure=make_length_chart(), config={"displayModeBar": False}),
             ]),
             html.Div(className="chart-card", children=[
                 html.H3("GC Content Distribution", className="chart-title"),
                 dcc.Graph(figure=make_gc_chart(), config={"displayModeBar": False}),
-            ]),
-        ]),
-        html.Div(className="chart-grid-1", children=[
-            html.Div(className="chart-card", children=[
-                html.H3("Plasmid Length Distribution", className="chart-title"),
-                dcc.Graph(figure=make_length_chart(), config={"displayModeBar": False}),
             ]),
         ]),
     ])
@@ -2363,9 +2767,11 @@ def taxonomy_tab():
         html.Div(className="chart-grid-1", children=[
             html.Div(className="chart-card", children=[
                 html.H3("Top 20 Host Genera", className="chart-title"),
-                html.P("Number of plasmids per bacterial genus",
+                html.P("Number of plasmids per bacterial genus. "
+                       "Click a bar to see that genus below.",
                        className="chart-subtitle"),
-                dcc.Graph(figure=make_taxonomy_chart(), config={"displayModeBar": False}),
+                dcc.Graph(id="taxonomy-genera-chart", figure=make_taxonomy_chart(),
+                          config={"displayModeBar": False}),
             ]),
         ]),
         html.Div(className="chart-card", style={"marginTop": "20px"}, children=[
@@ -2393,52 +2799,207 @@ def taxonomy_tab():
 
 
 def amr_tab():
+    def card(title, subtitle, figure):
+        return html.Div(className="chart-grid-1", children=[
+            html.Div(className="chart-card", children=[
+                html.H3(title, className="chart-title"),
+                html.P(subtitle, className="chart-subtitle"),
+                dcc.Graph(figure=figure, config={"displayModeBar": False}),
+            ]),
+        ])
+
     return html.Div(className="tab-content", children=[
-        html.Div(className="chart-grid-2", children=[
-            html.Div(className="chart-card", children=[
-                html.H3("AMR Genes by Drug Class", className="chart-title"),
-                html.P("Aggregated resistance gene counts by antimicrobial category",
-                       className="chart-subtitle"),
-                dcc.Graph(figure=make_drug_class_summary(), config={"displayModeBar": False}),
-            ]),
-            html.Div(className="chart-card", children=[
-                html.H3("Individual AMR Gene Frequency", className="chart-title"),
-                html.P("Number of plasmids carrying each resistance gene",
-                       className="chart-subtitle"),
-                dcc.Graph(figure=make_amr_chart(), config={"displayModeBar": False}),
-            ]),
-        ]),
+        html.P(
+            f"Gene and class names from AMRFinderPlus and CARD are harmonised: "
+            f"{amr_h['raw_classes']} class labels in the source annotations map to "
+            f"{amr_h['harmonised_classes']} classes, and each gene is counted once "
+            f"per plasmid whichever spelling annotated it.",
+            className="chart-subtitle",
+        ),
+        card("AMR Genes by Drug Class",
+             "Number of plasmids carrying at least one gene of each antimicrobial class",
+             make_drug_class_summary()),
+        card("Individual AMR Gene Frequency",
+             "Number of plasmids carrying each antimicrobial resistance gene",
+             make_resistance_gene_chart("antimicrobial")),
+        card("QAC / Biocide Resistance Gene Frequency",
+             "Number of plasmids carrying each quaternary ammonium compound resistance gene",
+             make_resistance_gene_chart("biocide")),
+        card("Heavy Metal Resistance Gene Frequency",
+             "Number of plasmids carrying each heavy metal resistance gene",
+             make_resistance_gene_chart("metal")),
     ])
 
 
-def viewer_tab():
-    return html.Div(className="tab-content", children=[
+_TEXTAREA_STYLE = {
+    "width": "100%", "fontFamily": "monospace", "fontSize": "0.9rem",
+    "borderRadius": "8px", "border": "1px solid #e2ddd5",
+    "padding": "10px", "background": "#faf7f2",
+}
+
+
+def _upload_box(component_id, text, multiple=False, style=None):
+    return dcc.Upload(
+        id=component_id,
+        children=html.Div([
+            "Drag & drop or ",
+            html.A("click to upload", style={"color": COLORS["accent"],
+                                              "fontWeight": "600"}),
+            f" {text}",
+        ]),
+        className="upload-area", multiple=multiple, style=style or {},
+    )
+
+
+def _viewer_map_panel():
+    return html.Div(className="chart-card", children=[
+        html.H3("Plasmid Map", className="chart-title"),
+        html.P(
+            "Enter an NCBI accession, or upload your own GenBank file, to see "
+            "the plasmid as a circular or linear map with every CDS listed.",
+            className="chart-subtitle",
+        ),
+        html.Div(className="lookup-row", children=[
+            dcc.Input(
+                id="viewer-input", type="text",
+                placeholder="e.g., NZ_CP031107.1",
+                className="filter-input lookup-input-wide",
+                value="",
+            ),
+            html.Button("Visualize", id="viewer-btn", className="btn-primary"),
+        ]),
+        _upload_box("viewer-upload", "a GenBank file (.gb, .gbk, .gbff)",
+                    style={"marginTop": "12px"}),
+        html.P(
+            "For an accession, genes and sequence come from NCBI GenBank and "
+            "typing, resistance and cluster data from the PlasmidNet database. "
+            "An uploaded file is read in memory and is not stored.",
+            className="chart-subtitle", style={"marginTop": "8px"},
+        ),
+        dcc.Loading(
+            type="circle", color=COLORS["accent"],
+            children=html.Div(id="viewer-result"),
+        ),
+    ])
+
+
+def _viewer_compare_panel():
+    return html.Div(children=[
         html.Div(className="chart-card", children=[
-            html.H3("Plasmid Architecture Viewer", className="chart-title"),
-            html.P(
-                "Enter an NCBI accession to visualize the plasmid architecture. "
-                "Hover over features to see gene details.",
-                className="chart-subtitle",
+            html.H3("Compare Plasmids", className="chart-title"),
+            html.P("Align 2 to 10 plasmids with BLASTn (every plasmid against "
+                   "every other) and see them as a linear comparison, a "
+                   "circular ring plot and a clustered homology matrix.",
+                   className="chart-subtitle"),
+            html.P("Enter NCBI accessions (one per line) and/or upload FASTA "
+                   "or GenBank files. The first plasmid is the reference of "
+                   "the circular plot.",
+                   className="chart-subtitle"),
+            dcc.Textarea(
+                id="compare-accessions",
+                placeholder="MH595533\nMH595534\nNC_011102.1",
+                style={**_TEXTAREA_STYLE, "height": "100px", "marginTop": "8px"},
             ),
-            html.Div(className="lookup-row", children=[
-                dcc.Input(
-                    id="viewer-input", type="text",
-                    placeholder="e.g., NZ_CP031107.1",
-                    className="filter-input lookup-input-wide",
-                    value="",
+            _upload_box("compare-upload", "FASTA / GenBank files", multiple=True,
+                        style={"marginTop": "12px"}),
+            html.Div(id="compare-upload-list", className="chart-subtitle",
+                     style={"marginTop": "6px"}),
+            html.Div(style={"marginTop": "12px", "display": "flex",
+                            "gap": "18px", "alignItems": "center",
+                            "flexWrap": "wrap"}, children=[
+                html.Button("Compare", id="compare-btn", className="btn-primary"),
+                dcc.RadioItems(
+                    id="compare-order",
+                    options=[
+                        {"label": " Order tracks by similarity", "value": "cluster"},
+                        {"label": " Keep the order entered", "value": "input"},
+                    ],
+                    value="cluster", inline=True,
+                    labelStyle={"marginRight": "16px", "fontSize": "0.9rem"},
                 ),
-                html.Button("Visualize", id="viewer-btn", className="btn-primary"),
             ]),
-            html.P(
-                "CDS genes, GC content, and AMR/MOB/BGC features are fetched "
-                "from NCBI GenBank and PLSDB automatically.",
-                className="chart-subtitle", style={"marginTop": "8px"},
-            ),
-            dcc.Loading(
-                type="circle", color=COLORS["accent"],
-                children=html.Div(id="viewer-result"),
+            dcc.Checklist(
+                id="compare-options",
+                options=[
+                    {"label": " Rotate circular plasmids to a common start "
+                              "(linear view)", "value": "rotate"},
+                    {"label": " Uploaded FASTA files are complete circular "
+                              "plasmids", "value": "fasta_circular"},
+                ],
+                value=["rotate"], inline=True,
+                style={"marginTop": "10px"},
+                labelStyle={"marginRight": "16px", "fontSize": "0.9rem"},
             ),
         ]),
+        dcc.Loading(
+            type="circle", color=COLORS["accent"],
+            children=html.Div(id="compare-results"),
+        ),
+    ])
+
+
+def _viewer_seq_panel():
+    return html.Div(children=[
+        html.Div(className="chart-card", children=[
+            html.H3("Sequence Analysis", className="chart-title"),
+            html.P("Scan a DNA sequence for restriction sites, cryptic promoters, "
+                   "RBS, codon bias, vector signatures, and engineering indicators.",
+                   className="chart-subtitle"),
+            html.P("Fetch from NCBI, upload a file, or paste/edit directly.",
+                   className="chart-subtitle"),
+            html.Div(className="filter-row", children=[
+                dcc.Input(
+                    id="seq-accession", type="text",
+                    placeholder="NCBI accession (e.g., MH595533)",
+                    className="filter-input",
+                    style={"width": "250px"},
+                ),
+                html.Button("Fetch & Analyze", id="seq-fetch-btn",
+                            className="btn-primary"),
+            ]),
+            _upload_box("seq-upload", "a FASTA or GenBank file",
+                        style={"marginTop": "12px"}),
+            html.P("Or paste / edit sequence below:",
+                   className="chart-subtitle", style={"marginTop": "12px"}),
+            dcc.Textarea(
+                id="seq-input",
+                placeholder=">my_plasmid\nATGCATGCATGC...",
+                style={**_TEXTAREA_STYLE, "height": "150px", "fontSize": "0.85rem"},
+            ),
+            html.Button("Analyze Sequence", id="seq-paste-btn",
+                        className="btn-secondary", style={"marginTop": "10px"}),
+        ]),
+        dcc.Loading(
+            type="circle", color=COLORS["accent"],
+            children=html.Div(id="seq-results"),
+        ),
+    ])
+
+
+VIEWER_PANES = ("map", "compare", "seq")
+
+
+def viewer_tab():
+    """Viewer: plasmid map, comparison and sequence analysis as sub-tabs.
+
+    All three panes stay in the page and are shown or hidden by
+    toggle_viewer_pane(), so inputs and results survive a switch of sub-tab.
+    """
+    sub = dict(className="tab", selected_className="tab--selected")
+    return html.Div(className="tab-content", children=[
+        dcc.Tabs(id="viewer-subtabs", value="map", children=[
+            dcc.Tab(label="Plasmid map", value="map", **sub),
+            dcc.Tab(label="Compare (BLASTn)", value="compare", **sub),
+            dcc.Tab(label="Sequence analysis", value="seq", **sub),
+        ]),
+        html.Div(id="viewer-pane-map", style={"marginTop": "16px"},
+                 children=_viewer_map_panel()),
+        html.Div(id="viewer-pane-compare",
+                 style={"marginTop": "16px", "display": "none"},
+                 children=_viewer_compare_panel()),
+        html.Div(id="viewer-pane-seq",
+                 style={"marginTop": "16px", "display": "none"},
+                 children=_viewer_seq_panel()),
     ])
 
 
@@ -3095,52 +3656,6 @@ def is_families_tab():
     ])
 
 
-def compare_tab():
-    return html.Div(className="tab-content", children=[
-        html.Div(className="section-header", children=[
-            html.H2("Plasmid Comparison", className="section-title"),
-            html.P("Compare up to 10 plasmids using BLASTn alignment "
-                   "and pyCirclize visualization.",
-                   className="chart-subtitle"),
-        ]),
-        html.Div(className="chart-card", children=[
-            html.H3("Input Plasmids", className="chart-title"),
-            html.P("Enter NCBI accessions (one per line) or upload FASTA files.",
-                   className="chart-subtitle"),
-            # Accessions input
-            dcc.Textarea(
-                id="compare-accessions",
-                placeholder="MH595533\nMH595534\nNC_011102.1",
-                style={"width": "100%", "height": "100px", "marginTop": "8px",
-                       "fontFamily": "monospace", "fontSize": "0.9rem",
-                       "borderRadius": "8px", "border": "1px solid #e2ddd5",
-                       "padding": "10px", "background": "#faf7f2"},
-            ),
-            # File upload
-            html.Div(style={"marginTop": "12px"}, children=[
-                dcc.Upload(
-                    id="compare-upload",
-                    children=html.Div([
-                        "Drag & drop or ",
-                        html.A("click to upload", style={"color": COLORS["accent"],
-                                                          "fontWeight": "600"}),
-                        " FASTA / GenBank files",
-                    ]),
-                    className="upload-area",
-                    multiple=True,
-                ),
-            ]),
-            html.Div(style={"marginTop": "12px", "display": "flex", "gap": "10px"}, children=[
-                html.Button("Compare", id="compare-btn", className="btn-primary"),
-            ]),
-        ]),
-        dcc.Loading(
-            type="circle", color=COLORS["accent"],
-            children=html.Div(id="compare-results"),
-        ),
-    ])
-
-
 def api_explorer_tab():
     return html.Div(className="tab-content", children=[
         html.Div(className="section-header", children=[
@@ -3190,86 +3705,6 @@ def api_explorer_tab():
     ])
 
 
-def seqanalysis_tab():
-    return html.Div(className="tab-content", children=[
-        html.Div(className="section-header", children=[
-            html.H2("Sequence Analysis", className="section-title"),
-            html.P("Scan a DNA sequence for restriction sites, cryptic promoters, "
-                   "RBS, codon bias, vector signatures, and engineering indicators.",
-                   className="chart-subtitle"),
-        ]),
-        html.Div(className="chart-card", children=[
-            html.H3("Input Sequence", className="chart-title"),
-            html.P("Fetch from NCBI, upload a file, or paste/edit directly.",
-                   className="chart-subtitle"),
-            # Row 1: NCBI fetch
-            html.Div(className="filter-row", children=[
-                dcc.Input(
-                    id="seq-accession", type="text",
-                    placeholder="NCBI accession (e.g., MH595533)",
-                    className="filter-input",
-                    style={"width": "250px"},
-                ),
-                html.Button("Fetch & Analyze", id="seq-fetch-btn",
-                            className="btn-primary"),
-            ]),
-            # Row 2: File upload
-            dcc.Upload(
-                id="seq-upload",
-                children=html.Div([
-                    "Drag & drop or ",
-                    html.A("click to upload", style={"color": COLORS["accent"],
-                                                      "fontWeight": "600"}),
-                    " a FASTA or GenBank file",
-                ]),
-                className="upload-area",
-                style={"marginTop": "12px"},
-            ),
-            # Row 3: Editable sequence textarea
-            html.P("Or paste / edit sequence below:",
-                   className="chart-subtitle", style={"marginTop": "12px"}),
-            dcc.Textarea(
-                id="seq-input",
-                placeholder=">my_plasmid\nATGCATGCATGC...",
-                style={"width": "100%", "height": "150px",
-                       "fontFamily": "monospace", "fontSize": "0.85rem",
-                       "borderRadius": "8px", "border": "1px solid #e2ddd5",
-                       "padding": "10px", "background": "#faf7f2"},
-            ),
-            html.Button("Analyze Sequence", id="seq-paste-btn",
-                        className="btn-secondary", style={"marginTop": "10px"}),
-        ]),
-        dcc.Loading(
-            type="circle", color=COLORS["accent"],
-            children=html.Div(id="seq-results"),
-        ),
-    ])
-
-
-def lookup_tab():
-    return html.Div(className="tab-content", children=[
-        html.Div(className="chart-card", children=[
-            html.H3("Plasmid Lookup", className="chart-title"),
-            html.P("Enter an NCBI accession to view plasmid details",
-                   className="chart-subtitle"),
-            html.Div(className="lookup-row", children=[
-                dcc.Input(
-                    id="lookup-input", type="text",
-                    placeholder="e.g., NZ_CP031107.1",
-                    className="filter-input lookup-input-wide",
-                ),
-                html.Button("Lookup", id="lookup-btn", className="btn-primary"),
-            ]),
-            dcc.Loading(
-                id="lookup-loading",
-                type="circle",
-                color=COLORS["accent"],
-                children=html.Div(id="lookup-result", className="lookup-result"),
-            ),
-        ]),
-    ])
-
-
 FOOTER = html.Div(className="footer", children=[
     html.P([
         "Copyright © 2026 PlasmidNet. All rights reserved. | ",
@@ -3300,16 +3735,20 @@ DOWNLOAD_BAR = html.Div(className="download-bar", children=[
     ]),
 ])
 
-app.layout = html.Div(className="app-container", children=[
-    HEADER,
-    html.Div(className="main-content", children=[
-        STATS_ROW,
-        TABS,
-        html.Div(id="tab-content"),
-    ]),
-    DOWNLOAD_BAR,
-    FOOTER,
-])
+def serve_layout():
+    return html.Div(className="app-container", children=[
+        HEADER,
+        html.Div(className="main-content", children=[
+            stats_row(),
+            TABS,
+            html.Div(id="tab-content"),
+        ]),
+        DOWNLOAD_BAR,
+        FOOTER,
+    ])
+
+
+app.layout = serve_layout
 
 
 # ---------------------------------------------------------------------------
@@ -3334,16 +3773,126 @@ def render_tab(tab):
         return geography_tab()
     elif tab == "analytics":
         return analytics_tab()
-    elif tab == "compare":
-        return compare_tab()
     elif tab == "api_explorer":
         return api_explorer_tab()
-    elif tab == "seqanalysis":
-        return seqanalysis_tab()
-    elif tab == "lookup":
-        return lookup_tab()
     return overview_tab()
 
+
+# ── Viewer sub-tabs ─────────────────────────────────────────────────────
+
+@callback(
+    [Output(f"viewer-pane-{pane}", "style") for pane in VIEWER_PANES],
+    Input("viewer-subtabs", "value"),
+)
+def toggle_viewer_pane(selected):
+    return [{"marginTop": "16px", "display": "block" if pane == selected else "none"}
+            for pane in VIEWER_PANES]
+
+
+# ── Compare: inputs ─────────────────────────────────────────────────────
+
+def _decode_upload(contents):
+    import base64 as b64
+    _, content_string = contents.split(",", 1)
+    return b64.b64decode(content_string).decode("utf-8", errors="ignore")
+
+
+def _looks_like_genbank(text):
+    return text.lstrip().startswith("LOCUS")
+
+
+def _records_from_upload(text, filename):
+    """Parse an uploaded FASTA or GenBank file.
+
+    Returns (records, problems): records are dicts with name, sequence,
+    features (CDS list, empty for FASTA) and circular (None for FASTA, which
+    does not record it); problems are messages for the user.
+    """
+    stem = filename.rsplit(".", 1)[0] if filename else "uploaded"
+    records, problems = [], []
+    if _looks_like_genbank(text):
+        for k, rec in enumerate(split_genbank_records(text), 1):
+            parsed = parse_genbank_text(rec)
+            if not parsed:
+                continue
+            name = parsed["metadata"].get("accession") or f"{stem}_{k}"
+            if not parsed["sequence"]:
+                problems.append(
+                    f"{filename}: record {name} has no sequence. Export the "
+                    f"file as \"GenBank (full)\" so that it includes the ORIGIN "
+                    f"section.")
+                continue
+            records.append({"name": name, "sequence": parsed["sequence"],
+                            "features": parsed["features"],
+                            "circular": parsed["metadata"].get("topology") == "circular"})
+    else:
+        for name, seq in _parse_multi_fasta(text):
+            # FASTA does not say whether the sequence is circular
+            records.append({"name": stem if name in ("", "uploaded") else name,
+                            "sequence": seq, "features": [], "circular": None})
+    return records, problems
+
+
+@callback(
+    Output("compare-upload-list", "children"),
+    Input("compare-upload", "filename"),
+)
+def show_compare_uploads(filenames):
+    if not filenames:
+        return ""
+    if not isinstance(filenames, list):
+        filenames = [filenames]
+    return "Uploaded: " + ", ".join(filenames)
+
+
+# Finished comparisons, kept in memory so the reference of the circular plot
+# can be changed and the sequences downloaded without re-running BLAST.
+import collections as _collections
+import uuid as _uuid
+
+_COMPARE_CACHE = _collections.OrderedDict()
+_COMPARE_CACHE_SIZE = 12
+
+
+def _remember_comparison(result):
+    token = _uuid.uuid4().hex
+    _COMPARE_CACHE[token] = result
+    while len(_COMPARE_CACHE) > _COMPARE_CACHE_SIZE:
+        _COMPARE_CACHE.popitem(last=False)
+    return token
+
+
+def _gene_legend(genes):
+    present = {g["_cat"] for g in genes}
+    return [(label, color) for cat, label, color in GENE_CATEGORIES if cat in present]
+
+
+def _circular_image(result, reference):
+    return plasmid_compare.circular_plot(
+        result["sequences"], result["names"], result["hsps"], result["genes"],
+        reference=reference, ring_order=result["order"],
+        gene_legend=_gene_legend(result["genes"][reference]),
+    )
+
+
+@server.route("/download/compare/<token>/<int:idx>.<fmt>")
+def download_compared_plasmid(token, idx, fmt):
+    from flask import Response, abort
+    result = _COMPARE_CACHE.get(token)
+    if not result or not 0 <= idx < len(result["names"]) or fmt not in ("fasta", "gbk"):
+        abort(404, "This comparison is no longer in memory. Run it again to "
+                   "download the files.")
+    name, seq = result["names"][idx], result["sequences"][idx]
+    if fmt == "fasta":
+        body = plasmid_compare.export_fasta(name, seq)
+    else:
+        body = plasmid_compare.export_genbank(name, seq, result["genes"][idx])
+    safe = "".join(c if c.isalnum() or c in "._-" else "_" for c in name)
+    return Response(body, mimetype="text/plain", headers={
+        "Content-Disposition": f'attachment; filename="{safe}.{fmt}"'})
+
+
+# ── Compare: run ────────────────────────────────────────────────────────
 
 @callback(
     Output("compare-results", "children"),
@@ -3351,158 +3900,289 @@ def render_tab(tab):
     State("compare-accessions", "value"),
     State("compare-upload", "contents"),
     State("compare-upload", "filename"),
+    State("compare-order", "value"),
+    State("compare-options", "value"),
     prevent_initial_call=True,
 )
-def run_comparison(n_clicks, accessions_text, upload_contents, upload_filenames):
-    import base64 as b64
+def run_comparison(n_clicks, accessions_text, upload_contents, upload_filenames,
+                   order_mode, options):
+    options = options or []
+    def message(text, cls="text-muted"):
+        return html.P(text, className=cls, style={"marginTop": "12px"})
 
     accessions = []
-    if accessions_text:
-        accessions = [a.strip() for a in accessions_text.strip().split("\n") if a.strip()]
+    for line in (accessions_text or "").replace(",", "\n").split("\n"):
+        acc = line.strip()
+        if acc and acc not in accessions:
+            accessions.append(acc)
 
-    # Parse uploaded files
-    uploaded_seqs = []  # list of (name, sequence)
+    uploaded, problems = [], []
     if upload_contents:
         if not isinstance(upload_contents, list):
-            upload_contents = [upload_contents]
-            upload_filenames = [upload_filenames]
+            upload_contents, upload_filenames = [upload_contents], [upload_filenames]
         for content, fname in zip(upload_contents, upload_filenames):
-            _, content_string = content.split(",")
-            decoded = b64.b64decode(content_string).decode("utf-8", errors="ignore")
-            # Parse FASTA
-            seqs = _parse_multi_fasta(decoded)
-            for name, seq in seqs:
-                uploaded_seqs.append((fname.rsplit(".", 1)[0] if not name else name, seq))
+            records, issues = _records_from_upload(_decode_upload(content), fname)
+            uploaded.extend(records)
+            problems.extend(issues)
 
-    total = len(accessions) + len(uploaded_seqs)
+    total = len(accessions) + len(uploaded)
     if total < 2:
-        return html.P("Provide at least 2 plasmids (accessions + uploads).",
-                      className="text-muted")
-    if total > 10:
-        return html.P("Maximum 10 plasmids.", className="text-muted")
+        return html.Div([message(p, "text-danger") for p in problems] + [
+            message("Provide at least 2 plasmids (accessions and/or uploads).")])
+    if total > plasmid_compare.MAX_PLASMIDS:
+        return message(f"{total} plasmids given; the maximum is "
+                       f"{plasmid_compare.MAX_PLASMIDS}.")
 
-    # Fetch NCBI accessions
-    sequences = []
-    names = []
-    for acc in accessions[:10]:
+    names, sequences, features, circular = [], [], [], []
+    for acc in accessions:
         gb_text = _fetch_genbank_text(acc)
-        if not gb_text:
-            return html.P(f"Could not fetch {acc} from NCBI.", className="text-danger")
-        seq = _parse_genbank_sequence(gb_text)
-        if not seq or len(seq) < 100:
-            return html.P(f"{acc}: no sequence data or too short.", className="text-danger")
-        sequences.append(seq)
+        parsed = parse_genbank_text(gb_text) if gb_text else None
+        if not parsed:
+            return message(f"Could not fetch {acc} from NCBI.", "text-danger")
+        if len(parsed["sequence"]) < 100:
+            return message(f"{acc}: NCBI returned no sequence for this record.",
+                           "text-danger")
         names.append(acc)
+        sequences.append(parsed["sequence"])
+        features.append(parsed["features"])
+        circular.append(parsed["metadata"].get("topology") == "circular")
+    for rec in uploaded:
+        if len(rec["sequence"]) < 100:
+            problems.append(f"{rec['name']}: sequence shorter than 100 bp, skipped.")
+            continue
+        name, k = rec["name"], 2
+        while name in names:  # names label tracks, rings and files: keep unique
+            name, k = f"{rec['name']}_{k}", k + 1
+        names.append(name)
+        sequences.append(rec["sequence"])
+        features.append(rec["features"])
+        circular.append("fasta_circular" in options if rec["circular"] is None
+                        else rec["circular"])
 
-    # Add uploaded sequences
-    for name, seq in uploaded_seqs:
-        if len(seq) >= 100:
-            sequences.append(seq)
-            names.append(name)
+    n = len(sequences)
+    if n < 2:
+        return html.Div([message(p, "text-danger") for p in problems] + [
+            message("Need at least 2 valid sequences.")])
+    lengths = [len(s) for s in sequences]
+    if sum(lengths) > 6_000_000:
+        return message("These sequences total more than 6 Mb, which is too "
+                       "much for an interactive comparison.", "text-danger")
 
-    if len(sequences) < 2:
-        return html.P("Need at least 2 valid sequences.", className="text-muted")
+    genes = [_annotate_genes(f) for f in features]
+    hsps, status, detail = plasmid_compare.run_blast_all_vs_all(sequences, names)
+    sim = plasmid_compare.similarity(hsps, lengths)
+    clustering = plasmid_compare.cluster(sim["similarity"])
+    order = clustering["order"] if order_mode == "cluster" and hsps else list(range(n))
+    flips = plasmid_compare.auto_orient(order, hsps, n)
+    shifts = (plasmid_compare.auto_rotate(order, hsps, lengths, flips, circular)
+              if "rotate" in options else [0] * n)
+    pling = db.pling_types(names)
 
-    # Fetch CDS features for each sequence
-    from data_loader import fetch_genbank_features
-    all_features = []
-    for name in names:
-        feats = fetch_genbank_features(name)
-        all_features.append(feats)
+    result = {"names": names, "sequences": sequences, "genes": genes,
+              "hsps": hsps, "order": order}
+    token = _remember_comparison(result)
 
-    # Run comparison with features
-    img_b64, alignments = plasmid_compare.compare_plasmids(
-        names, sequences, names, all_features)
+    # ── BLAST status, first thing the user reads ───────────────────
+    pairs = {(min(h["q"], h["s"]), max(h["q"], h["s"])) for h in hsps}
+    if status == plasmid_compare.BLAST_MISSING:
+        status_box = html.Div(className="notice notice-warning", children=[
+            html.B("BLAST+ is not installed on this server. "),
+            "No alignment could be computed, so the views below show the "
+            "genes of each plasmid without homology. Install NCBI BLAST+ "
+            "(the blastn program) on the server to enable the comparison.",
+        ])
+    elif status == plasmid_compare.BLAST_FAILED:
+        status_box = html.Div(className="notice notice-warning", children=[
+            html.B("BLASTn did not finish. "), detail or "Unknown error.",
+        ])
+    elif not hsps:
+        status_box = html.Div(className="notice", children=[
+            html.B("BLASTn ran and found no alignment "),
+            "(e-value ≤ 1e-10) between these plasmids: they share no "
+            "detectable nucleotide homology.",
+        ])
+    else:
+        status_box = html.Div(className="notice notice-ok", children=[
+            html.B(f"BLASTn: {len(hsps) // 2:,} alignments "),
+            f"between {len(pairs)} of {n * (n - 1) // 2} plasmid pairs "
+            f"(all-vs-all, e-value ≤ 1e-10).",
+        ])
 
-    # Build results
-    results = []
-
-    # Summary badges
     badges = []
-    for n, s, f in zip(names, sequences, all_features):
-        label = f"{n}: {len(s):,} bp"
-        if f:
-            label += f" ({len(f)} CDS)"
-        else:
-            label += " (no annotations)"
+    for i in range(n):
+        label = f"{names[i]}: {lengths[i]:,} bp, "
+        label += f"{len(genes[i])} CDS" if genes[i] else "no annotation"
+        if names[i] in pling:
+            p = pling[names[i]]
+            label += (" · pling hub" if p["is_hub"] else
+                      f" · pling {p['community']}/{p['subcommunity']}")
         badges.append(html.Span(label, className="badge"))
-    results.append(html.Div(className="feature-badges", children=badges))
 
-    # Comparison image
-    if img_b64:
-        results.append(html.Img(src=img_b64, className="plasmid-map-img"))
+    tab = dict(className="tab", selected_className="tab--selected")
+    graph_config = {"scrollZoom": False, "displaylogo": False,
+                    "toImageButtonOptions": {"format": "svg",
+                                             "filename": "plasmid_comparison"}}
 
-    # Alignment table
-    if alignments:
-        results.append(html.Div(className="chart-card", style={"marginTop": "16px"}, children=[
-            html.H3(f"BLASTn Alignments ({len(alignments)} HSPs)", className="chart-title"),
-            html.Table(className="analytics-table", children=[
-                html.Thead(html.Tr([
-                    html.Th("Query"), html.Th("Subject"),
-                    html.Th("Identity"), html.Th("Length"),
-                    html.Th("Q start-end"), html.Th("S start-end"),
-                ])),
-                html.Tbody([
-                    html.Tr([
-                        html.Td(a["query"]), html.Td(a["subject"]),
-                        html.Td(f"{a['identity']:.1f}%"),
-                        html.Td(f"{a['length']:,}"),
-                        html.Td(f"{a['q_start']:,}-{a['q_end']:,}"),
-                        html.Td(f"{a['s_start']:,}-{a['s_end']:,}"),
-                    ]) for a in alignments[:20]
-                ]),
-            ]),
-        ]))
-    elif not alignments:
-        results.append(html.P("No BLASTn alignments found (sequences may be too divergent "
-                              "or BLAST not installed on this server).",
-                              className="text-muted", style={"marginTop": "12px"}))
+    # ── Linear ─────────────────────────────────────────────────────
+    flipped = [names[i] for i in order if flips[i]]
+    rotated = [names[i] for i in order if shifts[i]]
+    changes = []
+    if flipped:
+        changes.append(f"shown reverse-complemented: {', '.join(flipped)}")
+    if rotated:
+        changes.append("circular plasmids drawn from a different first base: "
+                       f"{', '.join(rotated)}")
+    linear_children = [
+        html.P(
+            "Each track is one plasmid; arrows are genes, coloured by function. "
+            "Ribbons join BLASTn matches between neighbouring tracks, darker "
+            "with higher identity. Drag to zoom, double-click to reset.",
+            className="chart-subtitle"),
+        html.P(
+            "So that neighbours line up, " + "; ".join(changes) + ". Positions "
+            "in the hover text are those of the original sequence.",
+            className="chart-subtitle") if changes else None,
+        dcc.Graph(figure=make_comparison_linear(names, lengths, genes, hsps,
+                                                order, flips, shifts),
+                  config=graph_config),
+    ]
 
-    # CDS annotation tables for each plasmid
-    for n, feats in zip(names, all_features):
-        if feats:
-            results.append(html.Div(className="chart-card", style={"marginTop": "12px"}, children=[
-                html.H3(f"CDS Annotations: {n} ({len(feats)} genes)", className="chart-title"),
-                html.Table(className="analytics-table", children=[
-                    html.Thead(html.Tr([
-                        html.Th("Gene"), html.Th("Product"),
-                        html.Th("Start"), html.Th("End"), html.Th("Strand"),
-                    ])),
-                    html.Tbody([
-                        html.Tr([
-                            html.Td(f.get("gene") or f.get("locus_tag", ""),
-                                    style={"fontWeight": "600"}),
-                            html.Td(f.get("product", "")[:60]),
-                            html.Td(f"{f['start']:,}"),
-                            html.Td(f"{f['end']:,}"),
-                            html.Td("+" if f.get("strand", 1) == 1 else "-"),
-                        ]) for f in feats
-                    ]),
-                ]),
-            ]))
-
-    # Download section
-    download_items = []
-    for i, (n, s, f) in enumerate(zip(names, sequences, all_features)):
-        fasta = plasmid_compare.export_fasta(n, s)
-        gbk = plasmid_compare.export_genbank(n, s, f)
-        download_items.append(html.Div(style={"marginTop": "8px"}, children=[
-            html.Span(f"{n}: ", style={"fontWeight": "600", "marginRight": "8px"}),
-            html.A("FASTA", href=f"data:text/plain,{fasta}",
-                   download=f"{n}.fasta", className="btn-secondary",
-                   style={"fontSize": "0.8rem", "marginRight": "6px", "padding": "4px 12px"}),
-            html.A("GenBank", href=f"data:text/plain,{gbk}",
-                   download=f"{n}.gbk", className="btn-secondary",
-                   style={"fontSize": "0.8rem", "padding": "4px 12px"}),
-        ]))
-
-    results.append(html.Div(className="chart-card", style={"marginTop": "16px"}, children=[
-        html.H3("Download Annotations", className="chart-title"),
-        html.P("Download each plasmid as FASTA or annotated GenBank format.",
+    # ── Circular ───────────────────────────────────────────────────
+    circular_children = [
+        html.P("Reference-based ring plot: the circle is the reference "
+               "plasmid, and each inner ring shows where another plasmid "
+               "aligns to it, darker with higher identity.",
                className="chart-subtitle"),
-    ] + download_items))
+        html.Div(className="filter-row", children=[
+            html.Label("Reference plasmid", className="filter-label"),
+            dcc.Dropdown(id="compare-ref-select", clearable=False, value=0,
+                         options=[{"label": names[i], "value": i} for i in range(n)],
+                         style={"width": "320px"}),
+        ]),
+        dcc.Store(id="compare-token", data=token),
+        dcc.Loading(type="circle", color=COLORS["accent"], children=html.Img(
+            id="compare-circular-img", src=_circular_image(result, 0),
+            className="plasmid-map-img", style={"maxWidth": "900px"})),
+    ]
 
-    return html.Div(results)
+    # ── Homology & clustering ──────────────────────────────────────
+    n_clusters = len(set(clustering["labels"]))
+    pair_rows = plasmid_compare.pair_table(hsps, lengths, names, sim)
+    homology_children = [
+        html.P(
+            "Similarity is the share of the two plasmids that aligns "
+            "(aligned bases of both over their summed length) multiplied by "
+            "the identity of the aligned regions. Plasmids are clustered by "
+            "average linkage; those joined at 80% similarity or more share a "
+            f"cluster label (C1, C2, …). These {n} plasmids form "
+            f"{n_clusters} cluster{'s' if n_clusters != 1 else ''}.",
+            className="chart-subtitle"),
+        dcc.Graph(figure=make_similarity_figure(names, sim, clustering),
+                  config={"displayModeBar": False}),
+        html.Table(className="analytics-table", children=[
+            html.Thead(html.Tr([
+                html.Th("Plasmid A"), html.Th("Plasmid B"), html.Th("Similarity"),
+                html.Th("Identity"), html.Th("A aligned"), html.Th("B aligned"),
+                html.Th("Alignments"),
+            ])),
+            html.Tbody([
+                html.Tr([
+                    html.Td(r["a"]), html.Td(r["b"]),
+                    html.Td(f"{r['similarity'] * 100:.1f}%"),
+                    html.Td(f"{r['identity']:.1f}%" if r["n_hsps"] else "–"),
+                    html.Td(f"{r['cov_a'] * 100:.1f}%"),
+                    html.Td(f"{r['cov_b'] * 100:.1f}%"),
+                    html.Td(f"{r['n_hsps'] // 2:,}"),
+                ]) for r in pair_rows
+            ]),
+        ]),
+    ]
+    if pling:
+        homology_children.append(html.P([
+            "pling assignment (community/subcommunity) of the plasmids that "
+            "are in PLSDB: ",
+            ", ".join(
+                f"{name} = " + ("hub" if p["is_hub"] else
+                                f"{p['community']}/{p['subcommunity']}")
+                for name, p in pling.items()),
+            ".",
+        ], className="chart-subtitle", style={"marginTop": "12px"}))
+
+    # ── Alignments ─────────────────────────────────────────────────
+    top = sorted((h for h in hsps if h["q"] < h["s"]),
+                 key=lambda h: -h["length"])[:200]
+    alignment_children = [
+        html.P(f"The {len(top)} longest of {len(hsps) // 2:,} alignments."
+               if hsps else "No alignments.", className="chart-subtitle"),
+        _data_table([{
+            "Query": h["query"], "Subject": h["subject"],
+            "Identity (%)": round(h["identity"], 2), "Length (bp)": h["length"],
+            "Query start": h["q_start"], "Query end": h["q_end"],
+            "Subject start": h["s_start"], "Subject end": h["s_end"],
+            "Strand": "inverted" if h["inverted"] else "same",
+            "E-value": f"{h['evalue']:.1e}", "Bit score": h["bitscore"],
+        } for h in top], page_size=20) if top else None,
+    ]
+
+    # ── CDS ────────────────────────────────────────────────────────
+    cds_rows = [{"Plasmid": names[i], **row}
+                for i in range(n) for row in _cds_rows(genes[i])]
+    cds_children = [
+        html.P(f"{len(cds_rows):,} CDS in the {n} plasmids. Filter any column; "
+               "\"Export\" saves the table as CSV.", className="chart-subtitle"),
+        _data_table(cds_rows, page_size=25)
+        if cds_rows else message("None of these plasmids carries an annotation "
+                                 "(FASTA uploads have no genes)."),
+    ]
+
+    # ── Downloads ──────────────────────────────────────────────────
+    link_style = {"fontSize": "0.8rem", "marginRight": "6px", "padding": "4px 12px"}
+    download_children = [
+        html.P("Each plasmid as FASTA or as GenBank with its CDS.",
+               className="chart-subtitle"),
+    ] + [
+        html.Div(style={"marginTop": "8px"}, children=[
+            html.Span(f"{names[i]}: ", style={"fontWeight": "600", "marginRight": "8px"}),
+            html.A("FASTA", href=f"/download/compare/{token}/{i}.fasta",
+                   className="btn-secondary", style=link_style),
+            html.A("GenBank", href=f"/download/compare/{token}/{i}.gbk",
+                   className="btn-secondary", style=link_style),
+        ]) for i in range(n)
+    ]
+
+    def pane(children):
+        return html.Div(children, style={"paddingTop": "16px"})
+
+    return html.Div(className="chart-card", style={"marginTop": "16px"}, children=[
+        status_box,
+        *[message(p, "text-danger") for p in problems],
+        html.Div(className="feature-badges", children=badges),
+        dcc.Tabs(id="compare-result-tabs", value="linear", children=[
+            dcc.Tab(label="Linear", value="linear", children=pane(linear_children), **tab),
+            dcc.Tab(label="Circular", value="circular",
+                    children=pane(circular_children), **tab),
+            dcc.Tab(label="Homology & clustering", value="homology",
+                    children=pane(homology_children), **tab),
+            dcc.Tab(label="Alignments", value="alignments",
+                    children=pane(alignment_children), **tab),
+            dcc.Tab(label="CDS", value="cds", children=pane(cds_children), **tab),
+            dcc.Tab(label="Download", value="download",
+                    children=pane(download_children), **tab),
+        ]),
+    ])
+
+
+@callback(
+    Output("compare-circular-img", "src"),
+    Input("compare-ref-select", "value"),
+    State("compare-token", "data"),
+    prevent_initial_call=True,
+)
+def change_circular_reference(reference, token):
+    result = _COMPARE_CACHE.get(token)
+    if result is None or reference is None:
+        raise dash.exceptions.PreventUpdate
+    return _circular_image(result, int(reference))
 
 
 @callback(
@@ -3644,7 +4324,11 @@ def run_seq_analysis(fetch_clicks, paste_clicks, accession, pasted_seq):
     elif "paste" in triggered and pasted_seq:
         # Handle FASTA or raw
         text = pasted_seq.strip()
-        if text.startswith(">"):
+        if _looks_like_genbank(text):
+            parsed = parse_genbank_text(text)
+            name = (parsed or {}).get("metadata", {}).get("accession") or "uploaded"
+            seq = _parse_genbank_sequence(text)
+        elif text.startswith(">"):
             lines = text.split("\n")
             name = lines[0][1:].strip() or "pasted"
             seq = "".join(l.strip() for l in lines[1:] if not l.startswith(">"))
@@ -3892,45 +4576,51 @@ def run_seq_analysis(fetch_clicks, paste_clicks, accession, pasted_seq):
 
 @callback(
     Output("taxonomy-search-result", "children"),
+    Output("taxonomy-genus-input", "value"),
+    Output("taxonomy-species-input", "value"),
     Input("taxonomy-search-btn", "n_clicks"),
+    Input("taxonomy-genera-chart", "clickData"),
     State("taxonomy-genus-input", "value"),
     State("taxonomy-species-input", "value"),
     prevent_initial_call=True,
 )
-def search_taxonomy(n_clicks, genus, species):
+def search_taxonomy(n_clicks, click_data, genus, species):
+    # A click on a genus bar searches that genus; the button searches the inputs.
+    if dash.ctx.triggered_id == "taxonomy-genera-chart":
+        if not click_data or not click_data.get("points"):
+            raise dash.exceptions.PreventUpdate
+        genus, species = click_data["points"][0]["y"], ""
+    genus = (genus or "").strip()
+    species = (species or "").strip()
     if not genus and not species:
-        return html.P("Please enter a genus or species name.", className="text-muted")
+        return (html.P("Please enter a genus or species name.", className="text-muted"),
+                genus, species)
 
+    search_term = species or genus
     try:
-        where = []
-        params = []
-        if genus:
-            where.append("t.TAXONOMY_genus LIKE ?")
-            params.append(f"%{genus}%")
-        if species:
-            where.append("t.TAXONOMY_species LIKE ?")
-            params.append(f"%{species}%")
-
-        count = db.scalar(
-            f"SELECT COUNT(*) FROM nuccore n JOIN taxonomy t "
-            f"ON n.TAXONOMY_UID = t.TAXONOMY_UID WHERE {' AND '.join(where)}",
-            tuple(params),
-        )
-        search_term = species or genus
-        if count:
-            return html.Div([
-                html.P(f"Found {count:,} plasmids for {search_term}",
-                       className="result-count"),
-                html.A(
-                    f"View in PLSDB",
-                    href=f"https://ccb-microbe.cs.uni-saarland.de/plsdb2025/browse",
-                    target="_blank", className="btn-secondary",
-                ),
-            ])
-        else:
-            return html.P(f"No plasmids found for {search_term}.", className="text-muted")
+        count = db.taxon_plasmid_count(genus, species)
+        if not count:
+            return (html.P(f"No plasmids found for {search_term}.", className="text-muted"),
+                    genus, species)
+        result = html.Div([
+            html.P(f"Found {count:,} plasmids for {search_term}",
+                   className="result-count"),
+            html.Div(className="chart-card", style={"marginTop": "16px"}, children=[
+                html.H3(f"Plasmid Length Distribution: {search_term}",
+                        className="chart-title"),
+                dcc.Graph(figure=make_length_chart(db.length_distribution(genus, species)),
+                          config={"displayModeBar": False}),
+            ]),
+            html.Div(className="chart-card", style={"marginTop": "16px"}, children=[
+                html.H3(f"GC Content Distribution: {search_term}",
+                        className="chart-title"),
+                dcc.Graph(figure=make_gc_chart(db.gc_distribution(genus, species)),
+                          config={"displayModeBar": False}),
+            ]),
+        ])
+        return result, genus, species
     except Exception as e:
-        return html.P(f"Error: {str(e)}", className="text-danger")
+        return html.P(f"Error: {str(e)}", className="text-danger"), genus, species
 
 
 @callback(
@@ -4312,284 +5002,386 @@ def update_mob_animation(mob_type):
     return dcc.Graph(figure=fig, config={"scrollZoom": True})
 
 
-@callback(
-    Output("viewer-result", "children"),
-    Input("viewer-btn", "n_clicks"),
-    State("viewer-input", "value"),
-    prevent_initial_call=True,
-)
-def visualize_plasmid(n_clicks, accession):
-    if not accession or not accession.strip():
-        return html.P("Please enter an accession number.", className="text-muted")
+# ── Viewer: plasmid map ─────────────────────────────────────────────────
 
-    accession = accession.strip()
-    try:
-        # 1. Try local SQLite database first
-        plsdb_data = db.plasmid_summary(accession)
-        from_ncbi = plsdb_data is None
+def _data_table(rows, page_size=25):
+    """Sortable, filterable, CSV-exportable table for a list of dict rows."""
+    def column_type(name):
+        sample = next((r[name] for r in rows if r.get(name) is not None), "")
+        numeric = isinstance(sample, (int, float)) and not isinstance(sample, bool)
+        return "numeric" if numeric else "text"
 
-        if plsdb_data:
-            nuc = plsdb_data["nuccore"]
-            tax = plsdb_data["taxonomy"]
-            typ = plsdb_data["typing"]
-            plasmid_feat = {
-                "length": nuc.get("NUCCORE_Length", 0),
-                "topology": nuc.get("NUCCORE_Topology", "circular"),
-                "gc": nuc.get("NUCCORE_GC", 0),
-                "description": nuc.get("NUCCORE_Description", ""),
-                "organism": tax.get("TAXONOMY_species", ""),
-                "accession": accession,
-                "amr": [
-                    {"gene": a["gene_symbol"], "product": a["gene_name"] or "",
-                     "drug_class": a["drug_class"] or "", "agent": a["antimicrobial_agent"] or "",
-                     "start": a["input_gene_start"] or 0, "end": a["input_gene_stop"] or 0,
-                     "strand": 1 if a.get("strand_orientation", "+") == "+" else -1}
-                    for a in plsdb_data["amr"]
-                    if a.get("input_gene_start")
-                ],
-                "mob": [
-                    {"element": m["element"], "biomarker": m["biomarker"] or m["element"],
-                     "start": min(m["sstart"] or 0, m["send"] or 0),
-                     "end": max(m["sstart"] or 0, m["send"] or 0),
-                     "strand": 1 if m.get("sstrand") == "plus" else -1,
-                     "identity": m["pident"]}
-                    for m in plsdb_data["mob"]
-                    if m.get("sstart")
-                ],
-                "bgc": [],
-                "typing": {
-                    "rep_type": typ.get("rep_type", ""),
-                    "relaxase_type": typ.get("relaxase_type", ""),
-                    "mpf_type": typ.get("mpf_type", ""),
-                    "orit_type": typ.get("orit_type", ""),
-                    "predicted_mobility": typ.get("predicted_mobility", ""),
-                    "host_range": typ.get("predicted_host_range_overall_name", ""),
-                    "host_range_rank": typ.get("predicted_host_range_overall_rank", ""),
-                    "pmlst_scheme": typ.get("PMLST_scheme", ""),
-                    "pmlst_alleles": typ.get("PMLST_alleles", ""),
-                },
-                "pgap_count": 0,
-            }
+    columns = [{"name": name, "id": name, "type": column_type(name)}
+               for name in rows[0]]
+    return dash_table.DataTable(
+        data=rows, columns=columns,
+        sort_action="native", filter_action="native",
+        filter_options={"case": "insensitive", "placeholder_text": "filter\u2026"},
+        page_size=page_size, export_format="csv",
+        style_table={"overflowX": "auto"},
+        style_header={"backgroundColor": "#f0ebe3", "fontWeight": "600",
+                      "color": "#1e293b", "border": "1px solid #e2ddd5"},
+        style_cell={"fontFamily": "inherit", "fontSize": "0.85rem",
+                    "padding": "6px 10px", "textAlign": "left",
+                    "border": "1px solid #eee9e1", "maxWidth": "420px",
+                    "overflow": "hidden", "textOverflow": "ellipsis"},
+        style_data={"backgroundColor": "#ffffff", "color": "#1e293b"},
+    )
 
-        # 2. Always fetch GenBank for CDS + GC content (+ fallback metadata)
-        gb_data = fetch_genbank_full(accession)
-        if not gb_data and from_ncbi:
-            return html.P(
-                f"Accession '{accession}' not found in PLSDB or NCBI GenBank.",
-                className="text-danger",
-            )
 
-        gb_features = gb_data["features"] if gb_data else []
-        gc_profile = gb_data.get("gc_profile", []) if gb_data else []
+def _cds_rows(genes):
+    """Table rows for every CDS of a plasmid (genes from _annotate_genes)."""
+    rows = []
+    for k, g in enumerate(genes, 1):
+        start, end = g["start"], g["end"]
+        rows.append({
+            "#": k,
+            "Locus tag": g.get("locus_tag", ""),
+            "Gene": g.get("gene", ""),
+            "Product": g.get("product", ""),
+            "Category": GENE_CAT_LABEL[g["_cat"]],
+            "Start": start, "End": end,
+            "Strand": "+" if g.get("strand", 1) == 1 else "-",
+            "Length (bp)": end - start + 1 if end >= start else None,
+            "Protein ID": g.get("protein_id", ""),
+        })
+    return rows
 
-        if from_ncbi:
-            gb_meta = gb_data["metadata"]
-            plasmid_feat = {
-                "length": gb_meta.get("length", 0),
-                "topology": gb_meta.get("topology", "circular"),
-                "gc": gb_meta.get("gc_overall", 0),
-                "description": gb_meta.get("description", ""),
-                "organism": gb_meta.get("organism", ""),
-                "accession": gb_meta.get("accession", accession),
-                "amr": [], "mob": [], "bgc": [],
-                "typing": {}, "pgap_count": 0,
-            }
 
-        # Use GC from GenBank if DB didn't provide it
-        if plasmid_feat.get("gc", 0) == 0 and gb_data:
-            plasmid_feat["gc"] = gb_data["metadata"].get("gc_overall", 0)
+def _detail_item(label, value):
+    return html.Div(className="detail-item", children=[
+        html.Span(label, className="detail-label"),
+        html.Span(str(value), className="detail-value"),
+    ])
 
-        # Classify all GenBank CDS genes into functional categories
-        gene_cats = {}  # category -> list of gene names
-        if gb_features:
-            for f in gb_features:
-                gene = f.get("gene") or f.get("locus_tag") or ""
-                cat = classify_gene(gene, f.get("product", ""))
-                if cat != "CDS":
-                    gene_cats.setdefault(cat, []).append(gene)
 
-        # Build the interactive circular map (Plotly figure)
-        fig = make_plasmid_map(plasmid_feat, gb_features, gc_profile)
+def _pling_card(accession, pling, in_plsdb, uploaded=False):
+    """What pling says about this plasmid, with the rest of its subcommunity."""
+    cite = html.A("Frolova, Roberts & Iqbal, pling PLSDB clusters (Zenodo)",
+                  href="https://doi.org/10.5281/zenodo.23336685", target="_blank",
+                  style={"color": COLORS["accent"]})
+    title = html.H4("pling Cluster", className="chart-title",
+                    style={"marginTop": "24px"})
+    if not db.has_pling():
+        return []
+    if not pling:
+        if uploaded:
+            text = ("pling clusters and typing are looked up by accession; "
+                    "an uploaded file is shown as it is, without a lookup.")
+        elif in_plsdb:
+            text = "pling has no assignment for this plasmid."
+        else:
+            text = ("pling clusters cover PLSDB plasmids only; this one is "
+                    "not in PLSDB.")
+        return [title, html.P(text, className="text-muted")]
+    if pling["is_hub"]:
+        return [title, html.P([
+            html.B("Hub plasmid. "),
+            "pling sets hubs aside: they are close to many plasmids that are "
+            "otherwise unrelated to each other, so they are not placed in a "
+            "community. Source: ", cite, ".",
+        ], className="chart-subtitle")]
 
-        # Build typing info card
-        typing = plasmid_feat.get("typing", {})
-        typing_items = []
-        typing_fields = [
+    members = db.pling_members(pling["community"], pling["subcommunity"], limit=200)
+    others = [m for m in members if m["NUCCORE_ACC"] != accession]
+    children = [
+        title,
+        html.P([
+            "pling groups plasmids by the rearrangements and indels that "
+            "separate them (DCJ-Indel distance). Source: ", cite, ".",
+        ], className="chart-subtitle"),
+        html.Div(className="detail-grid", children=[
+            _detail_item("Community", pling["community"]),
+            _detail_item("Subcommunity", pling["subcommunity"]),
+            _detail_item("Plasmids in subcommunity", f"{pling['subcommunity_size']:,}"),
+            _detail_item("Plasmids in community", f"{pling['community_size']:,}"),
+        ]),
+    ]
+    if others:
+        shown = others[:9]
+        children += [
+            html.Div(style={"marginTop": "12px"}, children=[
+                dcc.Store(id="viewer-pling-accessions",
+                          data=[accession] + [m["NUCCORE_ACC"] for m in shown]),
+                html.Button(
+                    f"Compare with {len(shown)} member{'s' if len(shown) != 1 else ''} "
+                    "of this subcommunity",
+                    id="viewer-pling-compare-btn", className="btn-secondary"),
+            ]),
+            html.P(f"Other members of subcommunity {pling['subcommunity']}"
+                   + (f" (the {len(others)} longest of "
+                      f"{pling['subcommunity_size'] - 1:,})"
+                      if pling["subcommunity_size"] - 1 > len(others) else "")
+                   + ":", className="chart-subtitle", style={"marginTop": "12px"}),
+            _data_table([{
+                "Accession": m["NUCCORE_ACC"], "Species": m["species"] or "",
+                "Length (bp)": m["NUCCORE_Length"],
+                "Replicon type": m["rep_type"] or "",
+                "Mobility": m["predicted_mobility"] or "",
+            } for m in others], page_size=10),
+        ]
+    else:
+        children.append(html.P("It is the only member of its subcommunity.",
+                               className="text-muted"))
+    return children
+
+
+def _plsdb_hit(a):
+    """One row of the PLSDB ``amr`` table as a viewer feature."""
+    classes = amr_harmonize.harmonize_classes(a["drug_class"], a["gene_symbol"] or "")
+    return {
+        "gene": a["gene_symbol"], "product": a["gene_name"] or "",
+        "drug_class": a["drug_class"] or "", "agent": a["antimicrobial_agent"] or "",
+        "class_label": ", ".join(classes),
+        "category": amr_harmonize.gene_category(classes),
+        "start": a["input_gene_start"] or 0, "end": a["input_gene_stop"] or 0,
+        "strand": 1 if a.get("strand_orientation", "+") == "+" else -1,
+    }
+
+
+def _plasmid_from_db(accession, plsdb_data):
+    """Viewer feature dict for a plasmid found in the PlasmidNet database."""
+    nuc, tax, typ = plsdb_data["nuccore"], plsdb_data["taxonomy"], plsdb_data["typing"]
+    return {
+        "length": nuc.get("NUCCORE_Length", 0),
+        "topology": nuc.get("NUCCORE_Topology", "circular"),
+        "gc": nuc.get("NUCCORE_GC", 0),
+        "description": nuc.get("NUCCORE_Description", ""),
+        "organism": tax.get("TAXONOMY_species", ""),
+        "accession": accession,
+        "amr": [_plsdb_hit(a) for a in plsdb_data["amr"] if a.get("input_gene_start")],
+        "mob": [
+            {"element": m["element"], "biomarker": m["biomarker"] or m["element"],
+             "start": min(m["sstart"] or 0, m["send"] or 0),
+             "end": max(m["sstart"] or 0, m["send"] or 0),
+             "strand": 1 if m.get("sstrand") == "plus" else -1,
+             "identity": m["pident"]}
+            for m in plsdb_data["mob"]
+            if m.get("sstart")
+        ],
+        "bgc": [],
+        "typing": {
+            "rep_type": typ.get("rep_type", ""),
+            "relaxase_type": typ.get("relaxase_type", ""),
+            "mpf_type": typ.get("mpf_type", ""),
+            "orit_type": typ.get("orit_type", ""),
+            "predicted_mobility": typ.get("predicted_mobility", ""),
+            "host_range": typ.get("predicted_host_range_overall_name", ""),
+            "host_range_rank": typ.get("predicted_host_range_overall_rank", ""),
+            "pmlst_scheme": typ.get("PMLST_scheme", ""),
+            "pmlst_alleles": typ.get("PMLST_alleles", ""),
+        },
+        "pgap_count": 0,
+    }
+
+
+def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None):
+    """Maps, typing, pling cluster and CDS table for one plasmid.
+
+    ``plsdb_data`` is db.plasmid_summary() or None; ``gb_data`` is a parsed
+    GenBank record (fetched or uploaded) or None.
+    """
+    in_plsdb = plsdb_data is not None
+    gb_features = gb_data["features"] if gb_data else []
+    gc_profile = gb_data.get("gc_profile", []) if gb_data else []
+
+    if in_plsdb:
+        plasmid_feat = _plasmid_from_db(accession, plsdb_data)
+    else:
+        meta = gb_data["metadata"]
+        plasmid_feat = {
+            "length": meta.get("length", 0),
+            "topology": meta.get("topology", "circular"),
+            "gc": meta.get("gc_overall", 0),
+            "description": meta.get("description", ""),
+            "organism": meta.get("organism", ""),
+            "accession": meta.get("accession") or accession,
+            "amr": [], "mob": [], "bgc": [], "typing": {}, "pgap_count": 0,
+        }
+    if not plasmid_feat.get("gc") and gb_data:
+        plasmid_feat["gc"] = gb_data["metadata"].get("gc_overall", 0)
+
+    genes = _annotate_genes(gb_features)
+    by_cat = {}
+    for g in genes:
+        if g["_cat"] != "CDS":
+            by_cat.setdefault(g["_cat"], []).append(_gene_label(g))
+
+    # ── Summary badges ─────────────────────────────────────────────
+    gc = plasmid_feat.get("gc") or 0
+    badges = [
+        f"{plasmid_feat['length']:,} bp",
+        plasmid_feat.get("topology") or "topology unknown",
+    ]
+    if gc:
+        badges.append(f"GC {gc * 100 if gc <= 1 else gc:.1f}%")
+    if genes:
+        badges.append(f"{len(genes)} CDS")
+    for cat, label, _ in GENE_CATEGORIES:
+        if cat in by_cat:
+            names = by_cat[cat]
+            shown = ", ".join(names[:12]) + (" …" if len(names) > 12 else "")
+            badges.append(f"{len(names)} {label}: {shown}")
+    if plasmid_feat.get("amr"):
+        for label, _, hits in _plsdb_hit_groups(plasmid_feat["amr"]):
+            hit_genes = list(dict.fromkeys(h["gene"] for h in hits if h.get("gene")))
+            badges.append(f"{len(hits)} {label}: {', '.join(hit_genes[:12])}"
+                          + (" …" if len(hit_genes) > 12 else ""))
+    if plasmid_feat.get("mob"):
+        badges.append(f"{len(plasmid_feat['mob'])} MOB markers (PLSDB)")
+
+    # ── Notices ────────────────────────────────────────────────────
+    notices = []
+    if uploaded_name:
+        notices.append(f"Showing the uploaded file {uploaded_name}"
+                       + (f"; {accession} is in PLSDB, so its typing and "
+                          f"cluster data are included." if in_plsdb else "."))
+    elif not in_plsdb:
+        notices.append("Not found in PLSDB. Showing GenBank data from NCBI.")
+    if not gb_data:
+        notices.append("NCBI GenBank could not be reached, so genes and GC "
+                       "content are missing from the maps.")
+    elif not genes:
+        notices.append("This record has no CDS annotation; the maps show GC "
+                       "content only.")
+
+    # ── Typing ─────────────────────────────────────────────────────
+    typing = plasmid_feat.get("typing", {})
+    typing_items = [
+        _detail_item(label, value) for label, value in [
             ("Inc Group / Replicon Type", typing.get("rep_type")),
             ("Relaxase Type", typing.get("relaxase_type")),
             ("MPF Type", typing.get("mpf_type")),
             ("OriT Type", typing.get("orit_type")),
             ("Predicted Mobility", typing.get("predicted_mobility")),
-            ("Host Range", f"{typing.get('host_range', '')} ({typing.get('host_range_rank', '')})"),
+            ("Host Range", f"{typing.get('host_range', '')} "
+                           f"({typing.get('host_range_rank', '')})"),
             ("pMLST", typing.get("pmlst_alleles")),
-        ]
-        for label, value in typing_fields:
-            if value and str(value).strip() and str(value).strip() != "()":
-                typing_items.append(
-                    html.Div(className="detail-item", children=[
-                        html.Span(label, className="detail-label"),
-                        html.Span(str(value), className="detail-value"),
-                    ])
-                )
+        ] if value and str(value).strip() not in ("", "()")
+    ]
 
-        # Feature summary badges
-        summary_items = []
-        if gb_features:
-            summary_items.append(f"{len(gb_features)} CDS genes")
+    shown_acc = plasmid_feat["accession"]
+    links = []
+    if in_plsdb:
+        links.append(html.A(
+            f"View {shown_acc} in PLSDB",
+            href=f"https://ccb-microbe.cs.uni-saarland.de/plsdb2025/plasmid/{shown_acc}",
+            target="_blank", className="btn-secondary",
+            style={"marginRight": "8px", "display": "inline-block"}))
+    if not uploaded_name or in_plsdb:
+        links.append(html.A(
+            f"View {shown_acc} in NCBI",
+            href=f"https://www.ncbi.nlm.nih.gov/nuccore/{shown_acc}",
+            target="_blank", className="btn-secondary",
+            style={"display": "inline-block"}))
 
-        # AMR: combine PLSDB + GenBank detected
-        plsdb_amr = plasmid_feat.get("amr", [])
-        gb_amr = gene_cats.get("AMR", [])
-        if plsdb_amr:
-            summary_items.append(f"{len(plsdb_amr)} AMR (PLSDB)")
-        if gb_amr:
-            summary_items.append(f"{len(gb_amr)} AMR: {', '.join(gb_amr)}")
+    tab = dict(className="tab", selected_className="tab--selected")
+    graph_config = {"scrollZoom": False, "displaylogo": False,
+                    "toImageButtonOptions": {"format": "svg",
+                                             "filename": f"{shown_acc}_map"}}
+    cds_rows = _cds_rows(genes)
+    return html.Div([
+        *[html.P(n, className="text-muted",
+                 style={"fontStyle": "italic", "margin": "12px 0 0 0"})
+          for n in notices],
+        html.P(plasmid_feat.get("description") or "", className="chart-subtitle",
+               style={"marginTop": "12px"}),
+        html.Div(className="feature-badges",
+                 children=[html.Span(b, className="badge") for b in badges]),
+        dcc.Tabs(id="viewer-map-tabs", value="circular", children=[
+            dcc.Tab(label="Circular", value="circular", **tab, children=dcc.Graph(
+                figure=make_plasmid_map(plasmid_feat, gb_features, gc_profile),
+                config={**graph_config, "scrollZoom": True},
+                style={"maxWidth": "850px", "margin": "0 auto"})),
+            dcc.Tab(label="Linear", value="linear", **tab, children=dcc.Graph(
+                figure=make_linear_map(plasmid_feat, gb_features, gc_profile),
+                config=graph_config)),
+        ]),
+        html.H4("MOB Typing & Incompatibility", className="chart-title",
+                style={"marginTop": "24px"}),
+        html.Div(className="detail-grid", children=typing_items) if typing_items
+        else html.P("No MOB typing data available"
+                    + (" for an uploaded file." if uploaded_name else "."),
+                    className="text-muted"),
+        *_pling_card(shown_acc, plsdb_data.get("pling") if in_plsdb else None,
+                     in_plsdb, uploaded=bool(uploaded_name)),
+        html.H4(f"All CDS ({len(cds_rows):,})", className="chart-title",
+                style={"marginTop": "24px"}),
+        html.P("Every coding sequence annotated in the GenBank record. Filter "
+               "any column; \"Export\" saves the table as CSV.",
+               className="chart-subtitle"),
+        _data_table(cds_rows)
+        if cds_rows else html.P("No CDS annotated.", className="text-muted"),
+        html.Div(links, style={"marginTop": "18px"}),
+    ])
 
-        # MOB: combine PLSDB + GenBank detected
-        plsdb_mob = plasmid_feat.get("mob", [])
-        gb_mob = gene_cats.get("MOB", [])
-        if plsdb_mob:
-            summary_items.append(f"{len(plsdb_mob)} MOB (PLSDB)")
-        if gb_mob:
-            summary_items.append(f"{len(gb_mob)} MOB: {', '.join(gb_mob)}")
 
-        # Toxin-Antitoxin
-        gb_ta = gene_cats.get("TA", [])
-        if gb_ta:
-            summary_items.append(f"{len(gb_ta)} TA: {', '.join(gb_ta)}")
+@callback(
+    Output("viewer-result", "children"),
+    Input("viewer-btn", "n_clicks"),
+    Input("viewer-upload", "contents"),
+    State("viewer-input", "value"),
+    State("viewer-upload", "filename"),
+    prevent_initial_call=True,
+)
+def visualize_plasmid(n_clicks, upload_contents, accession, upload_name):
+    try:
+        if dash.ctx.triggered_id == "viewer-upload":
+            if not upload_contents:
+                raise dash.exceptions.PreventUpdate
+            text = _decode_upload(upload_contents)
+            if not _looks_like_genbank(text):
+                return html.P(
+                    "This is not a GenBank file. The map needs the annotation "
+                    "of a GenBank record (.gb, .gbk, .gbff); a FASTA sequence "
+                    "can be used in the Compare and Sequence analysis sub-tabs.",
+                    className="text-danger", style={"marginTop": "12px"})
+            records = split_genbank_records(text)
+            gb_data = parse_genbank_text(records[0]) if records else None
+            if not gb_data:
+                return html.P("Could not read a GenBank record from this file.",
+                              className="text-danger", style={"marginTop": "12px"})
+            accession = gb_data["metadata"].get("accession") or upload_name
+            view = _render_plasmid_view(accession, db.plasmid_summary(accession),
+                                        gb_data, uploaded_name=upload_name)
+            if len(records) > 1:
+                return html.Div([
+                    html.P(f"The file holds {len(records)} records; showing "
+                           f"the first ({accession}).", className="text-muted",
+                           style={"marginTop": "12px"}),
+                    view,
+                ])
+            return view
 
-        # Virulence
-        gb_vir = gene_cats.get("VIR", [])
-        if gb_vir:
-            summary_items.append(f"{len(gb_vir)} Virulence: {', '.join(gb_vir)}")
-
-        # QAC
-        gb_qac = gene_cats.get("QAC", [])
-        if gb_qac:
-            summary_items.append(f"{len(gb_qac)} QAC: {', '.join(gb_qac)}")
-
-        # Heavy metal
-        gb_metal = gene_cats.get("Metal", [])
-        if gb_metal:
-            summary_items.append(f"{len(gb_metal)} Metal: {', '.join(gb_metal)}")
-
-        # BGC
-        plsdb_bgc = plasmid_feat.get("bgc", [])
-        if plsdb_bgc:
-            summary_items.append(f"{len(plsdb_bgc)} BGC regions")
-
-        if plasmid_feat.get("pgap_count"):
-            summary_items.append(f"{plasmid_feat['pgap_count']} annotations (PGAP)")
-
-        # NCBI fallback notice
-        ncbi_notice = []
-        if from_ncbi:
-            ncbi_notice = [html.P(
-                "Not found in PLSDB. Showing GenBank data from NCBI.",
-                className="text-muted",
-                style={"fontStyle": "italic", "marginBottom": "8px"},
-            )]
-
-        # Link
-        if from_ncbi:
-            ext_link = html.A(
-                f"View {accession} in NCBI",
-                href=f"https://www.ncbi.nlm.nih.gov/nuccore/{accession}",
-                target="_blank", className="btn-secondary",
-                style={"marginTop": "15px", "display": "inline-block"},
-            )
-        else:
-            ext_link = html.A(
-                f"View {accession} in PLSDB",
-                href=f"https://ccb-microbe.cs.uni-saarland.de/plsdb2025/plasmid/{accession}",
-                target="_blank", className="btn-secondary",
-                style={"marginTop": "15px", "display": "inline-block"},
-            )
-
-        return html.Div(ncbi_notice + [
-            html.Div(className="feature-badges", children=[
-                html.Span(s, className="badge") for s in summary_items
-            ]),
-            # Interactive plasmid map (Plotly with zoom + hover)
-            dcc.Graph(
-                figure=fig,
-                config={"scrollZoom": True, "displayModeBar": True},
-                style={"maxWidth": "850px", "margin": "0 auto"},
-            ),
-            # Typing info
-            html.H4("MOB Typing & Incompatibility", className="chart-title",
-                     style={"marginTop": "20px"}),
-            html.Div(className="detail-grid", children=typing_items) if typing_items
-            else html.P("No MOB typing data available.", className="text-muted"),
-            ext_link,
-        ])
-
+        accession = (accession or "").strip()
+        if not accession:
+            return html.P("Please enter an accession number.", className="text-muted",
+                          style={"marginTop": "12px"})
+        plsdb_data = db.plasmid_summary(accession)
+        gb_data = fetch_genbank_full(accession)
+        if not plsdb_data and not gb_data:
+            return html.P(
+                f"Accession '{accession}' not found in PLSDB or NCBI GenBank.",
+                className="text-danger", style={"marginTop": "12px"})
+        return _render_plasmid_view(accession, plsdb_data, gb_data)
+    except dash.exceptions.PreventUpdate:
+        raise
     except Exception as e:
         logger.error(f"Viewer error: {e}", exc_info=True)
         return html.P(f"Error: {str(e)}", className="text-danger")
 
 
 @callback(
-    Output("lookup-result", "children"),
-    Input("lookup-btn", "n_clicks"),
-    State("lookup-input", "value"),
+    Output("compare-accessions", "value"),
+    Output("viewer-subtabs", "value"),
+    Input("viewer-pling-compare-btn", "n_clicks"),
+    State("viewer-pling-accessions", "data"),
     prevent_initial_call=True,
 )
-def lookup_plasmid(n_clicks, accession):
-    if not accession or not accession.strip():
-        return html.P("Please enter an accession number.", className="text-muted")
-
-    accession = accession.strip()
-    try:
-        data = db.plasmid_summary(accession)
-        if not data:
-            return html.P(f"Accession '{accession}' not found in PLSDB.",
-                          className="text-danger")
-
-        nuc = data["nuccore"]
-        tax = data["taxonomy"]
-
-        detail_fields = [
-            ("Accession", nuc.get("NUCCORE_ACC")),
-            ("Description", nuc.get("NUCCORE_Description")),
-            ("Topology", nuc.get("NUCCORE_Topology")),
-            ("Length (bp)", f"{nuc.get('NUCCORE_Length', 0):,}"),
-            ("GC Content", f"{(nuc.get('NUCCORE_GC', 0) or 0) * 100:.1f}%"),
-            ("Source", nuc.get("NUCCORE_Source")),
-            ("Create Date", nuc.get("NUCCORE_CreateDate")),
-            ("Species", tax.get("TAXONOMY_species")),
-            ("Genus", tax.get("TAXONOMY_genus")),
-            ("Family", tax.get("TAXONOMY_family")),
-            ("Phylum", tax.get("TAXONOMY_phylum")),
-        ]
-
-        detail_items = []
-        for label, value in detail_fields:
-            if value and str(value).strip():
-                detail_items.append(
-                    html.Div(className="detail-item", children=[
-                        html.Span(label, className="detail-label"),
-                        html.Span(str(value), className="detail-value"),
-                    ])
-                )
-
-        if detail_items:
-            cards.append(html.Div(className="detail-grid", children=detail_items))
-
-        # Link to PLSDB page
-        cards.append(
-            html.A(
-                f"View {accession} in PLSDB",
-                href=f"https://ccb-microbe.cs.uni-saarland.de/plsdb2025/plasmid/{accession}",
-                target="_blank", className="btn-secondary",
-                style={"marginTop": "15px", "display": "inline-block"},
-            )
-        )
-
-        return html.Div(cards)
-
-    except Exception as e:
-        return html.P(f"Error: {str(e)}", className="text-danger")
+def send_pling_members_to_compare(n_clicks, accessions):
+    if not n_clicks or not accessions:
+        raise dash.exceptions.PreventUpdate
+    return "\n".join(accessions), "compare"
 
 
 # ---------------------------------------------------------------------------

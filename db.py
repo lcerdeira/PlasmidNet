@@ -88,6 +88,26 @@ def overview_stats():
     }
 
 
+def live_totals():
+    """Plasmid counts and last NCBI sync, read fresh on every call.
+
+    Cheap enough for each page load; lets rows added by sync_ncbi.py appear
+    in the header without restarting the app.
+    """
+    last_sync = None
+    try:
+        last_sync = scalar("SELECT run_at FROM sync_log WHERE status = 'ok' "
+                           "ORDER BY id DESC LIMIT 1")
+    except sqlite3.OperationalError:
+        pass  # sync has never run on this database
+    return {
+        "plsdb": scalar("SELECT COUNT(*) FROM nuccore") or 0,
+        "ncbi_extra": (scalar("SELECT COUNT(*) FROM ncbi_extra") or 0)
+                      if has_ncbi_extra() else 0,
+        "last_sync": last_sync,
+    }
+
+
 # ── Taxonomy ────────────────────────────────────────────────────────
 
 def top_genera(limit=20):
@@ -135,6 +155,18 @@ def amr_genes_with_class(limit=30):
             seen[g] = {"gene": g, "drug_class": r["drug_class"], "count": r["cnt"]}
     result = sorted(seen.values(), key=lambda x: -x["count"])[:limit]
     return result
+
+
+def amr_harmonized():
+    """Resistance classes and genes on one vocabulary, split into
+    antimicrobial, biocide and heavy-metal categories (see amr_harmonize)."""
+    import amr_harmonize
+    rows = q("""
+        SELECT NUCCORE_ACC, gene_symbol, drug_class
+        FROM amr
+        WHERE drug_class IS NOT NULL AND drug_class != ''
+    """)
+    return amr_harmonize.summarise(rows)
 
 
 def amr_gene_counts(limit=30):
@@ -208,8 +240,35 @@ def temporal_distribution():
     return {r["year"]: r["cnt"] for r in rows if r["year"] and r["year"].isdigit()}
 
 
-def gc_distribution():
-    rows = q("""
+def _taxon_filter(genus=None, species=None):
+    """JOIN and WHERE fragments restricting ``nuccore n`` to a taxon.
+
+    Species are stored with underscores (``Escherichia_coli``); the match
+    accepts either spelling.  Returns ("", "", ()) when no taxon is given.
+    """
+    where, params = [], []
+    genus = (genus or "").strip()
+    species = (species or "").strip().replace("_", " ")
+    if genus:
+        where.append("t.TAXONOMY_genus LIKE ?")
+        params.append(f"%{genus}%")
+    if species:
+        where.append("REPLACE(t.TAXONOMY_species, '_', ' ') LIKE ?")
+        params.append(f"%{species}%")
+    if not where:
+        return "", "", ()
+    join = " JOIN taxonomy t ON n.TAXONOMY_UID = t.TAXONOMY_UID"
+    return join, " AND " + " AND ".join(where), tuple(params)
+
+
+def taxon_plasmid_count(genus=None, species=None):
+    join, where, params = _taxon_filter(genus, species)
+    return scalar(f"SELECT COUNT(*) FROM nuccore n{join} WHERE 1=1{where}", params)
+
+
+def gc_distribution(genus=None, species=None):
+    join, where, params = _taxon_filter(genus, species)
+    rows = q(f"""
         SELECT
             CASE
                 WHEN NUCCORE_GC < 0.30 THEN '25-30'
@@ -224,16 +283,17 @@ def gc_distribution():
                 ELSE '70-75'
             END AS gc_range,
             COUNT(*) AS cnt
-        FROM nuccore
-        WHERE NUCCORE_GC > 0
+        FROM nuccore n{join}
+        WHERE NUCCORE_GC > 0{where}
         GROUP BY gc_range
         ORDER BY gc_range
-    """)
+    """, params)
     return {r["gc_range"]: r["cnt"] for r in rows}
 
 
-def length_distribution():
-    rows = q("""
+def length_distribution(genus=None, species=None):
+    join, where, params = _taxon_filter(genus, species)
+    rows = q(f"""
         SELECT
             CASE
                 WHEN NUCCORE_Length < 5000 THEN '0-5kb'
@@ -246,8 +306,8 @@ def length_distribution():
                 ELSE '>500kb'
             END AS size_range,
             COUNT(*) AS cnt
-        FROM nuccore
-        WHERE NUCCORE_Length > 0
+        FROM nuccore n{join}
+        WHERE NUCCORE_Length > 0{where}
         GROUP BY size_range
         ORDER BY
             CASE size_range
@@ -256,7 +316,7 @@ def length_distribution():
                 WHEN '50-100kb' THEN 5 WHEN '100-200kb' THEN 6
                 WHEN '200-500kb' THEN 7 ELSE 8
             END
-    """)
+    """, params)
     return {r["size_range"]: r["cnt"] for r in rows}
 
 
@@ -1560,6 +1620,16 @@ EXPORT_QUERIES = {
         "NCBI Extra Plasmids",
         "SELECT * FROM ncbi_extra",
     ),
+    "pling": (
+        "pling Clusters (PLSDB)",
+        """SELECT p.NUCCORE_ACC, p.community, p.subcommunity, p.pling_type,
+                  p.is_hub, n.NUCCORE_Length, t.TAXONOMY_genus,
+                  t.TAXONOMY_species, ty.rep_type, ty.predicted_mobility
+           FROM pling p
+           JOIN nuccore n ON n.NUCCORE_ACC = p.NUCCORE_ACC
+           LEFT JOIN taxonomy t ON n.TAXONOMY_UID = t.TAXONOMY_UID
+           LEFT JOIN typing ty ON ty.NUCCORE_ACC = p.NUCCORE_ACC""",
+    ),
 }
 
 
@@ -1569,7 +1639,10 @@ def export_csv(dataset_key):
     if dataset_key not in EXPORT_QUERIES:
         return None
     _, sql = EXPORT_QUERIES[dataset_key]
-    rows = q(sql)
+    try:
+        rows = q(sql)
+    except sqlite3.OperationalError:
+        return None  # optional table (ncbi_extra, pling) not loaded
     if not rows:
         return None
     output = io.StringIO()
@@ -1610,4 +1683,87 @@ def plasmid_summary(accession):
         "typing": typ or {},
         "amr": amr_feats,
         "mob": mob_feats,
+        "pling": pling_info(accession),
+    }
+
+
+# ── pling clusters (Frolova et al., doi:10.5281/zenodo.23336685) ───
+
+def has_pling():
+    """True when the pling table has been loaded (see import_pling.py)."""
+    try:
+        scalar("SELECT 1 FROM pling LIMIT 1")
+        return True
+    except sqlite3.OperationalError:
+        return False
+
+
+def pling_info(accession):
+    """pling assignment of one plasmid, with the sizes of its groups.
+
+    Returns None when the plasmid has no assignment or the table is absent.
+    Hub plasmids have ``is_hub`` = 1 and no community.
+    """
+    if not has_pling():
+        return None
+    row = q1("SELECT * FROM pling WHERE NUCCORE_ACC = ?", (accession,))
+    if not row:
+        return None
+    if row["is_hub"]:
+        row["community_size"] = row["subcommunity_size"] = None
+        return row
+    row["community_size"] = scalar(
+        "SELECT COUNT(*) FROM pling WHERE community = ?", (row["community"],))
+    row["subcommunity_size"] = scalar(
+        "SELECT COUNT(*) FROM pling WHERE community = ? AND subcommunity = ?",
+        (row["community"], row["subcommunity"]))
+    return row
+
+
+def pling_members(community, subcommunity=None, limit=200):
+    """Plasmids of one pling community (or subcommunity), longest first."""
+    if not has_pling():
+        return []
+    where, params = "p.community = ?", [community]
+    if subcommunity is not None:
+        where += " AND p.subcommunity = ?"
+        params.append(subcommunity)
+    return q(f"""
+        SELECT p.NUCCORE_ACC, p.community, p.subcommunity,
+               n.NUCCORE_Length, n.NUCCORE_Topology,
+               REPLACE(t.TAXONOMY_species, '_', ' ') AS species,
+               ty.rep_type, ty.predicted_mobility
+        FROM pling p
+        JOIN nuccore n ON n.NUCCORE_ACC = p.NUCCORE_ACC
+        LEFT JOIN taxonomy t ON n.TAXONOMY_UID = t.TAXONOMY_UID
+        LEFT JOIN typing ty ON ty.NUCCORE_ACC = p.NUCCORE_ACC
+        WHERE {where}
+        ORDER BY n.NUCCORE_Length DESC, p.NUCCORE_ACC
+        LIMIT ?
+    """, tuple(params) + (limit,))
+
+
+def pling_types(accessions):
+    """{accession: pling row} for the accessions that have an assignment."""
+    accessions = [a for a in accessions if a]
+    if not accessions or not has_pling():
+        return {}
+    marks = ",".join("?" * len(accessions))
+    rows = q(f"SELECT * FROM pling WHERE NUCCORE_ACC IN ({marks})", tuple(accessions))
+    return {r["NUCCORE_ACC"]: r for r in rows}
+
+
+def pling_stats():
+    """Counts for the API and the documentation."""
+    if not has_pling():
+        return None
+    return {
+        "typed_plasmids": scalar("SELECT COUNT(*) FROM pling WHERE is_hub = 0"),
+        "hub_plasmids": scalar("SELECT COUNT(*) FROM pling WHERE is_hub = 1"),
+        "communities": scalar(
+            "SELECT COUNT(DISTINCT community) FROM pling WHERE is_hub = 0"),
+        "subcommunities": scalar(
+            "SELECT COUNT(*) FROM (SELECT DISTINCT community, subcommunity "
+            "FROM pling WHERE is_hub = 0)"),
+        "source": "https://doi.org/10.5281/zenodo.23336685",
     }
