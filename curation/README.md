@@ -16,7 +16,9 @@ Everything here is new code in `curation/`. Nothing else in the repository is re
 database is opened read-only and all outputs go to a work directory that must be outside the
 repository (`run_all.sh` and the test runner refuse a work directory inside it).
 
-**Status: tested end to end on a small subset only (see "Testing"). The full run has not been done.**
+**Status: run in full on 2026-12-06 (182,421 records) and checked independently; see "Full run".
+The rules it applies by default are choices, listed under "Assumptions and decisions that can
+be changed".**
 
 ## Quick start
 
@@ -25,7 +27,7 @@ cd curation
 # 1. installation check: ~1 min, ~25 MB of downloads, 21 assertions
 bash tests/run_subset_test.sh /scratch/somewhere/curation_test
 
-# 2. the real thing (about 40 GB of disk, 3-6 h, restartable at any point)
+# 2. the real thing (about 26 GB of disk, under 3 h, restartable at any point)
 export WORKDIR=/scratch/somewhere/plasmidnet_curation
 ./run_all.sh download     # steps 01-03, needs outbound HTTPS
 ./run_all.sh compute      # steps 04-10, no network
@@ -343,27 +345,58 @@ sbatch slurm/01_download.sbatch
 sbatch --dependency=afterok:<jobid> slurm/02_compute.sbatch
 ```
 
-## Expected disk and time for the full run
+## Full run
 
-Extrapolated from the measurements under "Testing" (182,421 records; 7.3 Gbp PLSDB + 10.8 Gbp
-NCBI set). **None of this was measured at full scale.**
+Run of 2026-12-06 on a laptop (Apple M2, 8 cores, 16 GB, home connection, no NCBI API key), with
+the default rules and `FINAL_ARGS=--gzip`. The reports are in [`reports/`](reports/):
+`curation_summary.md`, `containment_report.md`, `accession_reconciliation.md` and
+`platform_raw_values.tsv` (every distinct "Sequencing Technology" text and its category).
 
-| step | disk | time | basis |
+| | records | NCBI set | PLSDB |
 |---|---|---|---|
-| 01 PLSDB download | 2.1 GB | minutes to tens of minutes | 2.06 GB file; only small files were timed |
-| 02 metadata | 0.15 GB | about 70 min | 43 accessions/s |
-| 03 NCBI FASTA | 3.5 GB | about 1 h, allow 3 h | 3.0 Mbp/s, 0.32 bytes/bp on the wire and on disk |
-| 05 store | 18.2 GB | 15-40 min | 31-34 Mbp/s on one Apple M2 core, plus bzip2 decompression |
-| 06 dedup | < 0.1 GB | 5-20 min | exact verification at > 500 Mbp/s |
-| 04, 07, 08, 09 | < 0.3 GB | minutes | |
-| 10 final | about 12 GB (about 3.5 GB with `--gzip`) | 5-25 min | |
-| **total** | **about 40 GB; provide 50 GB** | **3-6 h** | |
+| input | 182,421 | 109,865 | 72,556 |
+| **kept (curated, non-redundant)** | **87,932** | 25,008 | 62,924 |
+| removed: exact duplicate of a kept record | 89,981 | 80,586 | 9,395 |
+| removed: quality filter | 4,479 | 4,242 | 237 |
+| no sequence (withdrawn at NCBI) | 29 | 29 | 0 |
 
-Memory: peak 0.6 GB in the tests; 16 GB is a safe request. Only step 05 uses several processes,
-and they helped little in the small test (1.16x with 4), so 4-8 CPUs are plenty. An API key does
-not make a single download stream faster; it permits parallel shards in step 03. The expected
-size of the curated collection is of the order of 100,000 records - a rough projection from a
-400-record random sample, to be replaced by the real count.
+* Duplicates: 71,283 identical, 9,575 rotations, 9,050 rotated reverse complements and 73
+  reverse complements of the record kept. The 9,395 PLSDB records are exact duplicates of
+  another PLSDB record.
+* PLSDB is **not** contained in the NCBI set: 56,706 of its 72,556 records (78.2%) have an exact
+  counterpart there, 15,797 have none. Seen from the other side, 61,082 NCBI-set records
+  duplicate a PLSDB record (6,345 of them under an unrelated accession) and 48,707 have no
+  counterpart in PLSDB, of which 37,416 are duplicated inside the NCBI set itself.
+* The 237 PLSDB records removed by a filter are the ones PLSDB itself lists as suppressed (196)
+  and versions replaced by a newer record that is present (41).
+* Sequencing platform of the kept records: hybrid 43.9%, PacBio 19.7%, Oxford Nanopore 16.4%,
+  not stated 11.2%, Illumina 7.2%, all others below 1% each.
+
+Checked afterwards with separate code (brute force, its own FASTA reader): 824 removed
+duplicates sampled across the four relations all have the relation recorded; all 82,679 pairs
+of kept records of equal length up to 400 kb were compared and none is a rotation or reverse
+complement of the other; 600 records of the store equal the downloaded files; the curated FASTA
+holds exactly the 87,932 kept records (9,684,550,194 bp) and 3,000 of them equal the store.
+
+Measured disk and time:
+
+| step | disk | time | note |
+|---|---|---|---|
+| 00 overlap from the database | 0.04 GB | 7 s | |
+| 01 PLSDB download | 1.9 GB | 30 s | 74 MB/s from Figshare |
+| 02 metadata | 0.14 GB | 77 min | 39 accessions/s, 88 MB on the wire; 30 records not returned |
+| 03 NCBI FASTA | 3.3 GB | 66 min | 2.7 Mbp/s; 29 records not returned |
+| 04 reconciliation, 08 platform | 0.05 GB | 8 s | |
+| 05 store | 17 GB | 8 min | 39 Mbp/s with 4 processes |
+| 06 dedup | < 0.1 GB | 3 min | exact verification at 470 Mbp/s, then the sub-sequence check |
+| 07 containment, 09 filters | < 0.1 GB | 10 s | |
+| 10 final | 3.1 GB with `--gzip` | 3.5 min | about 10 GB without |
+| **total** | **about 26 GB; provide 35 GB** | **about 2 h 40 min** | downloads 2 h 25 min, the rest 15 min |
+
+The store (17 GB) is only needed to run steps 06 to 10 again; it can be deleted and rebuilt
+with `./run_all.sh 05`. Memory was not measured in the full run (peak 0.6 GB in the subset test;
+the laptop has 16 GB). An API key does not make a single download stream faster; it permits
+parallel shards in step 03.
 
 ## Testing
 
@@ -426,8 +459,8 @@ outages longer than the retry budget (six retries per request).
 
 1. The NCBI set is the content of `ncbi_extra` (109,865), not the shorter tracked list.
 2. The PLSDB set is all 72,556 records of `nuccore.csv`; the 196 that PLSDB suppressed are
-   removed by `plsdb_suppressed`. Whether the Figshare FASTA contains those 196 is unknown until
-   it is downloaded; records without a sequence end up as `no_sequence`.
+   removed by `plsdb_suppressed`. The Figshare FASTA holds a sequence for all 72,556, the 196
+   included; a record without a sequence would end up as `no_sequence`.
 3. PLSDB sequences come from the PLSDB file, not from NCBI. In the test, where the 2 GB file was
    not downloaded, the PLSDB subset was fetched from NCBI instead (`PLSDB_SOURCE=eutils`).
 4. Duplicates are exact only (identity, reverse complement, rotation). Near-identical plasmids

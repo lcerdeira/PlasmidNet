@@ -1,0 +1,1555 @@
+records	platform_category	platform_families	seq_tech_raw
+19139	unknown		
+13916	PacBio	PacBio	PacBio
+9039	PacBio	PacBio	PacBio Sequel
+7928	PacBio	PacBio	PacBio RSII
+7320	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinION
+6238	Illumina	Illumina	Illumina
+6113	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore
+5153	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore MinION
+4400	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore GridION
+4015	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MiniION
+3319	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Oxford Nanopore MinION
+3154	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore PromethION
+3014	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore
+2861	hybrid	Illumina+PacBio	Illumina; PacBio
+2160	Illumina	Illumina	Illumina MiSeq
+2041	hybrid	Illumina+Oxford Nanopore	Hybrid: Illumina and OXFORD_NANOPORE
+2038	hybrid	Illumina+PacBio	Pacbio; Illumina
+1964	Illumina	Illumina	Illumina HiSeq
+1703	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford Nanopore MinION
+1593	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore GridION
+1584	Oxford Nanopore	Oxford Nanopore	Nanopore
+1564	Illumina	Illumina	Illumina NovaSeq
+1430	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq, Oxford Nanopore
+1382	hybrid	Illumina+PacBio	PacBio; Illumina
+1370	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina MiSeq
+1367	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina
+1213	hybrid	Illumina+PacBio	Illumina NovaSeq; PacBio Sequel
+1209	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq; Oxford Nanopore MinION
+1139	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore MinION
+1101	Sanger	Sanger	Sanger dideoxy sequencing
+1055	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina NovaSeq
+1046	hybrid	Illumina+PacBio	Illumina HiSeq; PacBio
+1028	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION; Illumina MiSeq
+981	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford Nanopore MiniION
+977	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina NextSeq
+954	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore MiniION
+872	hybrid	Illumina+PacBio	Sequel; NextSeq 500
+834	454	454	454
+740	hybrid	Illumina+PacBio	PacBio Sequel; Illumina NovaSeq
+714	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina HiSeq
+696	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technologies and Illumina
+689	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, Oxford Nanopore MiniION
+688	hybrid	MGI/BGI+Oxford Nanopore	MGI DNBSEQ-G400RS; ONT MinION Mk1c
+665	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore Technologies
+663	hybrid	Illumina+PacBio	Illumina MiSeq; PacBio
+625	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina
+594	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore GridION
+560	hybrid	Illumina+PacBio	PacBio; Illumina MiSeq
+552	hybrid	Illumina+PacBio	PacBio RSII; Illumina MiSeq
+548	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore
+539	PacBio	PacBio	PacBio RS
+535	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; Oxford Nanopore MinION
+521	hybrid	Illumina+PacBio	Hybrid: Illumina and PACBIO_SMRT
+519	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION; Illumina MiSeq
+518	hybrid	Illumina+Sanger	Sanger dideoxy sequencing; Illumina
+500	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore; Illumina
+494	PacBio	PacBio	PacBio Sequel II
+491	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Oxford Nanopore MiniION
+489	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Oxford Nanopore PromethION
+482	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Oxford Nanopore
+478	Oxford Nanopore	Oxford Nanopore	nanopore
+473	hybrid	Illumina+Oxford Nanopore	Illumina; MinION
+472	hybrid	Illumina+PacBio	Illumina MiSeq; PacBio Sequel
+469	hybrid	Illumina+PacBio	PacBio RSII; Illumina HiSeq
+456	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION; Illumina HiSeq
+450	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION and Illumina NovaSeq
+449	hybrid	Illumina+Oxford Nanopore	Illumina; Nanopore
+446	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION; Illumina NextSeq
+444	hybrid	Illumina+PacBio	Illumina HiSeq; PacBio RSII
+439	Oxford Nanopore	Oxford Nanopore	Nanopore MinION
+416	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina iSeq
+412	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; MinION
+409	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore and Illumina
+403	other	MGI/BGI	Complete Genomics
+390	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford Nanopore
+381	hybrid	Illumina+PacBio	PacBio; Illumina HiSeq
+367	PacBio	PacBio	PacBio RS II
+364	hybrid	Illumina+Oxford Nanopore	Illumina/Nanopore
+348	hybrid	Illumina+PacBio	PacBio; Illumina HiSeq 2500
+318	hybrid	Illumina+Oxford Nanopore	MiSeq; MinION
+315	hybrid	454+Illumina	454/Illumina
+309	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore; Illumina MiSeq
+299	Oxford Nanopore	Oxford Nanopore	MinION
+290	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Nanopore MinION
+288	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore; Illumina NextSeq
+287	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION; Illumina HiSeq
+281	hybrid	454+Illumina	454; Illumina
+272	PacBio	PacBio	PacBio Revio
+265	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford Nanopore GridION
+260	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore; Illumina NovaSeq
+254	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; ONT MinION
+252	hybrid	Illumina+Oxford Nanopore	Hybrid Illumina and Nanopore
+248	hybrid	Illumina+PacBio	Illumina MiSeq; PacBio RSII
+244	hybrid	Illumina+Oxford Nanopore	Illumina iSeq; Oxford Nanopore MinION
+235	Illumina	Illumina	Illumina NextSeq
+234	hybrid	Illumina+Oxford Nanopore	MinION R9.4 Flowcell; MiSeq
+233	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina MiSeq
+233	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; ONT MinION
+232	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq and Oxford Nanopore MinION
+224	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION and Illumina HiSeq
+217	PacBio	PacBio	Pacific Biosciences
+214	hybrid	Illumina+PacBio	PacBio Sequel; Illumina MiSeq
+210	hybrid	Illumina+Oxford Nanopore	Illumina+Oxford Nanopore GridION
+206	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq; Oxford Nanopore
+205	hybrid	Illumina+PacBio	PacBio Sequel; Illumina HiSeq
+203	hybrid	Illumina+Oxford Nanopore	Illumina Miseq/Oxford Nanopore MiniION
+202	hybrid	Illumina+PacBio	Illumina HiSeq; PacBio Sequel
+200	hybrid	Element+Oxford Nanopore	Oxford Nanopore GridION; Element Biosciences AVITI
+192	hybrid	Illumina+PacBio	Illumina NovaSeq; PacBio
+192	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION; Illumina NovaSeq
+192	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and illumina NovaSeq
+191	hybrid	Illumina+Oxford Nanopore	Illumina Miseq; Nanopore MinION
+190	Ion Torrent	Ion Torrent	IonTorrent
+188	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq, ONT MinION
+187	hybrid	Illumina+PacBio	PacBio Sequel; Illumina NextSeq
+184	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technologies PromethION 24; Illumina NovaSeq6000
+181	hybrid	Illumina+Oxford Nanopore	Minion (Oxford Nanopore) and NextSeq 500/550 (Illumina)
+180	hybrid	Illumina+Oxford Nanopore	Illumina and Oxford Nanopore MinION
+178	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Oxford Nanopore GridION
+176	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq and MiniIon Oxford Nanopore
+170	hybrid	Illumina+Oxford Nanopore	MinION; Illumina MiSeq
+168	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq, Oxford Nanopore MinIon
+167	hybrid	454+Illumina+PacBio	Illumina; PacBio; 454
+162	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, Oxford Nanopore GridION
+159	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq; Oxford Nanopore MiniION
+157	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore PromethION - SUP model
+153	hybrid	Illumina+PacBio	PacBio Sequel; Illumina
+152	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore PromethION; Illumina NovaSeq
+151	hybrid	Illumina+Oxford Nanopore	oxford Nanopore GridION;Illumina Miseq
+150	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION and Illumina
+149	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq and Oxford Nanopore GridION X5
+149	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore; Illumina HiSeq
+149	hybrid	Illumina+PacBio	Illumina; Pacific Biosciences
+146	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq; Oxford Nanopore GridION
+143	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq and Oxford Nanopore MinION
+143	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq and ONT
+142	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore Technologies
+138	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION / Illumina NovaSeq 6000
+137	Illumina	Illumina	Ilumina MiSeq
+134	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore/illumina minniseq
+133	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION and MGISEQ-2000
+128	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq, Oxford Nanopore MiniION
+128	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION, Illumina NextSeq
+127	hybrid	Illumina+Sanger	Illumina; Sanger dideoxy sequencing
+126	hybrid	Illumina+Oxford Nanopore	illumina MiSeq + Nanopore Gridion
+126	hybrid	454+Illumina	Illumina; 454
+122	hybrid	454+Illumina	Illumina Miseq; Roche 454 GS Junior
+119	hybrid	Illumina+PacBio	Illumina; PacBio Sequel
+116	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq + Oxford Nanopore MinION
+114	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq, Oxford Nanopore MinION
+112	other	MGI/BGI	MGI
+111	hybrid	Illumina+Oxford Nanopore	MinION; Illumina MiniSeq
+110	hybrid	Illumina+Oxford Nanopore	Illumina miniseq; Nanopore MinION
+110	hybrid	Illumina+PacBio	PacBio RSII; Illumina NextSeq
+109	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina NextSeq 550
+105	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina iSeq
+105	hybrid	Illumina+PacBio	Illumina NextSeq; PacBio Sequel
+104	hybrid	Illumina+Oxford Nanopore	GridION; Illumina HiSeq X
+104	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq, Oxford Nanopore
+104	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina Nextseq 500
+103	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq 6000; Nanopore PromethION 48
+102	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ; Oxford Nanopore GridION
+100	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Oxford Nanopore ONT
+100	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION/GridION, Illumina NovaSeq/MiSeq
+98	hybrid	Illumina+PacBio	PacBio RSII; Illumina
+97	hybrid	454+Illumina+Sanger	Sanger dideoxy sequencing; 454; Illumina
+96	hybrid	Illumina+Oxford Nanopore	Illumina; ONT GridION
+94	hybrid	Illumina+Oxford Nanopore	Nanopore; Illumina
+94	hybrid	Illumina+PacBio	PacBio; Illumina Hiseq
+94	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq + Oxford Nanopore
+90	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION; Illumina NextSeq
+90	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq,Oxford Nanopore
+89	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore MiniION
+89	hybrid	Ion Torrent+Oxford Nanopore	IonTorrent; Oxford Nanopore MiniION
+89	hybrid	454+Sanger	Sanger dideoxy sequencing; 454
+88	PacBio	PacBio	PacBio Sequel2 hifi
+88	hybrid	Illumina+Oxford Nanopore	Illumina, Oxford Nanopore
+86	PacBio	PacBio	PacBio Sequel System
+84	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq and Oxford Nanopore MiniION
+82	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore PromethION; Illumina MiSeq
+81	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Nanopore
+80	hybrid	Illumina+Oxford Nanopore	MiSeq; Oxford Nanopore MinION
+79	hybrid	Illumina+PacBio	PacBio RSII; Illumina NovaSeq
+78	hybrid	Illumina+PacBio	PacBio RSII; HiSeq X 10
+76	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq;Oxford Nanopore MiniION
+76	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinlON
+75	Illumina	Illumina	illumina
+74	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION + Illumina MiSeq
+74	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION/Illumina
+73	hybrid	Illumina+PacBio	Illumina; PacBio RSII
+72	Illumina	Illumina	Illumina Miseq
+72	PacBio	PacBio	PacBio Sequel IIe
+72	hybrid	Illumina+PacBio	PacBio; Illumina GAIIx
+72	hybrid	Illumina+Oxford Nanopore	Illumina Hiseq; Nanopore Minion
+72	Illumina	Illumina	Illumina CLC
+71	hybrid	Illumina+Oxford Nanopore	MinION; Illumina iSeq
+70	hybrid	Illumina+Oxford Nanopore	Illumina; ONT
+70	hybrid	Illumina+Oxford Nanopore	Illumina Miseq; MinION
+69	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina MiniSeq
+69	PacBio	PacBio	Pacbio RS
+68	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq + Oxford Nanopore MinION
+68	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq + Oxford Nanopore MinION
+68	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq / Oxford Nanopore MiniION
+67	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ; GridION
+67	Illumina	Illumina	Illumina NextSeq 500
+67	Illumina	Illumina	Illumina Hiseq, 100x100 bp paired-end reads
+66	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; DNBSEQ-G50RS
+66	hybrid	454+Illumina+PacBio+Sanger	Sanger dideoxy sequencing; 454; Illumina; PacBio
+66	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, ONT MinION
+65	Oxford Nanopore	Oxford Nanopore	ONT
+64	hybrid	MGI/BGI+Oxford Nanopore	DNBseq; Oxford Nanopore PromethION
+64	hybrid	Illumina+PacBio	Pacific bio + Miseq
+64	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq and Oxford Nanopore
+63	hybrid	Illumina+PacBio	PacBio; Illumina NovaSeq
+62	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore; BGI
+62	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION; Illumina
+62	other	MGI/BGI	DNBSEQ
+62	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq, Oxford Nanopore MiniION
+62	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq & Oxford Nanopore MinION
+61	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; ONT MinION
+60	hybrid	Illumina+Oxford Nanopore	Illimina MiSeq; Nanopore MinION
+60	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION; Illumina NovaSeq
+60	hybrid	Illumina+Oxford Nanopore	GridION; Illumina MiSeq
+60	PacBio	PacBio	Pacific Biosciences RS II
+60	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina HiSeq X
+60	Oxford Nanopore	Oxford Nanopore	nanopre
+59	hybrid	Illumina+Ion Torrent	Illumina; IonTorrent
+59	hybrid	Illumina+PacBio	Illumina NovaSeq; PacBio RSII
+58	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq2000 + Oxford Nanopore MinION 9.4.1
+58	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 500, Oxford Nanopore MinION
+58	hybrid	Illumina+PacBio	Sequel; NextSeq500
+58	Illumina	Illumina	Illumina Hiseq
+58	hybrid	Illumina+PacBio	PacBio RSII + Illumina NextSeq
+57	Illumina	Illumina	Illumina HiSeq 4000
+56	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina Novaseq 6000
+56	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina HiSeq
+56	PacBio	PacBio	PacBio HiFi
+56	hybrid	Illumina+PacBio	Illumina MiSeq; Pacbio
+56	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; Oxford Nanopore
+56	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION, Illumina MiSeq
+56	hybrid	Illumina+PacBio	Illumina HiSeq; Pacbio
+55	Illumina	Illumina	Illumina MiniSeq
+55	hybrid	454+Illumina+PacBio	454; Illumina; PacBio
+54	Sanger	Sanger	Sanger
+54	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION, Illumina MiSeq
+54	Illumina	Illumina	Illumina GAIIx
+53	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore, Illumina MiSeq
+52	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 2000; Nanopore MinION
+52	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION, Illumina HiSeq
+52	hybrid	Illumina+PacBio	Illumina; PacBio RS
+52	Illumina	Illumina	MiSeq
+51	hybrid	Illumina+Oxford Nanopore	Nanopore/Illumina miniseq
+50	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore MinilON
+50	hybrid	Illumina+Oxford Nanopore	Illumia Miseq; Oxford Nanopore MinION
+50	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; Illumina MiniSeq
+50	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq + Oxford Nanopore
+49	PacBio	PacBio	PacBio HIFI
+49	PacBio	PacBio	Pacbio Sequel IIe system
+49	hybrid	Illumina+Oxford Nanopore	MiSeq; GridION
+49	hybrid	Illumina+Oxford Nanopore	llumina MiSeq; Nanopore MinION
+48	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore; DNBSEQ
+48	hybrid	Illumina+PacBio	Hybrid assembly: Illumina HiSeq 4000 and PacBio RSII
+47	hybrid	Illumina+Oxford Nanopore	Illumina; Nanopore MinION
+46	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; illumina
+45	PacBio	PacBio	PacBio Sequell II
+45	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore Technology
+45	hybrid	Illumina+PacBio	PacBio; Illumina NextSeq
+44	hybrid	Illumina+PacBio	MiSeq; PacBio RSII
+44	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION, Ilumina HiSeq
+44	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION / Illumina NextSeq
+43	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq;Oxford Nanopore MinION
+42	hybrid	Illumina+PacBio	PacBio and Illumina
+42	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq and Nanopore
+42	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Nanopore GridION
+42	hybrid	Illumina+Oxford Nanopore	Illumina; nanopore
+42	hybrid	Illumina+PacBio	Illumina HiSeq; PacBio RS
+42	hybrid	Illumina+PacBio	PacBio + Illumina HiSeq
+42	hybrid	Illumina+Oxford Nanopore	NextSeq; MinION
+42	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technologies MinION; Illumina HiSeq2500
+42	hybrid	Illumina+PacBio	PacBio; Illumina HiSeq 2000
+42	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq 6000, Nanopore GridION
+41	hybrid	Illumina+PacBio	Sequel; MiSeq
+40	hybrid	Illumina+PacBio	Illumina MiSeq; PacBio RS
+40	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Nanopore
+40	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; QitanTech nanopore
+40	hybrid	Illumina+PacBio	Illumina MiSeq and PacBio RSII
+40	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq, Nanopore MinION
+39	hybrid	Ion Torrent+Oxford Nanopore	Oxford Nanopore MiniION; IonTorrent
+39	PacBio	PacBio	PacBio RS II C3 P5
+38	hybrid	Illumina+PacBio	Illumina, PacBio
+38	PacBio	PacBio	Pacbio
+38	hybrid	Illumina+Oxford Nanopore+PacBio	Illumina; nanopore; PacBio
+38	hybrid	454+Illumina	Il;lumina Miseq; Roche 454 GS Junior
+38	Illumina	Illumina	Illumina, Miseq
+38	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and illumina NovaSeq X
+37	hybrid	Illumina+Oxford Nanopore	Ilumina, Oxford Nanopore MiniION
+36	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Nanopore
+36	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore Technology
+36	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore ONT
+36	Illumina	Illumina	Illumina HiSeq 2500
+36	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore; BGISEQ
+36	hybrid	Illumina+Oxford Nanopore	Illumina and Oxford Nanopore MiniION
+36	PacBio	PacBio	Pacbio RS II
+36	hybrid	454+Sanger	Sanger; 454
+35	hybrid	Illumina+PacBio	PacBio Sequel II; Illumina NovaSeq 6000
+35	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore PromethION; Illumina
+35	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq/ ONT MinION
+35	Sanger	Sanger	Sanger ABI3730
+34	hybrid	Illumina+Oxford Nanopore	Illumina and Nanopore
+34	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq & Oxford Nanopore GridION
+34	PacBio	PacBio	PacBio RS II with P6-C4 chemistry
+34	hybrid	Illumina+PacBio	Illumina MiSeq and PacBio Sequel
+34	hybrid	Illumina+Oxford Nanopore+PacBio	Oxford Nanopore MiniION; PacBio RSII; Illumina MiSeq
+34	hybrid	Illumina+PacBio	Illumina NextSeq; PacBio
+34	hybrid	Illumina+PacBio	Illumina NovaSeq; PacBio revio
+33	454	454	454 GS FLX Titanium
+32	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore PromethION
+32	hybrid	Illumina+Oxford Nanopore	Illumina Miseq, MinION
+32	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford Nanopore PromethION
+32	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; Illumina NovaSeq
+32	Oxford Nanopore	Oxford Nanopore	Nanopore MinIon
+32	Illumina	Illumina	Illumina MiSeq 2 x 250 bp
+32	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq, Oxford Nanopore Minion
+32	hybrid	Illumina+Oxford Nanopore	ONT MinION and Illumina MiSeq
+32	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq, MinION
+32	PacBio	PacBio	PacBio sequel II
+32	hybrid	Illumina+Oxford Nanopore	IIlumina Novaseq; Nanopore Minion
+32	hybrid	Illumina+Oxford Nanopore	MinION; illumina hiseq2000
+31	hybrid	Illumina+Oxford Nanopore	MinION; Illumina NovaSeq 6000
+31	hybrid	Illumina+PacBio	Illumina MiSeq; PacBio RS II
+31	hybrid	Illumina+Oxford Nanopore	Nanopore minION; Illumina HiSeq 2000
+31	hybrid	Illumina+Oxford Nanopore	NovaSeq X Plus; ONT MinION Mk1c
+30	hybrid	Illumina+PacBio	PacBio RS II; Illumina MiSeq
+30	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; MinION
+30	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore (MinION)
+30	hybrid	Ion Torrent+Oxford Nanopore	Oxford Nanopore MinION; IonTorrent
+30	hybrid	Illumina+Oxford Nanopore	Illumina iseq; Nanopore MinION
+30	hybrid	Illumina+Oxford Nanopore	MinION; Illumina Miseq
+30	hybrid	Illumina+PacBio	PacBio RS; Illumina HiSeq
+30	hybrid	Illumina+Oxford Nanopore	Illumina; minION
+30	hybrid	Illumina+Oxford Nanopore	MinION; MiSeq
+30	hybrid	Illumina+PacBio	PacBio RSII, Illumina NextSeq
+30	PacBio	PacBio	PacBio RS2
+30	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina NextSeq
+29	hybrid	Illumina+Oxford Nanopore	Illuminia MiSeq; Oxford nanopore MinION
+29	hybrid	Illumina+PacBio	PacBio RSII; Illumina HiSeq 2500
+29	hybrid	454+Illumina	454; Illumina HiSeq
+28	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Minion
+28	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore; Illumina MiniSeq
+28	Oxford Nanopore	Oxford Nanopore	Nanopore PromethION
+28	Oxford Nanopore	Oxford Nanopore	GridION
+28	hybrid	Illumina+PacBio	Illumina MiSeq; PacBio Sequel IIe
+28	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; BGISEQ-50
+28	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq Oxford Nanopore MiniION
+28	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore Technologies MinION
+28	Sanger	Sanger	ABI3730
+28	hybrid	Illumina+PacBio	PacBio Revio; llumina novaseq X plus
+28	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION/Illumina NextSeq
+27	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq; Nanopore MinION
+27	PacBio	PacBio	SMRT
+26	hybrid	Illumina+Oxford Nanopore	Illumina; Nanopore (MinIon)
+26	hybrid	MGI/BGI+Oxford Nanopore	DNBseq; Oxford Nanopore MinION
+26	hybrid	Illumina+PacBio	PacBio RSII and Illumina NextSeq 500
+26	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION and Illumina NovaSeq 6000
+26	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technology MinION; illumina HiSeq
+26	hybrid	Illumina+PacBio	PacBio RS; Illumina MiSeq
+26	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq X; ONT MinION
+26	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq, Oxford Nanopore MiniION
+26	hybrid	Ion Torrent+PacBio	PacBio; IonTorrent
+26	hybrid	Illumina+Oxford Nanopore	MinION; Illumina HiSeq
+26	hybrid	Illumina+Oxford Nanopore	illumina Miseq, Minion
+26	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridIon, Illumina NextSeq
+26	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Nanopore MinION
+26	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq and Oxford Nanopore
+26	hybrid	454+Sanger	Sanger; 454; SOLiD4 mate-pair
+25	Illumina	Illumina	Illumina NovaSeq PE150
+24	hybrid	Illumina+Oxford Nanopore+PacBio	Illumina NovaSeq; Nanopore Sequel
+24	hybrid	MGI/BGI+Oxford Nanopore	DNBseq and Oxford Nanopore
+24	hybrid	Illumina+PacBio	Illumina, Pacbio
+24	hybrid	Illumina+Oxford Nanopore	Nanopore PromethION+Illumina NovaSeq PE150
+24	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq and HiSeq 2500, Nanopore GridION
+24	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq and Oxford Nanopore MinION
+24	Illumina	Illumina	illumina MiSeq
+24	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION and Illumina MiSeq
+24	PacBio	PacBio	Pacbio RSII
+24	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore PromethION; Illumina HiSeq
+24	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; Oxford Nanopore MiniION
+24	hybrid	454+Sanger	454; Sanger dideoxy sequencing
+24	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MiniION; MGI DNBSEQ
+24	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION, Illumina
+24	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq + ONT MinION
+24	hybrid	Illumina+Oxford Nanopore	Illumina Miseq, Nanopore MinION
+24	hybrid	Illumina+PacBio	Illumina NovaSeq + PacBio Revio
+24	hybrid	Illumina+Oxford Nanopore	GridION; Illumina
+23	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ-G400; GridION
+23	hybrid	454+Illumina	454-GS-FLX-Titanium; Illumina HiSeq 2000
+23	454	454	Roche/454 GS FLX Titanium
+22	hybrid	Illumina+PacBio	PacBio Sequel, Illumina HiSeq
+22	hybrid	Illumina+PacBio	PacBio Sequel; Illumina HiSeqXten
+22	Illumina	Illumina	illumina Novaseq6000
+22	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore PromethION; Illumina NextSeq
+22	hybrid	Illumina+PacBio+Sanger	Sanger dideoxy sequencing; Illumina; PacBio
+22	hybrid	Illumina+Oxford Nanopore	Illumina Novaseq; ONT Flongle
+22	hybrid	Illumina+Sanger	Illumina 250 bp Mate-pair Reads with 3500 bp insert
+22	Illumina	Illumina	Illumina HiSeq 2000
+22	hybrid	454+Illumina+Sanger	Sanger/454/Illumina
+21	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq 6000; Oxford Nanopore PromethION 48
+21	hybrid	MGI/BGI+PacBio	PacBio RSII; BGISEQ
+21	hybrid	Ion Torrent+Sanger	Sanger dideoxy sequencing; IonTorrent
+21	Illumina	Illumina	Illumina HiSeq4000
+20	hybrid	Illumina+PacBio	Illumina TruSeq; PacBio
+20	hybrid	Illumina+Oxford Nanopore	Nanopore PromethION; Illumina NovaSeq PE150
+20	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, Oxford Nanopore MinION
+20	hybrid	Illumina+Oxford Nanopore	Illumina MinIon, Oxford Nanopore MiniION
+20	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinionNovaseq illumina
+20	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, MinION
+20	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq X Ten; Oxford Nanopore GridION
+20	Illumina	Illumina	Illumina MiSeq; Illumina HiSeq
+20	other	MGI/BGI	BGISEQ
+20	hybrid	Illumina+PacBio	Illumina NextSeq; PacBio RSII
+20	hybrid	Illumina+PacBio	Sequel; Illumina MiSeq
+20	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq/NextSeq and Oxford Nanopore MinION
+20	hybrid	Illumina+Oxford Nanopore	Illumina Hiseq, oxford nanopore
+20	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; MinION
+20	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore GridION; BGISEQ
+20	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore Technology's MinION
+20	PacBio	PacBio	PacBio SMRT
+20	hybrid	MGI/BGI+Oxford Nanopore	Nanopore MinION; BGI DNBseq
+20	hybrid	Illumina+PacBio	Illumina MiSeq and PacBio
+20	hybrid	Illumina+PacBio	Illumina Hiseq+Pacbio RSII
+20	hybrid	454+Illumina	Illumina Roche 454
+20	hybrid	Ion Torrent+Oxford Nanopore	Nanopore MinION; Thermo Fisher Scientific IonProton
+20	hybrid	Illumina+Oxford Nanopore	GridION; illumina Miseq
+20	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION/Illumina HiSeq
+20	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; MGI DNBSEQ-G400
+20	hybrid	Illumina+PacBio	Illumina NovaSeq X plus / PacBio Revio
+19	PacBio	PacBio	PacBio Sequel2
+19	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq PE150; Nanopore PromethION
+19	hybrid	Illumina+Oxford Nanopore	MinION Oxford Nanopore Technologies and Illumina HiSeq 2500 systems
+19	hybrid	454+PacBio+Sanger	Sanger dideoxy sequencing; 454; PacBio
+19	hybrid	Illumina+PacBio	Illumina Novaseq6000; PacBio Sequel
+18	hybrid	MGI/BGI+PacBio	BGISEQ; PacBio Sequel
+18	hybrid	454+Illumina+Sanger	Illumina MiSeq; 454; Sanger
+18	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION + Illumina NextSeq
+18	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore + Illumina HiSeq
+18	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ; Nanopore MinION
+18	Illumina	Illumina	Illumina PE150
+18	hybrid	MGI/BGI+Oxford Nanopore	MGISeq-2000; Oxford Nanopore MinION
+18	hybrid	454+Illumina+Sanger	454; Illumina; Sanger dideoxy sequencing
+18	hybrid	Ion Torrent+PacBio	IonTorrent; PacBio
+18	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq, Oxford Nanopore MinION
+18	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, Oxford Nanopore
+18	hybrid	Illumina+PacBio	PacBio RS II Single MoleculeReal Time (SMRT) and Illumina
+18	hybrid	Illumina+Oxford Nanopore+PacBio	PacBio RS II SMRT, Illumina HiSeq; Illumina MiSeq, ONT MinION, PacBio RS II SMRT
+18	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; ONT MinION R9.4.1
+18	hybrid	Oxford Nanopore+PacBio	nanopore; PacBio
+18	hybrid	Illumina+PacBio	PacBio; Illumina HiSeq2500
+18	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq + Oxford Nanopore MinIon
+18	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; ONT GridION
+18	Illumina	Illumina	Illumina Hiseq 2000
+18	hybrid	454+PacBio	454; PacBio
+18	PacBio	PacBio	Pacific Biosciences SMRT sequencing
+18	hybrid	454+SOLiD+Sanger	Sanger; Roche 454; SOLiD
+18	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION R9.4.1; Illumina HiSeq 2500
+18	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina NovaSeq
+18	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 550 plus Oxford Nanopore GridION
+18	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore MiniON Mk1C
+18	Illumina	Illumina	Truseq SBS Kit
+18	hybrid	Illumina+PacBio	PacBio SequelII system; Illumina platform
+17	Illumina	Illumina	Illumina HiSeq2000
+17	Oxford Nanopore	Oxford Nanopore	oxford Nanopore
+16	hybrid	Illumina+Oxford Nanopore	Ilumina Miseq and Oxford Nanopore MinION
+16	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; ONT GridION
+16	hybrid	Illumina+PacBio	Illumina; Pacbio
+16	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and illumina NovaSeq6000
+16	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; BGISEQ-500
+16	hybrid	Illumina+Oxford Nanopore	Nanopore; Illumina MiSeq
+16	Oxford Nanopore	Oxford Nanopore	MinION Oxford Nanopore Technologies
+16	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION, Illumina
+16	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore, Illumina
+16	hybrid	Illumina+Oxford Nanopore	Illumina Miseq; ONT GridION
+16	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq2500; ONT MinION
+16	Illumina	Illumina	Illumina HiSeq X-ten
+16	PacBio	PacBio	PacBioRS2
+16	hybrid	Illumina+PacBio	Illumina HiSeq and PacBio RSII
+16	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq and Oxford Nanopore
+16	hybrid	Illumina+Oxford Nanopore+Sanger	Sanger dideoxy sequencing; Illumina; Oxford Nanopore
+16	hybrid	Illumina+PacBio	PacBio: Illumina HiSeq
+16	hybrid	Illumina+PacBio+Sanger	HiSeq 2000; PacBio RS ll; ABI 3130
+16	hybrid	454+Illumina	Illumina GAii; Roche 454
+16	other		WGS
+16	PacBio	PacBio	Revio
+16	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq 6000; MinION
+16	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technologies; Illumina HiSeq
+16	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq /; Oxford Nanopore MinION
+16	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina Novaseq
+15	hybrid	MGI/BGI+PacBio	DNBSEQ; PacBio
+15	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore GridION; Oxford Nanopore MinION
+15	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; GridION
+15	hybrid	Illumina+PacBio	PacBio;Illumina
+15	hybrid	454+Illumina	454, Illumina
+15	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq500; Oxford GridION
+14	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore PromethION + Illumina
+14	hybrid	Illumina+PacBio	PacBio RSII; Illumina MiniSeq
+14	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore and Illumina MiSeq
+14	hybrid	Illumina+Oxford Nanopore	Illumina iSeq; Oxford Nanopore Technologies MinION
+14	hybrid	Illumina+PacBio	Illumina NovaSeq 6000; PacBio
+14	hybrid	Illumina+PacBio	Illumina NovaSeq; PacBio RS
+14	Oxford Nanopore	Oxford Nanopore	PromethION
+14	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinIon
+14	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq; Oxford Nanopore PromethION
+14	hybrid	Illumina+PacBio	Illumina PE150; PacBio
+14	Illumina	Illumina	Illumina Novaseq 6000
+14	PacBio	PacBio	PacBio single-molecule real-time sequencing
+14	Oxford Nanopore	Oxford Nanopore	Minion
+14	hybrid	Illumina+Oxford Nanopore	Illumina Novaseq 6000; Oxford Nanopore PromethION 24
+14	hybrid	Illumina+Oxford Nanopore	MinION; Miseq
+14	hybrid	454+Sanger	454 GS FLX; ABI 3730
+14	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; MGISeq-2000
+14	Oxford Nanopore	Oxford Nanopore	QitanTech Nanopore
+14	hybrid	MGI/BGI+PacBio	PacBio; BGISEQ
+14	hybrid	Illumina+Oxford Nanopore	illumina Miseq; MinION
+14	hybrid	Illumina+Oxford Nanopore	Illumina; NanoPore
+14	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION, Illumina NovaSeq
+14	hybrid	Illumina+Oxford Nanopore	ONT MinION; Illumina MinSeq
+14	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq, GridION
+14	hybrid	Illumina+PacBio	Hybrid (Illumina MiSeq/PacBio RSII)
+14	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, Nanopore GridION
+14	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford Nanopore Technologies MinION
+14	hybrid	MGI/BGI+PacBio	BGISEQ; PacBio RSII
+14	hybrid	Illumina+PacBio	Illumina MiSeq 2x300; PacBio
+14	hybrid	Illumina+PacBio	Illumina miseq+Pacbio
+14	hybrid	Illumina+Oxford Nanopore	Illumina, Nanopore
+14	hybrid	Illumina+PacBio	Illumina MiSeq; PacBio SMRT
+14	hybrid	454+Illumina	454 GS FLX; Genome analyser II
+14	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 500; Oxford Nanopore
+14	hybrid	454+Sanger	454 GS Junior; ABI 3730
+14	hybrid	454+Ion Torrent+PacBio	454; IonTorrent; PacBio
+14	hybrid	454+Illumina	Roche 454 GS FLX; Illumina Hiseq 2000
+14	hybrid	454+Illumina+PacBio	PacBio; 454; Illumina GAIIx
+14	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Nanopore MinION
+14	hybrid	454+Sanger	Roche 454 (GS FLX); ABI 3700x1
+14	hybrid	Illumina+PacBio	Illumina Miseq and PacBio
+14	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; DNBSEQ
+14	hybrid	Illumina+Oxford Nanopore	Illumina and Nanopore MinION
+14	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore Technologies GridION; MGI DNBSEQ-G50
+14	hybrid	Illumina+PacBio	PacBio Sequel IIe; Illumina NovaSeq X-plus
+14	PacBio	PacBio	Single Molecule Real Time (SMRT)
+13	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; MGI DNBseq
+13	hybrid	Ion Torrent+Oxford Nanopore	IonTorrent; Oxford Nanopore MinION
+13	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq & Oxford Nanopore MiniION
+13	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore PromethION; Illumina NovaSeq 6000
+13	hybrid	454+Illumina	454; Illumina MiSeq
+13	hybrid	454+Sanger	454; Sanger
+13	454	454	Roche 454-Titanium
+13	hybrid	MGI/BGI+Oxford Nanopore	Nanopore MinION Flongle; DNBSEQ
+13	hybrid	MGI/BGI+Oxford Nanopore	MGI DNBSEQ-G400; Nanopore GridION
+13	hybrid	MGI/BGI+Oxford Nanopore	MGI DNBSEQ-400; Nanopore GridION
+13	hybrid	Illumina+PacBio	Illumina iSeq; PacBio Sequel
+12	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq X; ONT MinION
+12	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore PromethION
+12	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; oxford nanopore MinION
+12	hybrid	Illumina+Oxford Nanopore	MinION, Illumina iSeq
+12	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq 6000; Oxford Nanopore MinION
+12	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Nanopore MinION Mk1C
+12	Oxford Nanopore	Oxford Nanopore	oxford nanopore
+12	hybrid	Illumina+PacBio	PacBio RS; Illumina
+12	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION;Illumina HiSeq
+12	hybrid	Illumina+Oxford Nanopore	Illumina Miseq; Nanopore MiON
+12	Oxford Nanopore	Oxford Nanopore	MinIon
+12	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION and Illumina MiSeq
+12	hybrid	Illumina+Oxford Nanopore	Illumina Hiseq-X10; Oxford Nanopore MinION
+12	hybrid	Illumina+Oxford Nanopore	Illumina Hiseq; Nanopore MinION
+12	hybrid	Illumina+PacBio	Illumina NovaSeq PE150; PacBio Sequel
+12	hybrid	Illumina+PacBio	PacBio Sequel+Illumina MiSeq
+12	hybrid	Illumina+Oxford Nanopore	Illumina Miseq; Nanopore Minion
+12	other		hybrid
+12	Illumina	Illumina	Illumina; MioION
+12	hybrid	Oxford Nanopore+PacBio	Oxford Nanopore MinION; PacBio RSII
+12	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinIon + Illumina MiSeq
+12	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ-400; GridION
+12	hybrid	MGI/BGI+Oxford Nanopore	MGI DNBSEQ; ONT GridION
+12	hybrid	Illumina+PacBio	Illumina Hiseq+PacBio
+12	hybrid	Illumina+Oxford Nanopore	Hybrid assembly (MiniION/MiSeq)
+12	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; Oxford Nanopore's MinION
+12	hybrid	Illumina+PacBio	PacBio RSII; HiSeq 2500
+12	other	MGI/BGI	MGISEQ-2000
+12	Oxford Nanopore	Oxford Nanopore	ONT MinION
+12	hybrid	Illumina+PacBio	PacBio Sequel; Illumin MiSeq
+12	hybrid	Illumina+Oxford Nanopore	Minion and Illumina
+12	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore - MinION
+12	hybrid	Ion Torrent+PacBio	IonTorrent; Pacific Biosciences
+12	hybrid	Illumina+PacBio	PacBio RSII/Illumina NextSeq 500
+12	hybrid	Illumina+Sanger	Illumina MiSeq; Sanger
+12	hybrid	Illumina+PacBio	PacBio RS II; Hiseq 2500
+12	hybrid	Illumina+PacBio	PacBio; Illumina miseq
+12	Illumina	Illumina	Illumina miSeq
+12	hybrid	Illumina+Oxford Nanopore+PacBio	PacBio; Illumina HiSeq; Oxford Nanopore MinION
+12	hybrid	454+Illumina+Sanger	Sanger ABI3730xl; 454 GS and Titanium; Illumina GAII
+12	454	454	FLX Titanium
+12	hybrid	454+Sanger	Sanger/454
+12	hybrid	Illumina+PacBio	PacBio Sequel IIe; Illmina HiSeq X
+12	hybrid	Illumina+Oxford Nanopore	Oxford nanopore MiniION + Illumina MiSeq
+12	hybrid	Illumina+PacBio	IIIumina Novaseq; PacBio Sequel
+12	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore PromethION; Oxford Nanopore MinION
+12	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq PE150,PromethION
+12	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq, GRIDION
+12	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION; Illumina NovaSeq 6000
+12	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore Technologies GridION
+11	hybrid	Illumina+Oxford Nanopore	Illumina; Nanopore/minION
+11	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; ONT MinION
+11	PacBio	PacBio	PacBio Sequel SMRT Cell V2
+11	hybrid	Illumina+Oxford Nanopore	Illumina, OxfordNanopore
+11	Illumina	Illumina	Illumina NovaSeq 6000
+11	hybrid	Illumina+Ion Torrent	Illumina MiSeq; IonTorrent
+11	Illumina	Illumina	Illumina GAII
+11	hybrid	Illumina+PacBio	Illumina PE150 and PacBio sequencing system
+11	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 500; Oxford Nanopore MinION
+10	hybrid	Illumina+PacBio	Illumina NovaSeq; PacBio Revio
+10	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ; Nanopore
+10	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION and Illumina
+10	hybrid	454+Illumina+Sanger	Illumina; 454; Sanger
+10	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq;Oxford Nanopore
+10	PacBio	PacBio	PacBio RSII Single Molecule Real Time
+10	Illumina	Illumina	Illumina HiSeq; Illumina NovaSeq
+10	hybrid	MGI/BGI+Oxford Nanopore	GGI DNBSEQ-G400FAST; ONT MinION
+10	hybrid	Illumina+Oxford Nanopore	Illumina PE150; Nanopore
+10	hybrid	Illumina+Oxford Nanopore	hybrid, Illumina and Nanopore MinION
+10	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION and Illumina NovaSeq6000
+10	hybrid	MGI/BGI+Oxford Nanopore	Nanopore GridION X5; DNBSEQ-G400
+10	Oxford Nanopore	Oxford Nanopore	Nanopore Technology
+10	hybrid	Illumina+Ion Torrent+Oxford Nanopore+PacBio	IonTorrent; PacBio RSII; Illumina NovaSeq; Oxford Nanopore MinION
+10	hybrid	Illumina+PacBio	PacBio RSII; MiSeq
+10	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ G-400; GridION
+10	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION, Illumina MiSeq
+10	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore;Illumina
+10	hybrid	454+Illumina	Illumina MiSeq; 454
+10	hybrid	Illumina+Oxford Nanopore	Illumina; MinIon
+10	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technologies MinION; Illumina Miseq
+10	PacBio	PacBio	PacBio RS II (Pacific Biosciences, Menlo Park, CA, USA)
+10	hybrid	Illumina+Oxford Nanopore+PacBio	Illumina HiSeq; Oxford Nanopore MiniION; PacBio RSII
+10	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MiniIon
+10	hybrid	Illumina+Oxford Nanopore	Illumina Novaseq6000; GridION
+10	hybrid	Illumina+Oxford Nanopore+PacBio	Sequel; GridION X5; MiSeq
+10	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq4000; ONT MinION
+10	hybrid	Illumina+PacBio	PacBio RSII; Illumina GAIIx
+10	hybrid	Illumina+PacBio	PacBio SMRT; Illumina MiSeq
+10	Illumina	Illumina	nextseq
+10	454	454	Roche 454
+10	hybrid	Illumina+Oxford Nanopore+PacBio	PacBio RSII; Oxford Nanopore MiniION; Illumina
+10	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford Nanopore MinION; BG!_DNB
+10	PacBio	PacBio	ABI3730xI; PacBio
+10	hybrid	Illumina+Sanger	Illumina; Sanger
+10	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore Minion
+10	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq & MinION (Oxford Nanopores)
+10	hybrid	454+Illumina+PacBio	454 GS FLX; Illumina MiSeq; PacBio RSII sequencing
+10	hybrid	Illumina+Oxford Nanopore	Nanopore (MinION); Illumina HiSeq
+10	Illumina	Illumina	other; Illumina MiSeq
+10	hybrid	454+Illumina	454 GS FLX; Hiseq1000; Miseq
+10	hybrid	454+Illumina	454 and Illumina Hiseq
+10	hybrid	Illumina+PacBio	Illumina Miseq; PacBio
+10	hybrid	454+Illumina	454 GS FLX; MiSeq
+10	PacBio	PacBio	PacBIO RSII
+10	hybrid	454+Illumina+Sanger	454 GS FLX; ABI 3730; Illumina PE
+10	hybrid	454+Illumina+Sanger	ABI 3730; 454 GS-FLX Titanium; Illumina GAIIx; Illumina MiSeq
+10	hybrid	454+Illumina	Illumina GAIIx; 454
+10	hybrid	454+Illumina+PacBio	Illumina; 454; PacBio
+10	hybrid	454+Illumina	454 GS Titanium; Illumina GAII
+10	hybrid	454+Illumina	454; Illumina GAii
+10	hybrid	Illumina+PacBio	Illumina Novaseq; Pacbio sequel
+10	hybrid	Illumina+Oxford Nanopore	MinION;Illumina Miseq
+10	hybrid	Illumina+PacBio	Illumina Miseq; PacBio SMRT
+10	hybrid	Illumina+Oxford Nanopore	Illumina,Oxford Nanopore MiniION
+10	PacBio	PacBio	PacBio Seaue
+10	hybrid	Illumina+PacBio	lllumina NovaSeq; PacBio Sequel
+10	hybrid	MGI/BGI+PacBio	PacBio; DNBSEQ
+10	Illumina	Illumina	Illumina; Illumina NextSeq
+10	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; GridION X5
+10	hybrid	Illumina+PacBio	PacBio Sequel, Illumina NovaSeq
+10	hybrid	MGI/BGI+Oxford Nanopore	MGI; Oxford Nanopore MinION
+10	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; Oxford Nanopore GridION
+10	PacBio	PacBio	PacBio Sequel l
+10	hybrid	Illumina+PacBio	Illumina NovaSeq 6000; PacBio Sequel II
+10	hybrid	Illumina+Oxford Nanopore	Illumina; MinIon Nanopore
+9	PacBio	PacBio	Sequel IIe
+9	other	MGI/BGI	DNBSEQ-G400
+9	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq X Five; Nanopore GridION
+9	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technologies GridION; Illumina HiSeq X Five
+9	Illumina	Illumina	HiSeq2500
+9	hybrid	Illumina+Oxford Nanopore	Illumina + Oxford Nanopore Technology
+9	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore and Illumina NovaSeq
+9	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION; Illumina
+9	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore Technologies (MinION)
+8	Oxford Nanopore	Oxford Nanopore	Minion Nanopore
+8	hybrid	Illumina+Oxford Nanopore	Illumina Novaseq 6000; ONT Minion
+8	hybrid	Illumina+PacBio	PacBio SequelII; Illumina
+8	hybrid	MGI/BGI+Oxford Nanopore	MGI Tech DNBSEQ-G400; Nanopore MinION
+8	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinION; Genolab M
+8	hybrid	Illumina+PacBio	PacBio RS II; NextSeq500
+8	hybrid	Illumina+Oxford Nanopore	Illumina iSeq 100; Oxford Nanopore MinION
+8	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore Technonoly
+8	Oxford Nanopore	Oxford Nanopore	MinION Mk1C
+8	hybrid	MGI/BGI+Oxford Nanopore	BGISEQ-500 and ONT PromethION
+8	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technologies GridION; Illumina NovaSeq 6000
+8	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 550; Oxford Nanopore MinION .
+8	hybrid	Illumina+Oxford Nanopore	NextSeq 500; Oxford Nanopore MinION
+8	hybrid	Illumina+PacBio	PacBio; Illumina PE150
+8	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ; Oxford Nanopore
+8	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Illumina MiSeq; Oxford Nanopore MinION
+8	hybrid	454+Sanger	454 GS FLX Titanium; ABI 3130xl Genetic Analyzer
+8	hybrid	Illumina+PacBio	PacBio; Illumina NovaSeq PE150
+8	hybrid	Illumina+Oxford Nanopore	illumina+nanopore
+8	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore Flongle
+8	hybrid	Illumina+PacBio	PacBio; Illumina MiSeq; Illumina MiniSeq
+8	Illumina	Illumina	Illumina MiSeq; Illumina MiSeq
+8	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq;Oxford Nanopore GridION
+8	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq & Oxford Nanopore
+8	hybrid	Illumina+PacBio	illumina Miseq; PacBio
+8	hybrid	Illumina+Oxford Nanopore	Miseq; GridION
+8	PacBio	PacBio	PacBio Sequel; PacBio RSII
+8	hybrid	Illumina+PacBio	Illumina HiSeq PacBio; PacBio
+8	hybrid	Illumina+PacBio	PacBio and Illumina NextSeq 500
+8	hybrid	Illumina+Oxford Nanopore	IIIumina; Nanopore
+8	hybrid	Illumina+Oxford Nanopore	minION; Illumina HiSeq 3000
+8	PacBio	PacBio	PacBio Sequle
+8	hybrid	Illumina+Oxford Nanopore+PacBio	Illumina; PacBio; Nanopore
+8	hybrid	Illumina+Oxford Nanopore	Illumina Hiseq2500; Nanopore MinION
+8	hybrid	Illumina+Oxford Nanopore	Illumina iSeq100; Oxford Nanopore MinION
+8	hybrid	Ion Torrent+PacBio	PacBio RSII; IonTorrent
+8	PacBio	PacBio	PacBioRSII
+8	PacBio	PacBio	Pacbio Sequel
+8	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore; MGI DNBSEQ-G400FAST
+8	hybrid	Illumina+PacBio	Illumina Hiseq 2000; PacBio RS II
+8	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION + Illumina NovaSeq 6000 S2 PE150 XP
+8	hybrid	Illumina+Oxford Nanopore	Illumina GAII; Oxford Nanopore
+8	hybrid	Illumina+Oxford Nanopore+PacBio	Oxford Nanopore; PacBio RSII; Illumina HiSeq; Illumina MiSeq
+8	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Minion/Illumina Miseq
+8	hybrid	Illumina+Oxford Nanopore	Illumina Miseq andOxford Nanopore MiniION
+8	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq (V2 chemistry, 2x251 bp reads); Oxford Nanopore MiniION (R9.4.1 flow cell)
+8	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; Nanopore MinIon
+8	hybrid	Illumina+PacBio	PacBio RSII; Illumina Genome Analyzer II
+8	hybrid	Illumina+PacBio	PacBio; MiSeq
+8	hybrid	454+Sanger	454, Sanger
+8	hybrid	454+Illumina+PacBio	PacBio; Illumina HiSeq; 454
+8	Ion Torrent	Ion Torrent	Ion Torrent
+8	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq; Nanopore GridION
+8	hybrid	Illumina+Oxford Nanopore	Illumina & Oxford Nanopore MiniION
+8	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq and Oxford Nanopore MinION
+8	hybrid	Illumina+PacBio	PacBio RSII, Illumina MiSeq
+8	hybrid	Ion Torrent+Oxford Nanopore	IonTorrent; MinION
+8	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; MinION Oxford Nanopore
+8	hybrid	Illumina+PacBio	PacBio & Illumina
+8	hybrid	454+Oxford Nanopore	454; Nanopore
+8	PacBio	PacBio	Single Molecule, Real-Time
+8	hybrid	Illumina+PacBio	Illumina Hiseq; PacBio RS II
+8	hybrid	454+Illumina	454 GS; Illumina Miseq 2X250
+8	hybrid	Illumina+Oxford Nanopore+PacBio	PacBio; Nanopore; Illumina MiSeq
+8	hybrid	Illumina+Ion Torrent+PacBio	Illumina; IonTorrent; PacBio
+8	hybrid	454+Illumina	Illumina 2x 250 MiSeq; 454 GS
+8	PacBio	PacBio	PacBio RS II with P4-C2 chemistry
+8	hybrid	Illumina+PacBio	PacBio RSII corrected with Illumina MiSeq
+8	hybrid	Illumina+Sanger	Illumina; ABI 3730
+8	Illumina	Illumina	Illumina GA IIx
+8	hybrid	454+Illumina+Sanger	454; Illumina HiSeq; ABI3730
+8	hybrid	454+Illumina	454-Titanium, Illumina
+8	PacBio	PacBio	Pacbio Sequel II
+8	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, Nanopore MinION
+8	hybrid	Illumina+Oxford Nanopore	MinION;Illumina Hiseq
+8	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ(PE150); Oxford Nanopore PromethION
+8	hybrid	Illumina+Sanger	Sanger; Illumina NovaSeq
+8	hybrid	MGI/BGI+PacBio	Pacbio sequel II and DNBSEQ platform
+8	Illumina	Illumina	Illumina NextSeq 2000
+8	hybrid	Illumina+PacBio	PacBio RSII; Illumina MiSeq; PacBio Sequel
+8	hybrid	Illumina+PacBio	Pacbio Revio; Illumina NovaSeq
+8	hybrid	Illumina+PacBio	Illumina Novasep; PacBio Sequel
+8	hybrid	Illumina+PacBio	PacBio SequelII; Illumina NovaSeqX
+8	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION, Illumina NextSeq 550
+8	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore PromethION; DNBSEQ-G400
+8	hybrid	Illumina+Oxford Nanopore	Hybrid sequencing (Illumina & NanoPore)
+8	hybrid	Illumina+PacBio	PacBio Revio; Illumina NovaSeq X Plus
+8	hybrid	Illumina+Oxford Nanopore	Hybrid: Illumina NovaSeq X Plus and Oxford Nanopore
+8	hybrid	Illumina+PacBio	PacBio Sequel I; Illumina HiSeq 4000
+8	hybrid	Illumina+Oxford Nanopore	NovaSeq X Plus; Oxford Nanopore PromethION
+8	Oxford Nanopore	Oxford Nanopore	Nanopore Seqeuencing
+7	hybrid	Illumina+PacBio	PacBio Sequel II; Illumina MiSeq
+7	hybrid	Illumina+PacBio	PacBio RSII; Illumina HiSeq 4000
+7	hybrid	Illumina+Oxford Nanopore	nanopore; Illumina HiSeq
+7	hybrid	Illumina+PacBio	Illumina MiSeq; Pacific Biosciences PacBio RS II
+7	hybrid	Ion Torrent+Oxford Nanopore	IonTorrent & Oxford Nanopore MiniION
+7	hybrid	Ion Torrent+Oxford Nanopore	Oxford Nanopore; IonTorrent
+7	Illumina	Illumina	Illumina NextSeq500
+7	hybrid	Oxford Nanopore+PacBio	PacBio; Oxford nanopore
+7	hybrid	Illumina+Oxford Nanopore	MinION;MiSeq
+7	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq X Five; Oxford Nanopore GridION
+7	other		Hybrid
+6	hybrid	Illumina+Oxford Nanopore	MinION; Illumina NovaSeq
+6	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore Flongle; DNBSEQ-G400
+6	hybrid	Illumina+Oxford Nanopore	Illumjna Miseq; Nanopore MinION
+6	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore PromethION; MGISEQ-2000
+6	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION; Illumina iSeq
+6	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore PromethiON
+6	hybrid	Illumina+Oxford Nanopore	MinION; illumina HiSeq
+6	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; illumina iSeq
+6	hybrid	MGI/BGI+Oxford Nanopore	MGITech DNBSEQ; Nanopore GridION
+6	hybrid	Illumina+PacBio	Illumina GAIIx;PacBio
+6	hybrid	Illumina+Oxford Nanopore+PacBio	Oxford Nanopore; PacBio Sequel; Illumina MiSeq
+6	hybrid	Illumina+Oxford Nanopore	Oxford nanopore MinION; Illumina Miseq
+6	hybrid	Illumina+PacBio	Illumina HiSeq and PacBio
+6	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq6000; Nanopore GridION X5
+6	hybrid	Illumina+Oxford Nanopore	GridION X5; MiSeq
+6	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Illumina NovaSeq; Oxford Nanopore GridION
+6	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; MGI tech
+6	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore; BGISEQ-500
+6	Oxford Nanopore	Oxford Nanopore	QitanTech Nanopore long-read sequencing
+6	hybrid	454+Illumina+PacBio+Sanger	Illumina HiSeq; 454 GS FLX; PacBio; ABI 3130
+6	hybrid	Illumina+Oxford Nanopore	Hybrid: Illumina NovaSeq and Oxford Nanopore MinION
+6	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; MinION (Nanopore)
+6	other	MGI/BGI	MGI High-throughput Sequencing Set
+6	PacBio	PacBio	PacBio_20K
+6	PacBio	PacBio	Sequel
+6	hybrid	Illumina+Oxford Nanopore	Illumina hiseq and MinION
+6	hybrid	Illumina+PacBio	Illumina Miseq; PacBio RS II
+6	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq 2000; Oxford Nanopore MinION
+6	hybrid	Illumina+Oxford Nanopore	Illumina iSeq; Oxford Nanopore
+6	hybrid	Illumina+PacBio	PacBio RSII;Illumina
+6	hybrid	Illumina+Oxford Nanopore	MinION plus Illumina
+6	hybrid	Illumina+Oxford Nanopore	minION + NextSeq
+6	hybrid	Illumina+PacBio	PacBio, IlluminaMiSeq
+6	hybrid	Illumina+Oxford Nanopore	Illumina Novaseq6000; Oxford Nanopore PromethION 48
+6	hybrid	Illumina+Oxford Nanopore	Illumina Miniseq; ONT Flongle
+6	hybrid	454+Illumina+PacBio	PacBio RSII; Illumina; 454
+6	hybrid	Illumina+PacBio	Illumina MiSeq, PacBio RSII
+6	hybrid	Ion Torrent+Oxford Nanopore	IonTorrent; Oxford Nanopore
+6	hybrid	Illumina+Oxford Nanopore+Sanger	Illumina MiSeq; Sanger; Oxford Nanopore MinION
+6	hybrid	Illumina+Oxford Nanopore	GridION, MiSeq
+6	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; MiniON
+6	hybrid	Illumina+Oxford Nanopore	Illumina oxford nanopore
+6	hybrid	Illumina+Oxford Nanopore	GridION; Illumina HiSeq3000
+6	hybrid	PacBio+Sanger	PacBio RS II; ABI 3730xl
+6	Sanger	Sanger	ABIPrism 3100 BioAnalyzer
+6	hybrid	PacBio+Sanger	Sanger dideoxy sequencing; PacBio
+6	other	SOLiD	SOLiD
+6	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinION; IonPGM
+6	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq and Oxford Nanopore Technologies MinION
+6	hybrid	Illumina+PacBio	PacBio; illumina
+6	hybrid	Illumina+Oxford Nanopore	Hybrid Illumina + Oxford Nanopore
+6	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford nanopore
+6	Illumina	Illumina	HiSeq2000
+6	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore Technology
+6	other		CANU
+6	hybrid	Illumina+PacBio	Illumina HiSeq 2000; PacBio RS II
+6	hybrid	Illumina+Oxford Nanopore	MinION; Illumina NextSeq 500
+6	hybrid	454+Illumina	454; Illumina NextSeq
+6	PacBio	PacBio	pacBio
+6	hybrid	Illumina+PacBio	Illumina NextSeq; PacBio RS
+6	hybrid	454+Illumina	Illumina 2x 250 Myseq; 454
+6	hybrid	Illumina+Ion Torrent+PacBio	PacBio; Illumina MiSeq; IonTorrent
+6	hybrid	Illumina+Oxford Nanopore+PacBio	Illumina MiSeq; PacBio; NanoPore
+6	hybrid	Illumina+PacBio	Illumina Hiseq 2000; PacBio
+6	PacBio	PacBio	PacBIo
+6	hybrid	Illumina+PacBio	Illumina Hiseq; Pacbio RSII
+6	454	454	Roche 454 GS FLX Titanium
+6	hybrid	Illumina+PacBio	Illumina GAIIx; PacBio RSII
+6	hybrid	Illumina+PacBio	PacBio + Illumina MiSeq/HiSeq
+6	hybrid	Illumina+PacBio	PacBio RSII SMRT P6-C4, Illumina GAIIx
+6	hybrid	454+Sanger	GS20 Roche-454; Sanger
+6	hybrid	454+Illumina+PacBio+Sanger	454; Illumina; PacBio; Sanger dideoxy sequencing
+6	hybrid	454+Illumina	454 GS; Titanium; Illumina GAII
+6	hybrid	PacBio+Sanger	PacBio RS; ABI 3130
+6	hybrid	454+Sanger	454 GS FLX Titanium; gaps finished by PCR and sequenced by ABI 3730
+6	hybrid	454+Sanger	Sanger; 454 GS20; 454 FLX
+6	hybrid	Illumina+PacBio	Ilumina Miseq; Pacbio RS II
+6	hybrid	MGI/BGI+Oxford Nanopore	MGITech DNBSEQ; Nanopore PromethION
+6	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq X; Nanopore PromethION 2 solo
+6	hybrid	Illumina+PacBio	Illumina NovaSew, PacBio Sequel II
+6	hybrid	Illumina+PacBio	Pacbio Revio; Illumina NovaSeq 6000
+6	hybrid	Illumina+Oxford Nanopore	MinION;Illumina NextSeq 1000
+6	hybrid	Oxford Nanopore+PacBio	PacBio Revio;MinION
+6	hybrid	Illumina+Oxford Nanopore+Sanger	Illumina; Oxford Nanopore MinION; Sanger
+6	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq 2500; Oxford Nanopore Technologies MinION R9.4.1
+6	other		50X
+6	hybrid	Oxford Nanopore+PacBio	PacBio; Oxford Nanopore
+6	hybrid	Illumina+Oxford Nanopore	NextSeq/ONT
+6	PacBio	PacBio	PacBioo sequel II
+6	hybrid	Illumina+Oxford Nanopore	Nanopore and Illumina MiniSeq
+6	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq 6000; Oxford Nanopore PromethION
+6	hybrid	Illumina+Oxford Nanopore	illumina NovaSeq 6000; Nanopore Promethion 48
+6	other	MGI/BGI	MGI DNBSEQ-T7
+6	hybrid	MGI/BGI+Oxford Nanopore	MGISEQ2000; Oxford Nanopore MinION
+6	Illumina	Illumina	IlluminaMISeq
+6	hybrid	Illumina+Oxford Nanopore	ONT Nanopore GridION, Illumina NextSeq
+6	hybrid	Oxford Nanopore+PacBio	PacBio RSII; Nanopore
+6	hybrid	MGI/BGI+Oxford Nanopore	MGI DNBSEQ-G400; Oxford Nanopore MinION
+6	Illumina	Illumina	Illumina Novaseq6000
+6	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore Tecnologies (MinION)
+5	hybrid	Illumina+PacBio	Illumina+PacBio
+5	Oxford Nanopore	Oxford Nanopore	Nanopore minION
+5	hybrid	Illumina+Oxford Nanopore	Nanopore GridION; Illumina MiSeq
+5	PacBio	PacBio	PacBio sequencing
+5	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore MinIOn
+5	hybrid	Illumina+Oxford Nanopore+Sanger	Oxford Nanopore Technologies MinION; Illumina MiSeq; Applied Biosystems 3130 Genetic Analyzer
+5	hybrid	Illumina+PacBio+Sanger	Pacific Biosciences PacBio RS II; Illumina MiSeq; Applied Biosystems 3130 Genetic Analyzer
+5	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq and Nanopore MinION
+5	hybrid	Illumina+PacBio	PacBio Sequel; Miseq
+5	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq, Nanopore GridION
+5	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION;Illumina MiSeq
+5	hybrid	Illumina+Oxford Nanopore	GridION; Illumina HiSeq 3000
+5	Sanger	Sanger	ABI 3730
+5	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; Illumina
+5	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq and Oxford Nanopore MinIon
+5	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore minION
+5	hybrid	454+Illumina	Roche 454 GS-FLX; Solexa GAIIx
+5	hybrid	454+SOLiD	454; SOLiD
+5	hybrid	Illumina+Sanger	Sanger; Illumina
+5	hybrid	Illumina+PacBio	PacBio Sequel II; Illumina Novaseq 6000
+5	Oxford Nanopore	Oxford Nanopore	Nanopore Flongle
+5	hybrid	Illumina+Oxford Nanopore	Illumin MiSeq; Nanopore MinION
+5	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq X Plus; Nanopore MinION
+5	hybrid	Ion Torrent+Sanger	IonTorrent; Sanger
+5	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore PromethION; DNBseq
+4	Illumina	Illumina	llumina TruSeq
+4	hybrid	Illumina+Oxford Nanopore	Nanopore and Illumina
+4	Oxford Nanopore	Oxford Nanopore	Oxford
+4	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinION; DBNSEQ
+4	hybrid	Illumina+PacBio	PacBio SequelII; Illumina NovaSeq 6000
+4	hybrid	Oxford Nanopore+PacBio	Oxford Nanopore MinION; PacBio Sequel
+4	hybrid	Illumina+PacBio	MiSeq; PacBio Sequel
+4	hybrid	Illumina+Oxford Nanopore	Illumina iSeq; Nanopore MinION
+4	hybrid	Illumina+Oxford Nanopore	Illumina; nanopore 1D
+4	Oxford Nanopore	Oxford Nanopore	long reads sequence-MinION | Oxford Nanopore Technologies
+4	hybrid	Illumina+Oxford Nanopore	illumina MiSeq; Nanopore MinION
+4	hybrid	Illumina+Oxford Nanopore	illumina novaseq 6000; Oxford Nanopore Technologies (ONT) R10. 4.1
+4	Oxford Nanopore	Oxford Nanopore	nanoporeMinION
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Oxford Nanopore Technologies Minion
+4	hybrid	Illumina+PacBio	Illumina NovaSeq; Pacbio Seque
+4	hybrid	Illumina+PacBio	PacBio Sequel; Illumina HiSeqX
+4	hybrid	Illumina+PacBio	Pacbio and illumina Miseq
+4	hybrid	Illumina+Oxford Nanopore	Nanopore PromethION; Illumina NovaSeq
+4	hybrid	MGI/BGI+Oxford Nanopore	Nanopore; DNBSEQ
+4	hybrid	MGI/BGI+Oxford Nanopore	Nanopore MinION; MGI DNBSEQ-G400RS
+4	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ-G400; Oxford Nanopore
+4	hybrid	MGI/BGI+PacBio	DNBSEQ; PacBio RSII
+4	hybrid	Illumina+PacBio	Illumina Hiseq 2000; PacBio RSII
+4	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq, Oxford Nanopore
+4	hybrid	MGI/BGI+Oxford Nanopore	MGI Tech DNBSEQ; Oxford Nanopore Technologies GridION
+4	Illumina	Illumina	Illumina HiSeq2000; Sangar methods
+4	hybrid	Illumina+Oxford Nanopore	Nanopore minion; Illumina HiSeq 4000
+4	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinION; Oxford Nanopore GridION
+4	Illumina	Illumina	IlluminaHiseq
+4	hybrid	Illumina+PacBio	PacBio; Illumina NovaSeq; Illumina HiSeq
+4	hybrid	Illumina+PacBio	PacBio RSII;Illumina HiSeq
+4	PacBio	PacBio	PacBio Sequel I
+4	hybrid	Illumina+MGI/BGI+Oxford Nanopore	Illumina MGISEQ-2000; Oxford Nanopore
+4	hybrid	Illumina+Oxford Nanopore	Illumina and Oxford Nanopore
+4	hybrid	Illumina+Oxford Nanopore	Nanopore; Illumina HiSeq
+4	hybrid	Illumina+Oxford Nanopore	Illumina Miseq; Nanopore GridION
+4	Oxford Nanopore	Oxford Nanopore	QitanTech Nanopore single-molecule sequencing
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Nanopore Flongle
+4	other		100.0
+4	hybrid	Illumina+Oxford Nanopore	illumina + GridION
+4	hybrid	454+Illumina	llumina 454
+4	hybrid	Illumina+Oxford Nanopore	Illumina + Oxford Nanopore Technologies
+4	hybrid	Illumina+PacBio	IIIumina; PacBio
+4	hybrid	Oxford Nanopore+PacBio	Oxford Nanopore; PacBio
+4	hybrid	Ion Torrent+Oxford Nanopore	IonTorrent;Oxford Nanopore MiniION
+4	hybrid	MGI/BGI+Oxford Nanopore	ONT PromethION and BGISEQ-50
+4	hybrid	454+Illumina+PacBio	454; PacBio; Illumina MiSeq
+4	hybrid	Illumina+Oxford Nanopore	ONT MinION;Illumina MinSeq
+4	hybrid	Illumina+Sanger	MiSeq; ABI 3730xl
+4	hybrid	Illumina+Oxford Nanopore	illumina iSeq100; Oxford Nanopore MinION
+4	hybrid	Illumina+Oxford Nanopore+PacBio	Illumina MiSeq, Oxford Nanopore Minion and PacBio RSII
+4	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION + Illumina MiSeq
+4	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION (SQK-LSK108 + R9.4) + Illumina MiSeq (2x300 PE)
+4	hybrid	Illumina+Oxford Nanopore	Illumina Novaseq6000; Oxford Nanopore MinION
+4	Illumina	Illumina	IIIumina
+4	hybrid	Illumina+PacBio	Illumina HiSeq 4000; Pacbio Sequel II
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq and MinION
+4	hybrid	Illumina+Oxford Nanopore	Illumina Novaseq 6000; Nanopore MinION
+4	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq,; Oxford Nanopore MinION
+4	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore, Illumina NextSeq 550
+4	hybrid	Illumina+PacBio	PacBio RSII; PacBio Sequel; Illumina MiSeq; Illumina HiSeq
+4	hybrid	Illumina+PacBio	Illumina MiSeqPacBio RSII
+4	hybrid	MGI/BGI+Oxford Nanopore	BGISEQ-500; GridION
+4	hybrid	Illumina+Oxford Nanopore	Hybrid nanopore and illumina
+4	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq; Oxford Nanopore Technologies GridION
+4	hybrid	Illumina+Oxford Nanopore	Illumina Miseq; Nanopore GridIon
+4	hybrid	Illumina+Oxford Nanopore	Illumina Miseq and Oxpord Nanopore
+4	hybrid	Illumina+PacBio	PacBio; Miseq
+4	hybrid	Illumina+Oxford Nanopore	Illumina & Oxford Nanopore
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Nanopore Minion
+4	other	MGI/BGI	BGI
+4	PacBio	PacBio	PacBio RSIII
+4	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 550, Oxford Nanopore MinION
+4	hybrid	Illumina+PacBio	PacBio; Illumina NextSeq 500
+4	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq 4000; Oxford Nanopore 9.4.1
+4	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 500; Oxford Nanopore Technologies GridION X5
+4	hybrid	Illumina+Oxford Nanopore+PacBio	PacBio; Illumina MiSeq; Oxford Nanopore
+4	hybrid	Illumina+Oxford Nanopore	GridION; MiSeq
+4	hybrid	Illumina+Oxford Nanopore	illumina MiSeq; Nanopore MinIon
+4	hybrid	Illumina+Oxford Nanopore	Illumina; PromethION
+4	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopoe
+4	454	454	454 Pyrosequencing (GS FLX Titanium)
+4	hybrid	Illumina+PacBio+Sanger	PacBio; Illumina MiSeq; Sanger
+4	hybrid	Illumina+PacBio	PacBio RS II; Illumina
+4	hybrid	Illumina+Oxford Nanopore	Illumina; Minion
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq & Oxford Nanopore MiniION
+4	hybrid	Illumina+PacBio	MiSeq; PacBioRS II
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq and Oxford nanpore technology
+4	hybrid	Illumina+PacBio	Illumina PE150 and Pacbio sequencing system
+4	Illumina	Illumina	Illumina Xten
+4	hybrid	Illumina+Oxford Nanopore	Illumina + Oxford Nanopore
+4	hybrid	454+Illumina+Sanger	454; Sanger; Solexa
+4	hybrid	Illumina+PacBio	Illumina MiniSeq; PacBio
+4	hybrid	Illumina+Oxford Nanopore	Illumina GAIIx; Oxford Nanopore MiniION
+4	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION & Illumina MiSeq
+4	hybrid	Illumina+PacBio	PacBio RS II; Illumina HiSeq 4000
+4	hybrid	Illumina+Oxford Nanopore	HiSeq2500; GridION
+4	other		Morphoseq
+4	Illumina	Illumina	Illumina HiScan SQ
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; MinIon-Oxford Nanopore
+4	hybrid	Illumina+PacBio	PacBio RSII, Illumina platform
+4	hybrid	Illumina+Oxford Nanopore+PacBio	Oxford Nanopore; PacBio; Illumina MiSeq
+4	hybrid	Illumina+PacBio	PacBio RS, Illumina MiSeq
+4	hybrid	454+Illumina+Sanger	Illumina, Roche 454 and ABI 3730 sequencer
+4	hybrid	Illumina+PacBio	PacBio RSII; Illumina NextSeq 500
+4	hybrid	Illumina+PacBio	PacBio RS II and Illumina HiSeq 4000
+4	hybrid	Illumina+Oxford Nanopore	Oxford nanopore; Illumina MiSeq
+4	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford nanopore
+4	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore minION; Illumina MiniSeq
+4	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Illumina MiSeq; ONT MinION
+4	PacBio	PacBio	PacBio RSII P6-C4
+4	PacBio	PacBio	PacBio RSH
+4	hybrid	Illumina+PacBio	PacBio; Illumina HiSeq X plafrotm
+4	hybrid	Illumina+Ion Torrent+Sanger	Hiseq; Miseq; Ion-torrent; Sanger for gap closure
+4	hybrid	Illumina+PacBio	PacBio; hiseq
+4	hybrid	Illumina+PacBio	PacBioi RSII; Illumina Hiseq
+4	hybrid	Illumina+PacBio	Ilumina and PacBio
+4	Illumina	Illumina	Illumina HiSeq; Illumina MiSeq
+4	hybrid	454+PacBio	PacBio and 454
+4	hybrid	Illumina+PacBio	PacBio; corrected by Illumina by hand
+4	Illumina	Illumina	Illumina Hiseq 4000
+4	hybrid	Illumina+PacBio	PacBio RS II; Illumina Miseq
+4	PacBio	PacBio	PacBio RS II system
+4	454	454	454; Celera Assembler; Celera Assembler
+4	hybrid	Illumina+PacBio	Illumina Hiseq4000 and Pacbio RSII
+4	hybrid	454+Illumina	Illumina HiSeq; 454 Titanium
+4	hybrid	454+Illumina	454 GS FLX; Illumina MiSeq
+4	hybrid	454+Illumina	Roche 454 FLX Titanium; Illumina GA IIX
+4	hybrid	454+Illumina	454; Illumina GAIIx
+4	hybrid	Illumina+PacBio	Illumina MiSeq; PacBio RS-II
+4	Illumina	Illumina	Illumina GA
+4	hybrid	454+Illumina	Roche 454 FLX+; Illumina Hiseq2000; Illumina Miseq
+4	hybrid	454+Sanger	454FLX; 3730xl
+4	Sanger	Sanger	3730xl
+4	Ion Torrent	Ion Torrent	Ion Torrent PGM
+4	hybrid	454+Ion Torrent+Sanger	Sanger dideoxy sequencing; 454; IonTorrent
+4	hybrid	454+Illumina	454; Illumina GAII
+4	hybrid	Ion Torrent+PacBio	Sequence generated by Ion Torrent and Pacific Biosciences technologies
+4	hybrid	454+Illumina	454 GS; Titanium and Illumina GAII
+4	PacBio	PacBio	SMRT DNA sequencing technology; PacBio RS
+4	454	454	454 GS-FLX Titanium
+4	hybrid	454+Illumina+Sanger	Illumina IIx; 454 GS FLX+; ABI 3730
+4	hybrid	454+Illumina+Sanger	454; Illumina GAII; Sanger
+4	Sanger	Sanger	ABI-PRISM3730
+4	454	454	454 Titanium
+4	hybrid	Illumina+PacBio+Sanger	HiSeq2000; PacBio RS; ABI 3130
+4	454	454	GS FLX Titanium
+4	hybrid	454+Sanger	454 GS Junior; ABI 3730xl
+4	hybrid	454+Illumina	454 Titanium (46 Mb), 454 paired-ends (18 Mb, insert size: 8Kb),Illumina single-end reads (1.2 Gb, read length: 76 nt)
+4	hybrid	454+Illumina	454-Titanium, Illumina GAii
+4	hybrid	454+Illumina	Illumina, 454
+4	454	454	ABI; 454
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq, ONT MinION
+4	PacBio	PacBio	PacBio Sequel II Hifi
+4	hybrid	Illumina+Oxford Nanopore	Illumina iSeq100;Nanopore MinION
+4	hybrid	MGI/BGI+Oxford Nanopore	Nanopore PromethION; DNBSEQ-G400
+4	hybrid	MGI/BGI+Oxford Nanopore	Nanopore PromethION 2 Integrated; MGI DNBSEQ-G 400
+4	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 1000;MinION
+4	Illumina	Illumina	Illumina GA IIX paired-end
+4	hybrid	454+Illumina+Sanger	454; Illumina; Sanger
+4	hybrid	SOLiD+Sanger	Sanger dideoxy sequencing; SOLiD
+4	hybrid	Illumina+PacBio	Illumina Miseq and Pacbio sequencing system
+4	hybrid	Illumina+Sanger	Illumina HiSeq; Sanger
+4	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 550; Oxford Nanopore MinION
+4	Illumina	Illumina	Illunima HiSeq
+4	hybrid	MGI/BGI+PacBio	BGISEQ-500, PacBio Sequel II
+4	hybrid	MGI/BGI+Oxford Nanopore	DNBseq sequencer; Nanopore MinION
+4	hybrid	Oxford Nanopore+PacBio	PacBio Sequel III; Nanopre PromethION
+4	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore Promethion-24
+4	hybrid	Oxford Nanopore+PacBio	PacBio Sequel/Oxford Nanopore PromethION
+4	PacBio	PacBio	Pacbio sequet
+4	PacBio	PacBio	PacBio Sequel ll
+4	hybrid	PacBio+Sanger	PacBio Sequel; Sanger
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq/Oxfort Nanopore
+4	hybrid	MGI/BGI+Oxford Nanopore	MGI (DNBSEQ-G50); Oxford Nanopore PromethION
+4	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq; Oxford Nanopore GridION; Oxford Nanopore MinION
+4	hybrid	Illumina+MGI/BGI+Oxford Nanopore+PacBio	Illumina / MGI; Nanopore; Pacbio HiFi
+4	hybrid	Illumina+Oxford Nanopore	Hybrid (Illumina+Nanopore)
+4	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; Illumina NextSeq; Oxford Nanopore
+4	PacBio	PacBio	PacBio Sequel 2
+4	hybrid	Illumina+Oxford Nanopore	HYBRID (Illumina & Nanopore) sequencing
+4	Oxford Nanopore	Oxford Nanopore	nanopore minion
+4	Oxford Nanopore	Oxford Nanopore	Nanopore MinION (adaptive sampling)
+4	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore MIniOn
+4	other		de novo
+3	hybrid	Illumina+Oxford Nanopore	GridION; Illumina NovaSeq 6000
+3	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 2000 and Oxford Nanopore MinION
+3	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION, Illumina NextSeq 550
+3	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq 2000, Oxford Nanopore MinION
+3	hybrid	Illumina+Oxford Nanopore	Illumina iseq100; Nanopore MinION
+3	hybrid	MGI/BGI+Oxford Nanopore	MGI2000; Nanopore
+3	hybrid	Illumina+Oxford Nanopore+Sanger	Illumina MiSeq; Oxford Nanopore MinION; Applied Biosystems 3130xl Genetic Analyzer
+3	hybrid	Illumina+PacBio	PacBio RS II; Illumina HiSeq 3000
+3	Illumina	Illumina	Illumina Heseq 2000
+3	Illumina	Illumina	novaseq
+3	Oxford Nanopore	Oxford Nanopore	ONT Minion
+3	hybrid	PacBio+Sanger	Sanger dideoxy sequencing; Pacific Biosciences
+3	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; ONT MinION 1D2
+3	hybrid	Illumina+PacBio	Illumina HiSeq-2500; Pacific RSII
+3	Oxford Nanopore	Oxford Nanopore	minION
+3	Oxford Nanopore	Oxford Nanopore	MinION (Nanopore)
+3	hybrid	454+Ion Torrent	454; IonTorrent
+3	hybrid	454+Illumina	Roche 454; Illumina Hiseq 2000
+3	hybrid	454+Illumina	454 GS FLX+; MiSeq
+3	hybrid	454+Illumina	454-GS-FLX-Titanium; Illumina
+3	hybrid	454+Sanger	ABI3730xl; Roche 454
+3	hybrid	Illumina+PacBio	Illumina/PacBio
+3	454	454	454 GS FLX
+3	hybrid	Illumina+Oxford Nanopore	Illumina Miseq system; Oxford Nanopore MinION system
+3	hybrid	MGI/BGI+Oxford Nanopore	ONT GridION; MGI DNBSEQ-G400
+3	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION; Illumina HiSeq X Ten
+3	Illumina	Illumina	Illumina Miniseq
+3	hybrid	Illumina+MGI/BGI+Oxford Nanopore	Illumina NovaSeq; DNBSEQ-G50; Oxford Nanopore
+3	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and Illumina NextSeq500
+3	hybrid	Oxford Nanopore+Sanger	Oxford Nanopore PromethION; Sanger
+3	hybrid	Illumina+Oxford Nanopore	Illumina (MiSeq) and Oxford Nanopore technologies (MinIon)
+3	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; Nanopore MinION
+2	hybrid	Illumina+PacBio	pacbio sequel II; Illumina NovaSeq
+2	hybrid	Illumina+PacBio	PacBio; Illumina HiSeq 3000
+2	hybrid	Illumina+Oxford Nanopore	Illumina Miseq; Nanopore Flongle
+2	hybrid	Illumina+PacBio	PacBio Sequel IIe; Illumina HiSeq 2500
+2	hybrid	Illumina+Oxford Nanopore	nanopore; Illumina
+2	hybrid	Illumina+PacBio	Illumina HiSeq 2500; PacBio Sequel II
+2	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinION platform
+2	hybrid	Illumina+Oxford Nanopore	Illumina; Nanopore- minION
+2	hybrid	Illumina+PacBio	Illumina Novaseq 6000; PacBio RSII
+2	hybrid	MGI/BGI+Oxford Nanopore	Nanopore MinION; DNBSEQ-G400
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore, Illumina Nextseq
+2	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; Novaseq
+2	Illumina	Illumina	Hiseq; Novaseq
+2	hybrid	Illumina+Oxford Nanopore	Illumina Iseq100; Nanopore Flongle
+2	hybrid	Illumina+Oxford Nanopore	GridION X5: Nanopore, Miseq: Illumina
+2	hybrid	Illumina+Oxford Nanopore+Sanger	Illumina MiSeq; Oxford Nanopore MiniION; Sanger
+2	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ; narnopore
+2	hybrid	Illumina+Oxford Nanopore	Iiiumina Miseq; Nanopore MinION
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore; NovaSeq
+2	hybrid	Illumina+MGI/BGI+Oxford Nanopore	Illumina; DNBSEQ; nanopore
+2	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; MGI
+2	hybrid	Illumina+Oxford Nanopore	Canopo/minION; Illumina
+2	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore; DNASEQ
+2	PacBio	PacBio	Illunina; PacBio Sequel
+2	PacBio	PacBio	Pacbio Sequel2e
+2	hybrid	Illumina+Oxford Nanopore	Illumina Novaseq 6000; Nanopore
+2	hybrid	Illumina+PacBio	Illumina SBS technology; PacBio SMRT Sequencing technology
+2	hybrid	MGI/BGI+Oxford Nanopore	BGI-SEQ500; Oxford Nanopore MinION
+2	hybrid	MGI/BGI+PacBio	PacBio; BGISEQ-500
+2	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ;Oxford Nanopore PromethION
+2	hybrid	Illumina+PacBio	PacBio Sequel II system; Illumina
+2	hybrid	454+Oxford Nanopore	454; Oxford Nanopore Sequencing
+2	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Nanopore MiNION
+2	hybrid	Illumina+PacBio	PacBio Sequel; Illumina HiSeq 2500
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technology MinION; illumina MiSeq
+2	Illumina	Illumina	Illumina; Nanorpore
+2	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq 2500, Oxford Nanopore MinION
+2	other	MGI/BGI	DNBSEQ platform
+2	hybrid	MGI/BGI+PacBio	PacBio Sequel II;BGI DNBSeq
+2	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq 2500; Nanopore sequencing
+2	hybrid	Illumina+PacBio	PacBio Sequel II in CCS/HiFi mode; Illumina NovaSeq 6000
+2	hybrid	Illumina+Oxford Nanopore	Illumina Miseq, Oxford Nanopore MinION
+2	hybrid	MGI/BGI+Oxford Nanopore	MGISEQ; GridION
+2	hybrid	Illumina+Oxford Nanopore	Nanopore GridION X5; Illumina MiSeq
+2	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore (via Plasmidsaurus)
+2	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; BGISeq
+2	hybrid	Illumina+Oxford Nanopore	Nanopore; Illumina PE150
+2	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore PromethION; DNBSEQ-T7
+2	hybrid	Illumina+Oxford Nanopore	Illumina Miseq;Nanopore GridION
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore;Illumina NextSeq
+2	hybrid	Illumina+PacBio	Pacbio Sequel II; illumina novaseq6000
+2	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq6000; Nanopore PromethION
+2	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq + Oxford Nanopore
+2	hybrid	Ion Torrent+PacBio	PacBio Sequel; IonTorrent
+2	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq2500; Oxford Nanopore Technologies MinION
+2	hybrid	Illumina+PacBio	PacBio Sequel II; Illumina NovaSeq
+2	hybrid	Illumina+PacBio	illumina Hiseq; PacBio RSII
+2	hybrid	Illumina+Oxford Nanopore+PacBio	PacBio Sequel; Oxford Nanopore GridION; Illumina HiSeq
+2	Oxford Nanopore	Oxford Nanopore	nanopore; nanopore
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore + Illumina NextSeq
+2	other	MGI/BGI	DNBseq
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina Nextseq
+2	Oxford Nanopore	Oxford Nanopore	Nanopore PromethION platform
+2	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore; BGISEQ-50
+2	hybrid	Illumina+PacBio	Illumina MiSeq (Nextera LMP); PacBio RSII
+2	hybrid	Illumina+Oxford Nanopore	GridION; Illumina HiSeq X Ten
+2	Sanger	Sanger	ThermoFisher ABI3730xl
+2	hybrid	Illumina+PacBio	Illumina MiSeq, PacBio RS II
+2	hybrid	MGI/BGI+Oxford Nanopore	MGI Tech DNBSEQ; Oxford Nanopore
+2	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq and Oxford Nanopore GridION
+2	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Nanopore sequencing technology
+2	Oxford Nanopore	Oxford Nanopore	MinION technology
+2	hybrid	454+Illumina+PacBio	454; PacBio; Illumina HiSeq
+2	Illumina	Illumina	IIIumina Novaseq
+2	hybrid	Illumina+Oxford Nanopore	ONT MinION; Illumina NovaSeq
+2	hybrid	Illumina+PacBio	PacBio; NovaSeq 6000
+2	hybrid	Illumina+PacBio	1llumina Miseq; PacBio
+2	hybrid	MGI/BGI+Oxford Nanopore+PacBio	Oxford Nanopore MinION; DNBseq; PacBio
+2	Oxford Nanopore	Oxford Nanopore	Nanopore MinION (ONT)
+2	hybrid	Illumina+Oxford Nanopore	Illumina Miseq; ONT MiNION
+2	hybrid	Illumina+PacBio	PacBio Sequel; Illumina NovaSeq PE150
+2	hybrid	Illumina+Oxford Nanopore	ONT MinION; Illumina MiSeq
+2	hybrid	MGI/BGI+Oxford Nanopore	PromethION; MGISEQ 2000-RS
+2	hybrid	Illumina+Oxford Nanopore+Sanger	Sanger dideoxy sequencing; Illumina; Oxford nanopore MinION
+2	hybrid	Illumina+PacBio	Illumina MiSeq + PacBio RSII
+2	hybrid	Illumina+PacBio	PacBio Sequel II; Illumina NextSeq
+2	Illumina	Illumina	Illumina HiSeq 4000 platform
+2	PacBio	PacBio	PacBio Sequei
+2	hybrid	Illumina+Oxford Nanopore	Illumina Novaseq 6000; Oxford Nanopore Minion
+2	Illumina	Illumina	Illumina iSeq100 system
+2	hybrid	Illumina+Oxford Nanopore	illunima iSeq100; MinION
+2	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, GridION
+2	hybrid	Illumina+Oxford Nanopore	MinION; Illumina
+2	hybrid	Illumina+PacBio	Illumina HiSeq;PacBio
+2	hybrid	Illumina+PacBio	Illumina HiSeq 4000; PacBio
+2	hybrid	Illumina+Oxford Nanopore	MinION Mk1c and Illumina NovaSeq 6000
+2	hybrid	Illumina+Oxford Nanopore	illumina NextSeq 500; Nanopore GridION X5
+2	hybrid	Illumina+Oxford Nanopore+PacBio	Illumina MiSeq; PacBio RSII; Oxford Nanopore MinION
+2	hybrid	Illumina+Oxford Nanopore	Illumina; NANOPORE
+2	hybrid	Illumina+Oxford Nanopore	Illumina, Oxford Nanopore ONT
+2	Oxford Nanopore	Oxford Nanopore	anopore PromethION
+2	hybrid	Illumina+Oxford Nanopore	Illumina Hiseq 2500, Oxford Nanopore Technologies
+2	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq - Oxford Nanopore MinION
+2	Oxford Nanopore	Oxford Nanopore	Nanopore Minion
+2	Oxford Nanopore	Oxford Nanopore	GridION X5
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION and illumina NovaSeq 6000
+2	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq;Oxford Nanopore MiniION
+2	hybrid	Oxford Nanopore+PacBio	PacBio RSII; Oxford Nanopore
+2	Illumina	Illumina	MiniSeq
+2	hybrid	Illumina+PacBio+Sanger	PacBio RS; Illumina; Sanger
+2	hybrid	Illumina+Oxford Nanopore	Nanopore GridION X5; Illumina Miseq
+2	Sanger	Sanger	ABI 3730xl DNA analyzer
+2	Illumina	Illumina	:MioION; Illumina
+2	other		Massachusetts General Hospital Center for Computational and Integrative Biology
+2	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq+Nanopore
+2	hybrid	Illumina+MGI/BGI+Oxford Nanopore	Miseq; DNBSeq; GridION
+2	hybrid	Illumina+Oxford Nanopore	Illumina iSeq; Oxford Nanopore MiniION
+2	Illumina	Illumina	hiseq 4000; hiseq 2500
+2	Oxford Nanopore	Oxford Nanopore	nanopore, GISEQ
+2	hybrid	Illumina+Oxford Nanopore	Illumina; oxford nanopore
+2	hybrid	Illumina+Oxford Nanopore	Combination Illumina + Oxford Nanopore
+2	hybrid	Illumina+Oxford Nanopore+Sanger	Illumina; MinION long-read; Sanger dideoxy sequencing
+2	hybrid	Illumina+Oxford Nanopore+PacBio	Illumina; Oxford nanopore; PacBio
+2	hybrid	Illumina+Oxford Nanopore	Illumina + MinION
+2	hybrid	Illumina+Oxford Nanopore	GridION; illumina MiSeq
+2	hybrid	Illumina+Oxford Nanopore	GridION; illumina HiSeq3000
+2	hybrid	Ion Torrent+Sanger	IonTorrent, Sanger dideoxy sequencing
+2	Illumina	Illumina	Illumina MiSeq + Illumina MiSeq
+2	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq + MinION
+2	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq+ONT
+2	hybrid	Illumina+Oxford Nanopore	Nanopore; MiSeq
+2	Illumina	Illumina	Illumina HiSeq X Ten
+2	Illumina	Illumina	Illumina MiSeq; Sangar
+2	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq 6000; Oxford Nanopore MiniION
+2	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore Technologies (ONT) MinION platform
+2	hybrid	Illumina+Oxford Nanopore	Illumina; Oxford Nanopore Technologies MinION
+2	Illumina	Illumina	illumina sequencing
+2	Illumina	Illumina	Hiseq
+2	hybrid	Illumina+Oxford Nanopore+PacBio	Illumina; MinION; Pacific Biosciences
+2	hybrid	Illumina+Oxford Nanopore	Illumina; MinION nanopore
+2	Sanger	Sanger	Cycle Sequencing
+2	hybrid	Illumina+Sanger	MiSeq; ABI 3130xl
+2	Illumina	Illumina	Ilumina
+2	454	454	Pyrosequencing (GS FLX)
+2	hybrid	Illumina+Sanger	Sanger dideoxy sequencing;Illumina
+2	454	454	Roche 454 GS FLX titanium
+2	454	454	454 GS-FLX
+2	hybrid	Ion Torrent+Sanger	IonTorrent; Sanger dideoxy sequencing
+2	hybrid	Ion Torrent+Oxford Nanopore	Ion PGM; Oxford nanopore
+2	hybrid	Illumina+Oxford Nanopore	Illumina; Nanopre MinIon
+2	PacBio	PacBio	Fasta; PacBio
+2	hybrid	Illumina+PacBio	Sequel; MiSeq; NextSeq
+2	hybrid	Illumina+PacBio	illumina MiSeq; PacBio RSII
+2	hybrid	Illumina+PacBio	PacBio RS II platform and Illumina HiSeq 4000 platform
+2	hybrid	Illumina+Oxford Nanopore	Illumina GAII; Oxford Nanopore MiniION
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION; Illumina-Hiseq
+2	hybrid	Illumina+Sanger	Whole genome shotgun sequencing by Solexa and subclone library sequencing by ABI 3730, gaps finished by PCR
+2	hybrid	454+Illumina+Sanger	454 GS FLX; Illumina MiSeq; ABI 3730
+2	hybrid	MGI/BGI+PacBio	BGISEQ500; PacBio
+2	454	454	454 Pyrosequencing (Roche 454 GS-FLX)
+2	PacBio	PacBio	PacBio RSII SMRT
+2	hybrid	Illumina+Oxford Nanopore	Miseq; MinION
+2	hybrid	Illumina+Ion Torrent	IonTorrent; Illumina MiSeq
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniION, Illumina Miseq
+2	hybrid	Illumina+PacBio	IlluminaMiSeq; PacBio
+2	hybrid	Illumina+PacBio	PacBio RS II; Illumina Genome Analyzer IIx
+2	hybrid	454+Illumina+Sanger	454 GS FLX; ABI 3730; illumina
+2	hybrid	Illumina+Oxford Nanopore	Oxford nanopore; Illumina HiSeq
+2	hybrid	Illumina+PacBio	PacBio RSII, Illumina Miseq
+2	hybrid	Illumina+PacBio	PacBio RS II; HiSeq PE
+2	hybrid	454+Sanger	454 GS FLX Titanium; ABI 3730
+2	hybrid	Illumina+PacBio+Sanger	PacBio RS II; MiSeq; ABI 3730
+2	PacBio	PacBio	PacBio SMRT sequencing technology
+2	hybrid	Illumina+Oxford Nanopore	Illumina, MinION
+2	Illumina	Illumina	Illumina GAIIx; Illumina HiSeq; Illumina MiSeq
+2	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; minION
+2	hybrid	Illumina+Oxford Nanopore	Illumina MiniSeq; Illumina MiSeq; Nanopore Technologies MinION R9.X
+2	Oxford Nanopore	Oxford Nanopore	Oxford nanopore MinION
+2	hybrid	454+Ion Torrent	IonTorrent; 454
+2	hybrid	454+Illumina+Sanger	Sanger; 454; Illumina HiSeq; Illumina MiSeq
+2	hybrid	Illumina+PacBio+Sanger	PacBio RS II; Illumina MiSeq; ABI 3730
+2	hybrid	Illumina+Sanger	Illumina MiSeq; ABI 3130
+2	hybrid	454+Sanger	454 GS FLX;ABI 3730
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION, Illumina HiSeq 4000
+2	hybrid	Illumina+PacBio+Sanger	MiSeq; PacBioRS II; ABI 3730xl
+2	PacBio	PacBio	Pacific Biosciences RS II C4/P6
+2	hybrid	Illumina+PacBio	Illumina HiSeq 2000; PacBio
+2	hybrid	454+Illumina+Sanger	454; Sanger; illumina
+2	hybrid	Illumina+PacBio	PacBio; Illumina HISEQ
+2	hybrid	Illumina+PacBio	Illumina HiSeq 4000; PacBio RS II
+2	hybrid	Illumina+PacBio	Illumina HiSeq 4000; PacBio RSII
+2	hybrid	Illumina+PacBio	PacBio RSII; Illumina 4000
+2	hybrid	454+PacBio+SOLiD+Sanger	454, SOLiD, targeted Sanger, targeted PacBio
+2	hybrid	454+Illumina+PacBio	454; Illumina MiSeq; PacBio
+2	hybrid	Illumina+PacBio	PacBio, HiSeq
+2	PacBio	PacBio	PacBio RS II C4 P6
+2	hybrid	Illumina+PacBio	Illumina HiSeq2000; PacBio RSII
+2	hybrid	Illumina+PacBio	Illumina Miseq and PacBio RS Sequencing
+2	hybrid	Illumina+PacBio	Illumina Hiseq 4000 and PacBio RS
+2	PacBio	PacBio	Bluepippin; PacBio RSII
+2	hybrid	Illumina+PacBio	Illumina, SMRT PacBio
+2	Illumina	Illumina	Illumina, HiSeq 2000
+2	hybrid	Ion Torrent+PacBio	PacBio, Ion Torrent
+2	hybrid	454+Illumina+Ion Torrent+PacBio	454; Illumina; IonTorrent; PacBio
+2	hybrid	454+Illumina+Ion Torrent	454; Illumina; IonTorrent
+2	hybrid	Illumina+PacBio+Sanger	Illumina; PacBio; Sanger sequencing of cloned fragments
+2	hybrid	Illumina+PacBio	PacBio RS and Illumina HiSeq
+2	PacBio	PacBio	Pac Bio
+2	Illumina	Illumina	Solexa (Illumina)
+2	hybrid	454+Illumina+Sanger	Illumina; 454; Sanger sequencing
+2	hybrid	454+Illumina	454; PcBioHQ; Solexa
+2	hybrid	454+Illumina+PacBio	Illumina; 454; Pacbio
+2	Illumina	Illumina	Illumina MiSeq System with v2 MiSeq
+2	PacBio	PacBio	Pacific Bioscience (SMRT)
+2	hybrid	Illumina+Sanger	Illumina HiSeq2500; Sanger
+2	hybrid	454+Illumina	Illumina HiSeq 2000; 454 GS FLX Titanium
+2	hybrid	Illumina+PacBio	PacBio; Illumina PE 300; Illumina MP 3000
+2	hybrid	454+Illumina	454 GS FLX Titaniom; Illumina Solexa
+2	hybrid	Illumina+PacBio+Sanger	Illumina, PacBio, Sanger
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore; Illumina, Nextera mate-pair; Illumina, Nextera paired-end
+2	hybrid	454+Illumina+PacBio	454, Illumina, PacBio
+2	454	454	454 GS junior
+2	hybrid	454+Illumina	454 GS FLX; Illumina Hiseq
+2	hybrid	Illumina+PacBio	Illumina (short insert); Illumina (long insert); PacBio
+2	hybrid	454+Illumina+PacBio	Illumina; PacBiol 454
+2	hybrid	454+Illumina+PacBio	Roche 454 GS-FLX, Solexa Illumina; PacBio
+2	hybrid	454+Illumina+Sanger	Sanger; 454; Illumina
+2	hybrid	454+PacBio+Sanger	ABI 3730xL; Roche 454GS FLX; Pacbio RS II
+2	hybrid	454+PacBio	454 GS FLX Titanium; PacBio SMRT
+2	hybrid	Illumina+Sanger	Illumina Hiseq; Sanger
+2	Ion Torrent	Ion Torrent	Ion Personal Genome Machine (PGM)
+2	Illumina	Illumina	Illumina; Celera Assembler
+2	hybrid	Illumina+PacBio	PacBio SMRT; Illumina Miseq
+2	Ion Torrent	Ion Torrent	Ion Torrent PGM sequencer
+2	hybrid	454+Illumina	454; Illuminus
+2	hybrid	454+Illumina+Sanger	Illumina/Solexa IIx genome analyzer and 454 GS FLX; gap cloned by PCR and sequenced by ABI 3730
+2	hybrid	Illumina+PacBio	Illumina Pair-end, Mate-pair; PacBio RSII
+2	454	454	454 GS20
+2	454	454	Genome Sequencer FLX System
+2	hybrid	454+Illumina	454 GS FLX Titanium; Illumina Hiseq 1000; Miseq
+2	hybrid	Ion Torrent+PacBio+Sanger	PacBio; IonTorrent; Sanger
+2	PacBio	PacBio	PacBio HGAP
+2	hybrid	454+Illumina+Sanger	ABI3730; GS-FLX Titanium; Illumina HiSeq 1000 paired-end
+2	454	454	GS FLX Titanium platform
+2	hybrid	454+SOLiD	SOLiD; 454
+2	hybrid	454+Illumina	Illumina GAIIx and 454 FLX
+2	Sanger	Sanger	3130 Genetic Analyzer
+2	Sanger	Sanger	Genetic Analyzer
+2	hybrid	Illumina+Sanger	Illumina GAII; ABI 3730xl
+2	hybrid	454+Illumina	454 GS FLX; Illumina Miseq
+2	Sanger	Sanger	Sanger ABI 3730
+2	454	454	454 GS FLX titanium
+2	hybrid	PacBio+SOLiD+Sanger	chromosome: Sanger; SOLiD 4; plasmids: PacBio
+2	hybrid	Illumina+Sanger	Miseq;ABI 3130
+2	hybrid	Illumina+Oxford Nanopore	Illumina iSeq; Nanopore MK1C
+2	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; Illumina MiSeq
+2	Oxford Nanopore	Oxford Nanopore	MinION Mk1C platform (FLO-FLG114)
+2	Oxford Nanopore	Oxford Nanopore	SQK-LSK109 (ONT)
+2	hybrid	MGI/BGI+Oxford Nanopore	MGITech DNBSEQ; Nanopore PromethION 2i
+2	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; Illumina HiSeq 2000
+2	hybrid	Illumina+Oxford Nanopore	lllumina NovaSeq 6000; Oxford Nanopore SQK-RBK114.96 kit
+2	Illumina	Illumina	Illumina NovaSeqTM 6000
+2	PacBio	PacBio	Pacbio Revio
+2	hybrid	Illumina+PacBio	Pacbio Revio; Pacbio Sequel II; Illumina NovaSeq 6000
+2	Oxford Nanopore	Oxford Nanopore	Nanopore MINION
+2	Oxford Nanopore	Oxford Nanopore	Nanopore sequencing MinION
+2	hybrid	Illumina+PacBio	Illumina HiSeq X Five; PacBio Sequel II
+2	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ G400RS; Nanopore PromethION 2i
+2	hybrid	Illumina+Oxford Nanopore	Illunmina Novaseq; Nanopore MinION
+2	hybrid	454+Sanger	454; ABI3730
+2	hybrid	454+Illumina	454 GS-FLX Titanium; Illumina GAIIx
+2	hybrid	454+Illumina	SBS sequencing (Solexa Illumina); 454 GS-FLX
+2	hybrid	454+Illumina	Illumina HiSeq; 454
+2	Illumina	Illumina	HiSeq 2500
+2	hybrid	Illumina+PacBio+Sanger	Illumina MiSeq; Illumina HiSeq; PacBio RS; Sanger
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Flongle + Illumina MiSeq
+2	hybrid	Illumina+Oxford Nanopore	ONT Minion; Illumina NovaSeq
+2	hybrid	454+Illumina+Oxford Nanopore	454; Oxford Nanopore GridION; Illumina
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridIon, Illumina MiSeq
+2	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Nanopore PromethION
+2	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore Technology (ONT)
+2	hybrid	Illumina+PacBio	PacBio Sequel IIe; Illumina NextSeq
+2	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Oxford Nanopore Promethion
+2	hybrid	Oxford Nanopore+PacBio	PacBio Sequel; Oxford Nanopore
+2	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq Oxford Nanopore MinION
+2	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore PromethION; DNBSEQ-T7RS
+2	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinION; Genol
+2	hybrid	MGI/BGI+Oxford Nanopore	MGISeq2000; Oxford Nanopore MinION
+2	PacBio	PacBio	PacBio Sequel system
+2	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ-G400RS; Oxford Nanopore MinION
+2	hybrid	MGI/BGI+PacBio	Pacbio sequel II and DNBSEQ
+2	hybrid	Oxford Nanopore+PacBio	PacBio Sequel II; Nanopre PromethION
+2	hybrid	Oxford Nanopore+PacBio	PacBio Sequel II; Oxford Nanopore PromethION
+2	Illumina	Illumina	illuminar SBS
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION and illumina
+2	other		245.0 x
+2	other		267.7 x
+2	hybrid	Oxford Nanopore+PacBio	PacBio Sequel; Oxford Nanopore PromethION
+2	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore MinION; Oxford Nanopore PromethION
+2	hybrid	Oxford Nanopore+PacBio	PacBio sequel II; Nanopore PromethION
+2	Illumina	Illumina	Illumina; Illumina HiSeq
+2	hybrid	Illumina+Oxford Nanopore	Illumina Nanopore
+2	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq; Nanopore Promethion
+2	hybrid	MGI/BGI+Oxford Nanopore	MGISEQ-2000; Oxford Nanopore
+2	hybrid	Oxford Nanopore+PacBio	PacBio sequel II; Nanopre PromethION
+2	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore MinION; Complete Genomics
+2	Oxford Nanopore	Oxford Nanopore	Genolab M; Oxford Nanopore MinION
+2	hybrid	Illumina+Oxford Nanopore+PacBio	Oxford Nanopore MinION; PacBio Sequel; Illumina MiSeq
+2	hybrid	Illumina+Oxford Nanopore	Illumina NovaSeq, GridION
+2	hybrid	Oxford Nanopore+PacBio	PacBio Sequel II; Nanopore PromethION
+2	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq and Oxford Nanopore GridION
+2	other		Geneus G-seq500
+2	hybrid	Illumina+Oxford Nanopore	llumina NovaSeq PE150; Oxford Nanopore PromethION
+2	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Nanopore PromethION
+2	hybrid	Illumina+Oxford Nanopore	Illumina Hiseq4000; Oxford Nanopore MinION
+2	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford Nanopore GridION; Oxford Nanopore MinION
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION; Oxford Nanopore MinION; Illumina NextSeq
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Oxford Nanopore GridION; Illumina NextSeq
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina Nextseq 500
+2	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore PromethION; DNBSEQ
+2	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Oxford Nanopore PromethION; Illumina HiSeq
+2	hybrid	Illumina+Oxford Nanopore	Illumina; Nanopore MinIon
+2	PacBio	PacBio	PacBio Revio HiFi sequencing
+2	hybrid	MGI/BGI+Oxford Nanopore	Oxford Nanopore PromethION; MGI DNBSEQ-T7RS
+2	Oxford Nanopore	Oxford Nanopore	MinION Flow Cell (ONT, R9.4.1)
+2	Oxford Nanopore	Oxford Nanopore	Oxford Nanopore R10.4
+2	Sanger	Sanger	ALFexpress II
+2	Sanger	Sanger	BigDye Terminator v3.1
+2	hybrid	Illumina+Oxford Nanopore	Nanopore sequencing; Ilumina iSeq System
+2	hybrid	Illumina+Oxford Nanopore	NovaSeq X and MiNION
+2	Oxford Nanopore	Oxford Nanopore	MinION platform (Oxford Nanopore Technologies (ONT), Oxford, United Kingdom).
+2	hybrid	Illumina+Oxford Nanopore	illumina and ONT assembly
+2	hybrid	Illumina+Oxford Nanopore	hybrid - Illumina & ONT
+2	hybrid	Illumina+Oxford Nanopore	hybrid Illumina & ONT
+2	Oxford Nanopore	Oxford Nanopore	MilON Flow Cell
+2	hybrid	Illumina+Oxford Nanopore	Illumina; MinION Flow Cell
+2	hybrid	PacBio+Sanger	PacBio; Sanger dideoxy sequencing
+1	hybrid	Illumina+Oxford Nanopore	MinION; NovaSeq 6000
+1	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MiniON; Illumina MiSeq
+1	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; Illumina iSeq 100
+1	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; oxford nanopore GridION
+1	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq X FIVE; Nanopore MinION
+1	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore GridION, Illumina NextSeq 500
+1	hybrid	Illumina+Oxford Nanopore	Illumina iSeq 100; Oxford Nanopore Technologies MinION
+1	Oxford Nanopore	Oxford Nanopore	Nanopore MinIOn
+1	hybrid	Illumina+PacBio	Pacbio sequel; Illumina HiSeqX
+1	hybrid	454+Illumina+Sanger	454 GS FLX; Illumina MiSeq; Sanger
+1	hybrid	Illumina+Oxford Nanopore	Illumina Hiseq; MinION Nanopore
+1	Illumina	Illumina	Illumina HiSeq2500
+1	hybrid	Illumina+Oxford Nanopore	Illumina NextSeq500; Nanopore GridION
+1	hybrid	Illumina+Oxford Nanopore	Illumina iSeq 100; Oxford Nanopore MiniON
+1	hybrid	Illumina+PacBio	PacBio. Illumina
+1	454	454	454 GS Junior
+1	hybrid	454+Illumina+Sanger	454 GS FLX; GAIIx; ABI 3730
+1	hybrid	Illumina+PacBio	PacBio RSII; Illumina HiSeq 3000
+1	Illumina	Illumina	Miseq
+1	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; MinlON
+1	hybrid	Illumina+Oxford Nanopore	Illumina; nanopore MiniION
+1	hybrid	Illumina+Oxford Nanopore	Illumina; Nanopore MiniION
+1	hybrid	Illumina+Oxford Nanopore	Illumina; Nonopore MinION
+1	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq, nanopore MinION
+1	hybrid	Illumina+Oxford Nanopore	Illumina; MinION (Oxford Nanopore Technologies)
+1	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq+nanopore
+1	hybrid	Illumina+Oxford Nanopore	Nanopore Minion; Illumina MiSeq
+1	Illumina	Illumina	Illumina and Pacpio
+1	hybrid	Illumina+Oxford Nanopore	Nonopore MinION; Illumina MiSeq
+1	hybrid	Ion Torrent+Oxford Nanopore	IonTorrent PGM + MinION
+1	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technologies MinION, Illumina MiniSeq
+1	hybrid	454+SOLiD	454; solid
+1	PacBio	PacBio	PacBio RS II with P6-C4
+1	hybrid	454+PacBio	454; Pacific Biosciences
+1	hybrid	454+Illumina	454; Illumins
+1	hybrid	Illumina+Sanger	MiSeq; Illumina GAII; ABI 3730xl
+1	hybrid	454+Illumina	Illumina GAii; 454-GS-FLX
+1	hybrid	454+Illumina	454 GS FLX, Illumina paired end
+1	454	454	454 GS FLX Titanium (with 8k mate-pair library construction)
+1	hybrid	454+Illumina+PacBio+Sanger	454; Illumina HiSeq; PacBio; Optical mapping; Sanger
+1	hybrid	454+Illumina+PacBio	Illumina GAIIx; 454; PacBio
+1	hybrid	454+Illumina	454; Illumina GAiiX
+1	Illumina	Illumina	Illumina miseq
+1	hybrid	Illumina+Sanger	Illumina Genome Analyzer II; Sanger
+1	hybrid	Illumina+Oxford Nanopore	MinION, Illumina MiniSeq
+1	PacBio	PacBio	PacBio RS II SMRT sequencing
+1	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; Illumina NS500
+1	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore MinION; Illumina NovaSeq 6000
+1	hybrid	Illumina+Sanger	Solexa; Sanger
+1	hybrid	454+Illumina	Illumina; 454 GS-FLX
+1	Ion Torrent	Ion Torrent	IonProton
+1	Illumina	Illumina	Nextera paired-end; Illumina
+1	Illumina	Illumina	Illumina MiSeq 2x300 V3
+1	Illumina	Illumina	Illumina Hiseq 2500
+1	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; minION
+1	hybrid	Illumina+Oxford Nanopore	Illumina HiSeq; Oxford Nanopore Technology (Minion)
+1	hybrid	454+Illumina	454; Illumina; Optical map
+1	hybrid	MGI/BGI+PacBio	PacBio Sequel; BGI
+1	hybrid	Illumina+PacBio	PacBio Revio; Illumina NovaSeq 6000
+1	Illumina	Illumina	Illumia MiSeq
+1	Illumina	Illumina	IllUMINA MiSeq
+1	hybrid	454+Illumina	454_FLX_8K paired end; Illumina_MiSeq_250_paired end
+1	hybrid	Oxford Nanopore+PacBio	PacBio; Oxford Nanopore Sequencing
+1	Illumina	Illumina	Illumina HiSeq; Illumina HiSeq
+1	hybrid	454+Ion Torrent+Oxford Nanopore	454; IonTorrent; Oxford Nanopore MiniION
+1	hybrid	Illumina+Oxford Nanopore	Illumina MiSeq; MinIon
+1	other		234 x
+1	other		183.6 x
+1	other		300.0 x
+1	other		343.4 x
+1	other		352.6 x
+1	hybrid	MGI/BGI+Oxford Nanopore	DNBSEQ-G50; Oxford Nanopore MinION
+1	hybrid	Illumina+PacBio	Combination of PacBio RS II and Illumina sequencing platforms
+1	hybrid	Illumina+Sanger	Illumina; Sanger method
+1	Illumina	Illumina	Illumina iSeq100
+1	hybrid	Illumina+Oxford Nanopore	Illumina Hiseq; ONT MinION
+1	hybrid	Illumina+Oxford Nanopore	Nanopore MinION; Illumina HiSeqX
+1	hybrid	Illumina+Oxford Nanopore	Oxford Nanopore Technologies GridION; Illumina NovaSeq X Plus
+1	Illumina	Illumina	Illumina Genome Analyzer II
+1	hybrid	Illumina+SOLiD	Illumina; SOLiD

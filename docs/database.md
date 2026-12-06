@@ -219,8 +219,10 @@ records already passed its own curation). Both choices are options of the
 pipeline; `curation/README.md` lists every filter with its source.
 
 `curation/run_all.sh` runs the steps on any machine and `curation/slurm/` holds
-job scripts to adapt to a cluster. Every step can be restarted. The result is
-loaded with:
+job scripts to adapt to a cluster. Every step can be restarted. The whole
+pipeline takes under three hours and about 26 GB of disk on a laptop, nearly
+all of it the two downloads; the reports of the last full run are in
+`curation/reports/`. The result is loaded with:
 
 ```bash
 python import_curation.py --curated WORK/10_final/curated_records.tsv
