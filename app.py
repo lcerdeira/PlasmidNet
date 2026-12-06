@@ -50,6 +50,7 @@ else:
     logger.info("Built and cached correlations")
 gc_dist = db.gc_distribution()
 length_dist = db.length_distribution()
+platform_counts = db.platform_counts()  # empty until the platforms are imported
 logger.info(f"Loaded {overview['total']:,} plasmids from SQLite")
 
 # ---------------------------------------------------------------------------
@@ -305,6 +306,34 @@ def make_length_chart(data=None):
         plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
         margin=dict(t=10, b=10, l=10, r=10), height=300,
         xaxis_title="Plasmid Length", yaxis_title="Number of Plasmids",
+    )
+    return fig
+
+
+def make_platform_chart(data=None):
+    """Plasmids per sequencing platform (PLSDB plus the NCBI records counted
+    in the banner); the hover text splits each bar by source."""
+    data = platform_counts if data is None else data
+    if not data:
+        return go.Figure()
+    df = pd.DataFrame(data)
+    df["total"] = df["plsdb"] + df["ncbi"]
+    df["share"] = 100 * df["total"] / max(df["total"].sum(), 1)
+    fig = go.Figure(go.Bar(
+        x=df["platform"], y=df["total"],
+        customdata=df[["plsdb", "ncbi", "share"]],
+        marker_color=COLORS["accent"],
+        hovertemplate=("<b>%{x}</b><br>Plasmids: %{y:,} (%{customdata[2]:.1f}%)"
+                       "<br>PLSDB: %{customdata[0]:,}<br>NCBI: %{customdata[1]:,}"
+                       "<extra></extra>"),
+    ))
+    fig.update_layout(
+        template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
+        margin=dict(t=10, b=10, l=10, r=10), height=300, showlegend=False,
+        xaxis=dict(title="", categoryorder="array",
+                   categoryarray=list(df["platform"])),
+        yaxis_title="Number of Plasmids",
     )
     return fig
 
@@ -2764,6 +2793,17 @@ def overview_tab():
                 dcc.Graph(figure=make_gc_chart(), config={"displayModeBar": False}),
             ]),
         ]),
+        *([html.Div(className="chart-grid-1", children=[
+            html.Div(className="chart-card", children=[
+                html.H3("Sequencing Platform", className="chart-title"),
+                html.P("Technology named in the assembly data of each GenBank "
+                       "record. \"hybrid\" is two or more platforms; "
+                       "\"unknown\" is a record that does not say, as is usual "
+                       "for older records.", className="chart-subtitle"),
+                dcc.Graph(figure=make_platform_chart(),
+                          config={"displayModeBar": False}),
+            ]),
+        ])] if platform_counts else []),
     ])
 
 
@@ -5284,6 +5324,22 @@ def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None,
     ]
 
     shown_acc = plasmid_feat["accession"]
+    platform = db.platform_info(shown_acc) or db.platform_info(plsdb_acc)
+    sequencing_items = []
+    if platform:
+        category = platform.get("platform_category") or "unknown"
+        families = (platform.get("platform_families") or "").replace("+", " + ")
+        sequencing_items = [
+            _detail_item(label, value) for label, value in [
+                ("Platform", "Not stated in the GenBank record"
+                 if category == "unknown"
+                 else f"{category} ({families})" if category == "hybrid" and families
+                 else category),
+                ("Technology (as submitted)", platform.get("seq_tech")),
+                ("Assembly Method", platform.get("assembly_method")),
+                ("Coverage", platform.get("coverage")),
+            ] if value and str(value).strip()
+        ]
     links = []
     if in_plsdb:
         links.append(html.A(
@@ -5324,6 +5380,10 @@ def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None,
                 style={"marginTop": "24px"}),
         html.Div(className="detail-grid", children=typing_items) if typing_items
         else html.P("No MOB typing data available.", className="text-muted"),
+        *([html.H4("Sequencing & Assembly", className="chart-title",
+                   style={"marginTop": "24px"}),
+           html.Div(className="detail-grid", children=sequencing_items)]
+          if sequencing_items else []),
         *_pling_card(plsdb_acc if in_plsdb else shown_acc,
                      plsdb_data.get("pling") if in_plsdb else None,
                      in_plsdb, uploaded=bool(uploaded_name),

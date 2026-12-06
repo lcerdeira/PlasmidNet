@@ -16,6 +16,8 @@ Charts, one under the other:
 - Host kingdom
 - Plasmid length distribution
 - GC content distribution
+- Sequencing platform (Illumina, PacBio, Oxford Nanopore, hybrid, …), once the
+  platforms have been [imported](database.md#sequencing-platform)
 
 ## Taxonomy
 
@@ -110,6 +112,8 @@ Uploaded files are read in memory and are not stored.
   markers) on their own ring or row, coloured by harmonised category.
 - Typing (replicon, relaxase, MPF, predicted mobility, host range) for plasmids
   in the database.
+- **Sequencing & assembly**: platform, the sequencing technology as the
+  submitter wrote it, assembly method and coverage.
 - **pling cluster**: community and subcommunity of the plasmid, the other
   members of its subcommunity and a button that sends them to the comparison.
 - **All CDS**: every CDS of the plasmid in a sortable, filterable table that

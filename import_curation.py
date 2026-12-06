@@ -2,7 +2,7 @@
 """
 Import the results of the curation pipeline (curation/) into the database.
 
-Two inputs, either or both:
+Three inputs, in any combination:
 
     --overlap WORK/00_db/db_records.tsv
         Step 00 of the pipeline: which NCBI records are the RefSeq/INSDC twin
@@ -14,9 +14,14 @@ Two inputs, either or both:
         quality filters, sequencing platform) for every record.  Fills
         ``curation``.
 
+    --platform WORK/08_platform/platform.tsv
+        Step 08: the sequencing platform of every record, read from its
+        GenBank record.  Needs the metadata of step 02 but no sequences.
+        Fills ``seq_platform``.
+
 Nothing is deleted: redundant and removed records stay in ``ncbi_extra`` and
 are left out when plasmids are counted or exported.  To go back to the raw
-counts, drop the tables:
+counts, drop the tables this script creates:
 
     python import_curation.py --clear
 
@@ -54,6 +59,17 @@ CURATION_COLUMNS = [  # column in curated_records.tsv -> column in the table
     ("assembly_method_raw", "assembly_method"),
     ("genome_coverage_raw", "coverage"),
     ("qc_flags", "qc_flags"),
+]
+
+
+PLATFORM_COLUMNS = [  # column in platform.tsv -> column in the table
+    ("accession", "accession"),
+    ("platform_category", "platform_category"),
+    ("platform_families", "platform_families"),
+    ("platform_read_class", "read_class"),
+    ("seq_tech_raw", "seq_tech"),
+    ("assembly_method_raw", "assembly_method"),
+    ("genome_coverage_raw", "coverage"),
 ]
 
 
@@ -139,24 +155,57 @@ def import_curated(conn, path):
         print(f"  {source_set:6s} {status:8s} {n:,}")
 
 
+def import_platform(conn, path):
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        missing = [src for src, _ in PLATFORM_COLUMNS if src not in (reader.fieldnames or [])]
+        if missing:
+            sys.exit(f"{path}: missing column(s) {', '.join(missing)}")
+        rows, not_returned = [], 0
+        for row in reader:
+            # NCBI did not return the record (withdrawn or suppressed), so
+            # nothing is known about it: leave it out rather than call it
+            # "not stated in the record".
+            if row.get("platform_source") == "no_metadata":
+                not_returned += 1
+                continue
+            rows.append(tuple(row[src] for src, _ in PLATFORM_COLUMNS))
+    cols = [dst for _, dst in PLATFORM_COLUMNS]
+    conn.execute("DROP TABLE IF EXISTS seq_platform")
+    conn.execute("CREATE TABLE seq_platform (accession TEXT PRIMARY KEY, "
+                 + ", ".join(f"{c} TEXT" for c in cols[1:]) + ")")
+    conn.executemany(
+        f"INSERT OR REPLACE INTO seq_platform ({', '.join(cols)}) "
+        f"VALUES ({', '.join('?' * len(cols))})", rows)
+    conn.commit()
+    print(f"sequencing platform rows imported: {len(rows):,}"
+          + (f" ({not_returned:,} records not returned by NCBI left out)" if not_returned else ""))
+    for category, n in conn.execute(
+            "SELECT platform_category, COUNT(*) FROM seq_platform GROUP BY 1 ORDER BY 2 DESC"):
+        print(f"  {category:16s} {n:,}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--overlap", help="db_records.tsv from curation step 00")
     parser.add_argument("--curated", help="curated_records.tsv from curation step 10")
+    parser.add_argument("--platform", help="platform.tsv from curation step 08")
     parser.add_argument("--clear", action="store_true",
-                        help="drop the ncbi_redundant and curation tables")
+                        help="drop the ncbi_redundant, curation and seq_platform tables")
     parser.add_argument("--db", default=DB_PATH)
     args = parser.parse_args()
-    if not (args.overlap or args.curated or args.clear):
-        parser.error("give --overlap, --curated or --clear")
+    if not (args.overlap or args.curated or args.platform or args.clear):
+        parser.error("give --overlap, --curated, --platform or --clear")
     conn = sqlite3.connect(args.db, timeout=60)
     if args.clear:
-        conn.execute("DROP TABLE IF EXISTS ncbi_redundant")
-        conn.execute("DROP TABLE IF EXISTS curation")
+        for table in ("ncbi_redundant", "curation", "seq_platform"):
+            conn.execute(f"DROP TABLE IF EXISTS {table}")
         conn.commit()
-        print("Dropped ncbi_redundant and curation.")
+        print("Dropped ncbi_redundant, curation and seq_platform.")
     if args.overlap:
         import_overlap(conn, args.overlap)
     if args.curated:
         import_curated(conn, args.curated)
+    if args.platform:
+        import_platform(conn, args.platform)
     conn.close()

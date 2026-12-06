@@ -907,22 +907,25 @@ def parse_genbank_header(rec_text):
 PLATFORM_CATEGORIES = ("Illumina", "PacBio", "Oxford Nanopore", "hybrid", "Sanger",
                        "454", "Ion Torrent", "other", "unknown")
 
-# (family, read class, regex).  Order matters only for readability.
+# (family, read class, regex).  Order matters only for readability.  The
+# patterns tolerate the misspellings that occur in real records ("IIIumina",
+# "nanopre", "MinlON", "454FLX", ...).
 _PLATFORM_RULES = [
     ("Illumina", "short", re.compile(
-        r"il+[uie]m+i+n+a|illumia|illumnia|illunima|illumina|solexa|hi-?seq|mi-?seq|next-?seq|"
-        r"nova-?seq|mini-?seq|\biseq\b|truseq|nextera|genome\s?analy[sz]er|\bGA\s?IIx?\b|\bGAIIx?\b", re.I)),
+        r"il+[uie]m+i+n+a|\b[il]{2,4}umin[aus]|illumia|illumnia|illunima|illumina|solexa|hi-?seq|"
+        r"mi-?seq|next-?seq|nova-?seq|mini-?seq|\biseq\b|truseq|nextera|genome\s?analy[sz]er|\bGA\s?IIx?\b|\bGAIIx?\b", re.I)),
     ("PacBio", "long", re.compile(
         r"pac\s?-?bio|pacific\s?bio|\bsmrt\b|\bRS\s?-?II\b|\bRSII\b|sequel|revio|\bhifi\b|"
-        r"single[- ]molecule real[- ]time", re.I)),
+        r"single[- ]molecule,? real[- ]time", re.I)),
     ("Oxford Nanopore", "long", re.compile(
-        r"nanopore|\bONT\b|min-?i+on\b|grid-?ion|prometh-?ion|flongle|oxford", re.I)),
+        r"nanopore|na[nr]+o?po?re|\bONT\b|min-?i+on\b|\bmin?lon\b|grid-?ion|prometh-?ion|flongle|"
+        r"oxford", re.I)),
     ("Sanger", "sanger", re.compile(
-        r"sanger|dideoxy|capillary|\bABI\s?-?(?:PRISM\s?)?(?:3\d{2,3}|3\d{3}xl)\b|\b3730(?:xl)?\b|"
+        r"sanger|dideoxy|capillary|\bABI\s?-?(?:PRISM\s?)?3\d{2,3}(?:x[l1])?\b|\b3730(?:xl)?\b|"
         r"\b3130(?:xl)?\b|\b3500(?:xl)?\b|\b3100\b|primer[- ]walking|megabace|big\s?dye|"
-        r"applied biosystems 3\d{3}", re.I)),
+        r"applied biosystems 3\d{3}|genetic analy[sz]er|cycle sequencing|alfexpress", re.I)),
     ("454", "short", re.compile(
-        r"\b454\b|roche|pyroseq|\bGS[- ]?FLX\b|\bGS[- ]?Junior\b|\bGS[- ]?20\b|titanium|\bFLX\b", re.I)),
+        r"\b454(?!\d)|roche|pyroseq|\bGS[- ]?FLX\b|\bGS[- ]?Junior\b|\bGS[- ]?20\b|titanium|\bFLX\b", re.I)),
     ("Ion Torrent", "short", re.compile(
         r"ion[\s-]?torrent|ion[\s-]?proton|\bPGM\b|ion[\s-]?s5|genestudio|ion\s?5\d\d|"
         r"ion\s?gene\s?studio|ion\s?chef", re.I)),

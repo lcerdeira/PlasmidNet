@@ -1654,6 +1654,10 @@ EXPORT_QUERIES = {
         "NCBI Extra Plasmids",
         "SELECT * FROM ncbi_extra",
     ),
+    "seq_platform": (
+        "Sequencing Platform",
+        "SELECT * FROM seq_platform",
+    ),
     "pling": (
         "pling Clusters (PLSDB)",
         """SELECT p.NUCCORE_ACC, p.community, p.subcommunity, p.pling_type,
@@ -1678,7 +1682,7 @@ def export_csv(dataset_key):
             sql = f"SELECT e.* FROM ncbi_extra e WHERE {_ncbi_counted_where()}"
         rows = q(sql)
     except sqlite3.OperationalError:
-        return None  # optional table (ncbi_extra, pling) not loaded
+        return None  # optional table (ncbi_extra, pling, seq_platform) not loaded
     if not rows:
         return None
     output = io.StringIO()
@@ -1720,6 +1724,7 @@ def plasmid_summary(accession):
         "amr": amr_feats,
         "mob": mob_feats,
         "pling": pling_info(accession),
+        "sequencing": platform_info(accession),
     }
 
 
@@ -1777,6 +1782,61 @@ def curation_info(accession):
             info = dict(info or {"accession": accession})
             info["twin"], info["twin_set"] = twin["twin"], twin["twin_set"]
     return info
+
+
+# ── Sequencing platform (import_curation.py --platform / --curated) ─
+
+PLATFORM_ORDER = ["Illumina", "PacBio", "Oxford Nanopore", "hybrid", "Sanger",
+                  "454", "Ion Torrent", "other", "unknown"]
+PLATFORM_NOT_READ = "not read"  # added after the platforms were read, or no longer returned by NCBI
+
+
+def _platform_table():
+    """Table that holds the sequencing platform per accession, or None."""
+    for table in ("seq_platform", "curation"):
+        if has_table(table):
+            return table
+    return None
+
+
+def platform_info(accession):
+    """Sequencing platform recorded for one accession, or None.
+
+    Keys: platform_category, platform_families, seq_tech (the text of the
+    GenBank record), assembly_method, coverage.
+    """
+    table = _platform_table()
+    if not table or not accession:
+        return None
+    return q1(f"SELECT platform_category, platform_families, seq_tech, "
+              f"assembly_method, coverage FROM {table} WHERE accession = ?",
+              (accession,))
+
+
+def platform_counts():
+    """Plasmids per sequencing platform.
+
+    Returns ``[{"platform", "plsdb", "ncbi"}]`` in PLATFORM_ORDER, counting
+    the same records as the banner (PLSDB plus the NCBI records that are not
+    copies).  Empty when no platform table is loaded.
+    """
+    table = _platform_table()
+    if not table:
+        return []
+    label = (f"CASE WHEN p.accession IS NULL THEN '{PLATFORM_NOT_READ}' "
+             f"ELSE IFNULL(NULLIF(p.platform_category, ''), 'unknown') END")
+    counts = {}
+    for row in q(f"SELECT {label} AS platform, COUNT(*) AS n FROM nuccore n "
+                 f"LEFT JOIN {table} p ON p.accession = n.NUCCORE_ACC GROUP BY 1"):
+        counts.setdefault(row["platform"], {"plsdb": 0, "ncbi": 0})["plsdb"] = row["n"]
+    if has_ncbi_extra():
+        for row in q(f"SELECT {label} AS platform, COUNT(*) AS n FROM ncbi_extra e "
+                     f"LEFT JOIN {table} p ON p.accession = e.accession "
+                     f"WHERE {_ncbi_counted_where()} GROUP BY 1"):
+            counts.setdefault(row["platform"], {"plsdb": 0, "ncbi": 0})["ncbi"] = row["n"]
+    order = PLATFORM_ORDER + sorted(set(counts) - set(PLATFORM_ORDER) - {PLATFORM_NOT_READ})
+    order.append(PLATFORM_NOT_READ)
+    return [dict(platform=name, **counts[name]) for name in order if name in counts]
 
 
 # ── pling clusters (Frolova et al., doi:10.5281/zenodo.23336685) ───

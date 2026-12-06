@@ -130,6 +130,25 @@ Nothing is deleted (`python3 import_curation.py --clear` restores the raw
 counts). The banner picks up the new totals on the next page load. See
 `curation/` for the full, sequence-based pipeline.
 
+## Sequencing platform
+
+The Sequencing Platform chart and the "Sequencing & assembly" block of the
+Viewer read the `seq_platform` table. It is made from the GenBank header of
+every record, which takes about an hour and a half of requests to NCBI (no
+sequences, 0.2 GB of disk):
+
+```bash
+cd ~/plasmidnet/curation
+WORKDIR=/tmp/plasmidnet_cur ./run_all.sh 00 02 08
+cd ..
+python3 import_curation.py --platform /tmp/plasmidnet_cur/08_platform/platform.tsv
+sudo systemctl restart plasmidnet       # the chart is computed at start-up
+```
+
+The steps can be run on another machine and `platform.tsv` copied over; the
+download can be interrupted and resumed. Without the table the dashboard
+leaves the chart and the block out.
+
 ## pling clusters
 
 `import_pling.py` downloads the pling clustering of PLSDB from Zenodo

@@ -373,6 +373,11 @@ tandem repeats, dimers, inverted repeats, palindromes); the fallback paths; 9 ki
 identical but distinct molecules that must not merge; numpy and pure-Python methods giving the
 same groups.
 
+`tests/test_platform.py` (no network): the sequencing-platform rules on 40 texts taken from real
+records - single platforms, combinations, the misspellings met in the full metadata ("IIIumina",
+"nanopre", "MinlON", "454FLX"), platforms outside the main list, text that names no platform -
+and the coverage parser.
+
 `tests/run_subset_test.sh WORKDIR` (network): the whole pipeline on 114 PLSDB + 160 NCBI-set
 accessions (16.3 Mbp, lists in `tests/subset/`, chosen by `tests/make_test_subset.py` to cover
 `NZ_` and `NC_` twins in both directions, version drift, PLSDB-suppressed records, every title

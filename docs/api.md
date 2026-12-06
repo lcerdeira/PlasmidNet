@@ -45,7 +45,7 @@ Get full details for a single plasmid including nuccore, typing, and AMR data.
 curl https://plasmidnet.org/api/plasmid/NZ_CP031107.1
 ```
 
-**Response**: JSON with `nuccore`, `taxonomy`, `typing`, `amr`, `mob` and `pling` fields (`pling` is `null` for plasmids without an assignment).
+**Response**: JSON with `nuccore`, `taxonomy`, `typing`, `amr`, `mob`, `pling` and `sequencing` fields. `pling` is `null` for plasmids without an assignment; `sequencing` (platform, technology as submitted, assembly method, coverage) is `null` when the platforms are not loaded.
 
 ### GET /api/search
 

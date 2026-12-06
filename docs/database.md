@@ -32,6 +32,7 @@ the banner of the dashboard and in `GET /api/stats`.
 | `sync_log` | One row per run of the NCBI sync |
 | `ncbi_redundant` | NCBI records that are the RefSeq/INSDC copy of another record (optional, see below) |
 | `curation` | Outcome of the curation pipeline per record (optional, see below) |
+| `seq_platform` | Sequencing platform, assembly method and coverage per record (optional, see below) |
 
 ## Building the database
 
@@ -227,6 +228,36 @@ representative of a duplicate group, the sequencing platform). NCBI records
 the pipeline removed are then left out of the NCBI total in the same way as
 the flagged copies. PLSDB records are always counted as PLSDB publishes them,
 whatever the pipeline says about them.
+
+## Sequencing platform
+
+Step 08 of the pipeline reads the platform from the assembly data of each
+GenBank record (the *Sequencing Technology*, *Assembly Method* and *Genome
+Coverage* lines of its structured comment). It needs the metadata of step 02
+but no sequences, so it can be loaded before the rest of the pipeline has run:
+
+```bash
+cd curation
+WORKDIR=/scratch/plasmidnet_curation ./run_all.sh 00 02 08    # about 1.5 h, 0.2 GB
+cd ..
+python import_curation.py --platform /scratch/plasmidnet_curation/08_platform/platform.tsv
+```
+
+The free text of the submitter is kept as it is and also filed under one
+category: Illumina, PacBio, Oxford Nanopore, Sanger, 454, Ion Torrent, *hybrid*
+(two or more platforms), *other* (a platform outside those six, or text that
+names none) or *unknown* (the record does not say: nearly every record
+deposited before 2011, about one in ten since 2015). `platform_raw_values.tsv`,
+next to `platform.tsv`, lists every distinct text with the category it
+received; the rules, which allow for the misspellings found in the records, are
+in `curation/curlib.py` and tested by `curation/tests/test_platform.py`.
+
+Where it shows: the Sequencing Platform chart of the Overview tab, the
+"Sequencing & assembly" block of Viewer → Plasmid map, the `sequencing` field
+of [`/api/plasmid`](api.md) and the Sequencing Platform CSV export. A plasmid
+added by the NCBI sync after the import is listed as "not read" until the
+steps are run again, and so is a record NCBI no longer returns (withdrawn or
+suppressed since it was collected).
 
 ## Updating to a new PLSDB release
 

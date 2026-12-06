@@ -11,7 +11,7 @@ Interactive dashboard for exploring complete plasmids from [PLSDB 2025](https://
 
 | Tab | What it shows |
 |-----|---------------|
-| **Overview** | Topology, data source, host kingdom, plasmid length and GC content |
+| **Overview** | Topology, data source, host kingdom, plasmid length, GC content and sequencing platform |
 | **Taxonomy** | Top host genera; click a genus or search a species for its plasmids, their length and GC distributions |
 | **AMR** | Resistance genes with harmonised classes (AMRFinderPlus + CARD), in separate charts for antimicrobials, biocides/QAC and heavy metals |
 | **Inc/MOB/IS** | Replicon types, predicted mobility, relaxase and MPF types, IS and transposon families |
