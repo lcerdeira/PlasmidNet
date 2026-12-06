@@ -58,6 +58,39 @@ def has_ncbi_extra():
         return False
 
 
+def has_table(name):
+    return bool(scalar("SELECT COUNT(*) FROM sqlite_master "
+                       "WHERE type = 'table' AND name = ?", (name,)))
+
+
+def _ncbi_counted_where(alias="e"):
+    """SQL condition selecting the ncbi_extra rows that count as plasmids.
+
+    Left out, when import_curation.py has loaded them: records flagged as the
+    RefSeq/INSDC twin of another record (``ncbi_redundant``) and records the
+    curation pipeline removed (``curation``).
+    """
+    parts = []
+    if has_table("ncbi_redundant"):
+        parts.append(f"NOT EXISTS (SELECT 1 FROM ncbi_redundant r "
+                     f"WHERE r.accession = {alias}.accession)")
+    if has_table("curation"):
+        parts.append(f"NOT EXISTS (SELECT 1 FROM curation c "
+                     f"WHERE c.accession = {alias}.accession AND c.status = 'removed')")
+    return " AND ".join(parts) or "1"
+
+
+def ncbi_extra_counts():
+    """(records in ncbi_extra, records counted as separate plasmids)."""
+    if not has_ncbi_extra():
+        return 0, 0
+    raw = scalar("SELECT COUNT(*) FROM ncbi_extra") or 0
+    where = _ncbi_counted_where()
+    if where == "1":
+        return raw, raw
+    return raw, scalar(f"SELECT COUNT(*) FROM ncbi_extra e WHERE {where}") or 0
+
+
 def overview_stats():
     total = scalar("SELECT COUNT(*) FROM nuccore")
     circular = scalar("SELECT COUNT(*) FROM nuccore WHERE NUCCORE_Topology='circular'")
@@ -84,7 +117,7 @@ def overview_stats():
         "total_virulence_factors": total_vir,
         "total_amr": total_amr,
         "total_bgcs": 0,
-        "ncbi_extra": scalar("SELECT COUNT(*) FROM ncbi_extra") if has_ncbi_extra() else 0,
+        "ncbi_extra": ncbi_extra_counts()[1],
     }
 
 
@@ -100,10 +133,11 @@ def live_totals():
                            "ORDER BY id DESC LIMIT 1")
     except sqlite3.OperationalError:
         pass  # sync has never run on this database
+    raw, counted = ncbi_extra_counts()
     return {
         "plsdb": scalar("SELECT COUNT(*) FROM nuccore") or 0,
-        "ncbi_extra": (scalar("SELECT COUNT(*) FROM ncbi_extra") or 0)
-                      if has_ncbi_extra() else 0,
+        "ncbi_extra": counted,
+        "ncbi_not_counted": raw - counted,  # duplicates and curated-out records
         "last_sync": last_sync,
     }
 
@@ -1640,6 +1674,8 @@ def export_csv(dataset_key):
         return None
     _, sql = EXPORT_QUERIES[dataset_key]
     try:
+        if dataset_key == "ncbi_extra":  # without duplicates and curated-out records
+            sql = f"SELECT e.* FROM ncbi_extra e WHERE {_ncbi_counted_where()}"
         rows = q(sql)
     except sqlite3.OperationalError:
         return None  # optional table (ncbi_extra, pling) not loaded
@@ -1687,6 +1723,62 @@ def plasmid_summary(accession):
     }
 
 
+def find_in_plsdb(accession):
+    """The PLSDB record for an accession: (NUCCORE_ACC, how) or None.
+
+    ``how`` is "exact"; "version" when the accession was given without its
+    version; or "twin" when PLSDB holds the RefSeq copy of an INSDC record
+    (NZ_CP000001.1 for CP000001.1) or the other way round.
+    """
+    accession = (accession or "").strip()
+    if not accession:
+        return None
+    if scalar("SELECT 1 FROM nuccore WHERE NUCCORE_ACC = ?", (accession,)):
+        return accession, "exact"
+    base = accession.split(".")[0]
+
+    def newest(stem):
+        # '_' is a LIKE wildcard, hence the second, exact comparison
+        rows = q("SELECT NUCCORE_ACC FROM nuccore WHERE NUCCORE_ACC LIKE ?",
+                 (stem + ".%",))
+        hits = [r["NUCCORE_ACC"] for r in rows
+                if r["NUCCORE_ACC"].split(".")[0] == stem]
+        return max(hits, key=lambda a: int(a.rsplit(".", 1)[1])
+                   if a.rsplit(".", 1)[1].isdigit() else 0) if hits else None
+
+    if "." not in accession:
+        hit = newest(base)
+        if hit:
+            return hit, "version"
+    if has_table("ncbi_redundant"):
+        twin = scalar("SELECT twin FROM ncbi_redundant "
+                      "WHERE accession = ? AND twin_set = 'plsdb'", (accession,))
+        if twin and scalar("SELECT 1 FROM nuccore WHERE NUCCORE_ACC = ?", (twin,)):
+            return twin, "twin"
+    hit = newest(base[3:] if base.startswith("NZ_") else "NZ_" + base)
+    return (hit, "twin") if hit else None
+
+
+# ── Curation results (import_curation.py) ─────────────────────────
+
+def curation_info(accession):
+    """What the curation pipeline recorded for one accession, or None.
+
+    Carries the sequencing platform, and for a record that is not counted
+    the reason and the record that represents it.
+    """
+    info = None
+    if has_table("curation"):
+        info = q1("SELECT * FROM curation WHERE accession = ?", (accession,))
+    if has_table("ncbi_redundant"):
+        twin = q1("SELECT twin, twin_set FROM ncbi_redundant WHERE accession = ?",
+                  (accession,))
+        if twin:
+            info = dict(info or {"accession": accession})
+            info["twin"], info["twin_set"] = twin["twin"], twin["twin_set"]
+    return info
+
+
 # ── pling clusters (Frolova et al., doi:10.5281/zenodo.23336685) ───
 
 def has_pling():
@@ -1720,14 +1812,22 @@ def pling_info(accession):
     return row
 
 
-def pling_members(community, subcommunity=None, limit=200):
-    """Plasmids of one pling community (or subcommunity), longest first."""
+def pling_members(community, subcommunity=None, limit=200, near_length=None):
+    """Plasmids of one pling community (or subcommunity).
+
+    Longest first; with ``near_length`` those closest to that length first,
+    which puts the likeliest near-relatives of a plasmid at the top.
+    """
     if not has_pling():
         return []
     where, params = "p.community = ?", [community]
     if subcommunity is not None:
         where += " AND p.subcommunity = ?"
         params.append(subcommunity)
+    order = "n.NUCCORE_Length DESC"
+    if near_length:
+        order = "ABS(n.NUCCORE_Length - ?)"
+        params.append(int(near_length))
     return q(f"""
         SELECT p.NUCCORE_ACC, p.community, p.subcommunity,
                n.NUCCORE_Length, n.NUCCORE_Topology,
@@ -1738,7 +1838,7 @@ def pling_members(community, subcommunity=None, limit=200):
         LEFT JOIN taxonomy t ON n.TAXONOMY_UID = t.TAXONOMY_UID
         LEFT JOIN typing ty ON ty.NUCCORE_ACC = p.NUCCORE_ACC
         WHERE {where}
-        ORDER BY n.NUCCORE_Length DESC, p.NUCCORE_ACC
+        ORDER BY {order}, p.NUCCORE_ACC
         LIMIT ?
     """, tuple(params) + (limit,))
 

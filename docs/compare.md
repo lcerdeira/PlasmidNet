@@ -90,7 +90,7 @@ Each plasmid as FASTA or as GenBank with its CDS.
 
 Opening a PLSDB plasmid in **Viewer → Plasmid map** shows its pling community.
 The button *Compare with members of this subcommunity* sends the plasmid and up
-to nine of its closest relatives to this page.
+to nine other members, those closest to it in length, to this page.
 
 ## Method
 

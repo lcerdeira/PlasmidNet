@@ -140,19 +140,26 @@ def parse_docsum(xml_text):
     return records
 
 
+def record_key(accession):
+    """One key for a sequence and its RefSeq copy.
+
+    RefSeq re-issues an INSDC record ``CP000001.1`` as ``NZ_CP000001.1``; the
+    two are the same plasmid and must be counted once.  Versions are ignored.
+    (``NC_`` records carry a new accession number, so their INSDC source
+    cannot be told from the name; the curation pipeline resolves those.)
+    """
+    base = accession.split(".")[0]
+    return base[3:] if base.startswith("NZ_") else base
+
+
 def get_existing_accessions():
-    """Get set of accessions already in PLSDB."""
+    """record_key() of every accession already in PLSDB."""
     if not os.path.exists(DB_PATH):
         return set()
     conn = sqlite3.connect(DB_PATH)
     rows = conn.execute("SELECT NUCCORE_ACC FROM nuccore").fetchall()
     conn.close()
-    # Store base accession (without version) for flexible matching
-    existing = set()
-    for (acc,) in rows:
-        existing.add(acc)
-        existing.add(acc.split(".")[0])  # also match without version
-    return existing
+    return {record_key(acc) for (acc,) in rows}
 
 
 def main():
@@ -178,8 +185,8 @@ def main():
 
     # Step 3: Fetch in batches
     print(f"  Fetching metadata in batches of {BATCH_SIZE}...")
-    all_records = []
-    new_count = 0
+    candidates = {}  # record_key -> record; a RefSeq copy replaces its INSDC twin
+    fetched = 0
     skipped = 0
 
     for start in range(0, count, BATCH_SIZE):
@@ -192,18 +199,24 @@ def main():
         records = parse_docsum(xml_text)
 
         for rec in records:
-            acc_base = rec["accession"].split(".")[0]
-            if rec["accession"] in existing or acc_base in existing:
+            fetched += 1
+            key = record_key(rec["accession"])
+            if not rec["accession"] or key in existing:
                 skipped += 1
                 continue
-            all_records.append(rec)
-            new_count += 1
+            if key in candidates and not rec["accession"].startswith("NZ_"):
+                continue  # keep the copy already held (RefSeq when there is one)
+            candidates[key] = rec
 
         # Rate limiting: 3 requests/sec without key, 10/sec with key
         time.sleep(0.35 if not API_KEY else 0.1)
 
-    print(f"\n  Total fetched: {new_count + skipped:,}")
-    print(f"  Already in PLSDB: {skipped:,}")
+    all_records = list(candidates.values())
+    new_count = len(all_records)
+    print(f"\n  Total fetched: {fetched:,}")
+    print(f"  Already in PLSDB (same record or its RefSeq/INSDC twin): {skipped:,}")
+    print(f"  RefSeq/INSDC twins within the harvest, counted once: "
+          f"{fetched - skipped - new_count:,}")
     print(f"  New plasmids: {new_count:,}")
 
     # Step 4: Write CSV

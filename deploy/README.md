@@ -10,9 +10,24 @@ files here are for systemd; paths assume the code is in
 cd ~/plasmidnet
 git pull
 python3 -m pip install --user -r requirements.txt
-python3 import_pling.py          # once: loads the pling clusters (see below)
 sudo systemctl restart plasmidnet
 ```
+
+The first time this version is installed, run these before the restart (each
+is described below):
+
+```bash
+python3 import_pling.py                      # pling clusters
+W=/tmp/plasmidnet_cur                        # count each plasmid once (3 commands)
+python3 curation/01_download_plsdb.py --out-dir $W/01_plsdb --skip-fasta
+python3 curation/00_accession_overlap_from_db.py --out-dir $W/00_db \
+    --plsdb-nuccore-csv $W/01_plsdb/nuccore.csv --report $W/accession_overlap_report.md
+python3 import_curation.py --overlap $W/00_db/db_records.tsv
+blastn -version                              # must work for Viewer > Compare
+```
+
+Back up `data/plsdb.db` first (`sqlite3 data/plsdb.db ".backup data/plsdb.backup.db"`);
+the imports only add tables, and the backup makes that easy to verify.
 
 The app pre-computes its charts at start-up, so it answers a few minutes
 after a restart.
@@ -70,6 +85,28 @@ blastn -version
 ```
 
 If `blastn` lives elsewhere, set `BLASTN_PATH` in the service environment.
+
+## RefSeq/INSDC copies
+
+About two thirds of the records harvested from NCBI are the INSDC or RefSeq
+copy of a plasmid PlasmidNet already holds (`CP000001.1` and `NZ_CP000001.1`).
+Flag them once after updating the code, so that each plasmid is counted once:
+
+```bash
+W=/tmp/plasmidnet_cur
+python3 curation/01_download_plsdb.py --out-dir $W/01_plsdb --skip-fasta    # PLSDB record table, 17 MB
+python3 curation/00_accession_overlap_from_db.py --out-dir $W/00_db \
+    --plsdb-nuccore-csv $W/01_plsdb/nuccore.csv --report $W/accession_overlap_report.md
+python3 import_curation.py --overlap $W/00_db/db_records.tsv
+```
+
+The PLSDB record table names the INSDC original of each `NC_` record; without
+it (drop the first command and `--plsdb-nuccore-csv`) only the `NZ_` copies
+are matched. Step 00 reads the database and takes a few seconds.
+
+Nothing is deleted (`python3 import_curation.py --clear` restores the raw
+counts). The banner picks up the new totals on the next page load. See
+`curation/` for the full, sequence-based pipeline.
 
 ## pling clusters
 

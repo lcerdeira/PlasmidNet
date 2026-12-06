@@ -30,6 +30,8 @@ the banner of the dashboard and in `GET /api/stats`.
 | `ncbi_extra` | NCBI plasmids that are not in PLSDB (metadata only) |
 | `pling` | pling community and subcommunity per PLSDB plasmid |
 | `sync_log` | One row per run of the NCBI sync |
+| `ncbi_redundant` | NCBI records that are the RefSeq/INSDC copy of another record (optional, see below) |
+| `curation` | Outcome of the curation pipeline per record (optional, see below) |
 
 ## Building the database
 
@@ -140,6 +142,70 @@ python sync_ncbi.py --dry-run    # report without writing
 
 In production a systemd timer runs the sync every 6 hours; see
 [Deployment](deployment.md#sync-with-ncbi).
+
+## One plasmid, two accessions
+
+RefSeq re-issues INSDC (GenBank/ENA/DDBJ) records under its own accessions:
+`CP031107.1` becomes `NZ_CP031107.1`, and older records get an `NC_` number.
+Both copies answer a search for "complete plasmid" at NCBI, and PLSDB keeps
+mostly the RefSeq copy. Counting accessions therefore counts many plasmids
+twice.
+
+PlasmidNet treats the two copies as one plasmid:
+
+- `ncbi_harvest.py` and `sync_ncbi.py` skip a record whose `NZ_` twin (or INSDC
+  original) is already held.
+- `import_curation.py --overlap` flags the copies that are already in
+  `ncbi_extra`, including the `NC_` records, which can only be matched through
+  the twin that PLSDB itself declares. Flagged records are listed in
+  `ncbi_redundant` with the record they duplicate. Nothing is deleted; they
+  are left out of the totals and of the CSV export, and the banner says how
+  many records are not counted.
+- The Viewer accepts either accession: opening `CP031107.1` shows the typing,
+  resistance and pling data PLSDB holds for `NZ_CP031107.1`.
+
+```bash
+W=/tmp/plasmidnet_cur
+python curation/01_download_plsdb.py --out-dir $W/01_plsdb --skip-fasta    # PLSDB record table, 17 MB
+python curation/00_accession_overlap_from_db.py --out-dir $W/00_db \
+    --plsdb-nuccore-csv $W/01_plsdb/nuccore.csv
+python import_curation.py --overlap $W/00_db/db_records.tsv
+python import_curation.py --clear      # back to the raw counts
+```
+
+Step 00 reads the database only (no sequences) and writes its findings to
+`curation/reports/accession_overlap_report.md`.
+
+## Curation pipeline
+
+Matching accessions cannot find the same sequence deposited twice under
+unrelated accessions, a plasmid contained in a longer record, or records that
+are not complete plasmids at all. The `curation/` folder holds a pipeline that
+works on the sequences themselves and is meant for a cluster or a large
+machine (about 50 GB of disk):
+
+| Step | What it does |
+|------|--------------|
+| 00 | Accession-level overlap between PLSDB and the NCBI set (above) |
+| 01–03 | Download the PLSDB sequences, and the NCBI metadata and FASTA of the other records |
+| 04–05 | Reconcile the accessions obtained with those requested; build one sequence store |
+| 06 | Group duplicate sequences (identical, reverse-complemented, or rotated for circular plasmids) |
+| 07 | Report whether every PLSDB plasmid is found in the NCBI set |
+| 08 | Sequencing platform of each record, from the assembly data in its GenBank record |
+| 09 | Quality filters adapted from the literature (title terms for partial records and genes, completeness tags, length range, suppressed or superseded records) |
+| 10 | The curated, non-redundant collection: FASTA, one table with the outcome and reason for every record, and a summary |
+
+`curation/run_all.sh` runs the steps on any machine and `curation/slurm/` holds
+the job scripts. Every step can be restarted. The result is loaded with:
+
+```bash
+python import_curation.py --curated WORK/10_final/curated_records.tsv
+```
+
+which fills the `curation` table (kept or removed, the reason, the
+representative of a duplicate group, the sequencing platform). Records the
+pipeline removed are then left out of the NCBI total in the same way as the
+flagged copies.
 
 ## Updating to a new PLSDB release
 

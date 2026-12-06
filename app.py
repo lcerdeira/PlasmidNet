@@ -2650,8 +2650,13 @@ def stats_row():
     total = live["plsdb"] + live["ncbi_extra"]
     synced = []
     if live["last_sync"]:
-        synced = [html.P(f"Synced with NCBI on {live['last_sync'][:10]} (UTC)",
-                         className="hero-sync")]
+        synced.append(html.P(f"Synced with NCBI on {live['last_sync'][:10]} (UTC)",
+                             className="hero-sync"))
+    if live["ncbi_not_counted"]:
+        synced.append(html.P(
+            f"{live['ncbi_not_counted']:,} NCBI records are not counted: they are "
+            "the RefSeq or INSDC copy of a plasmid already listed, or were set "
+            "aside by curation.", className="hero-sync"))
     return html.Div(className="hero-banner", children=[
         html.Div(className="hero-inner", children=[
             html.Img(src="/assets/logo.png", className="hero-logo"),
@@ -3976,7 +3981,11 @@ def run_comparison(n_clicks, accessions_text, upload_contents, upload_filenames,
     flips = plasmid_compare.auto_orient(order, hsps, n)
     shifts = (plasmid_compare.auto_rotate(order, hsps, lengths, flips, circular)
               if "rotate" in options else [0] * n)
-    pling = db.pling_types(names)
+    # pling is keyed by the PLSDB accession, which may be the RefSeq twin
+    in_plsdb = {name: (db.find_in_plsdb(name) or (None,))[0] for name in names}
+    by_plsdb_acc = db.pling_types([a for a in in_plsdb.values() if a])
+    pling = {name: by_plsdb_acc[acc] for name, acc in in_plsdb.items()
+             if acc in by_plsdb_acc}
 
     result = {"names": names, "sequences": sequences, "genes": genes,
               "hsps": hsps, "order": order}
@@ -5055,7 +5064,7 @@ def _detail_item(label, value):
     ])
 
 
-def _pling_card(accession, pling, in_plsdb, uploaded=False):
+def _pling_card(accession, pling, in_plsdb, uploaded=False, length=None):
     """What pling says about this plasmid, with the rest of its subcommunity."""
     cite = html.A("Frolova, Roberts & Iqbal, pling PLSDB clusters (Zenodo)",
                   href="https://doi.org/10.5281/zenodo.23336685", target="_blank",
@@ -5065,9 +5074,9 @@ def _pling_card(accession, pling, in_plsdb, uploaded=False):
     if not db.has_pling():
         return []
     if not pling:
-        if uploaded:
-            text = ("pling clusters and typing are looked up by accession; "
-                    "an uploaded file is shown as it is, without a lookup.")
+        if uploaded and not in_plsdb:
+            text = ("pling clusters cover PLSDB plasmids only; the accession "
+                    "of this file is not in PLSDB.")
         elif in_plsdb:
             text = "pling has no assignment for this plasmid."
         else:
@@ -5082,7 +5091,9 @@ def _pling_card(accession, pling, in_plsdb, uploaded=False):
             "community. Source: ", cite, ".",
         ], className="chart-subtitle")]
 
-    members = db.pling_members(pling["community"], pling["subcommunity"], limit=200)
+    # closest in length first: the comparison takes the first nine
+    members = db.pling_members(pling["community"], pling["subcommunity"],
+                               limit=200, near_length=length)
     others = [m for m in members if m["NUCCORE_ACC"] != accession]
     children = [
         title,
@@ -5109,7 +5120,7 @@ def _pling_card(accession, pling, in_plsdb, uploaded=False):
                     id="viewer-pling-compare-btn", className="btn-secondary"),
             ]),
             html.P(f"Other members of subcommunity {pling['subcommunity']}"
-                   + (f" (the {len(others)} longest of "
+                   + (f" (the {len(others)} closest in length of "
                       f"{pling['subcommunity_size'] - 1:,})"
                       if pling["subcommunity_size"] - 1 > len(others) else "")
                    + ":", className="chart-subtitle", style={"marginTop": "12px"}),
@@ -5175,13 +5186,17 @@ def _plasmid_from_db(accession, plsdb_data):
     }
 
 
-def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None):
+def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None,
+                         plsdb_acc=None):
     """Maps, typing, pling cluster and CDS table for one plasmid.
 
     ``plsdb_data`` is db.plasmid_summary() or None; ``gb_data`` is a parsed
-    GenBank record (fetched or uploaded) or None.
+    GenBank record (fetched or uploaded) or None.  ``plsdb_acc`` is the
+    accession PLSDB uses for this plasmid when it differs from ``accession``
+    (its RefSeq/INSDC twin, or the accession with its version).
     """
     in_plsdb = plsdb_data is not None
+    plsdb_acc = plsdb_acc or accession
     gb_features = gb_data["features"] if gb_data else []
     gc_profile = gb_data.get("gc_profile", []) if gb_data else []
 
@@ -5234,10 +5249,18 @@ def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None):
     notices = []
     if uploaded_name:
         notices.append(f"Showing the uploaded file {uploaded_name}"
-                       + (f"; {accession} is in PLSDB, so its typing and "
-                          f"cluster data are included." if in_plsdb else "."))
+                       + (f"; PLSDB holds {plsdb_acc}, so its typing, "
+                          f"resistance and cluster data are included."
+                          if in_plsdb else "."))
     elif not in_plsdb:
         notices.append("Not found in PLSDB. Showing GenBank data from NCBI.")
+        info = db.curation_info(accession)
+        if info and info.get("twin"):
+            notices.append(f"This record is a copy of {info['twin']}, which is "
+                           "counted in its place.")
+    elif plsdb_acc != accession:
+        notices.append(f"PLSDB holds this plasmid as {plsdb_acc}; typing, "
+                       "resistance and cluster data come from that record.")
     if not gb_data:
         notices.append("NCBI GenBank could not be reached, so genes and GC "
                        "content are missing from the maps.")
@@ -5264,8 +5287,8 @@ def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None):
     links = []
     if in_plsdb:
         links.append(html.A(
-            f"View {shown_acc} in PLSDB",
-            href=f"https://ccb-microbe.cs.uni-saarland.de/plsdb2025/plasmid/{shown_acc}",
+            f"View {plsdb_acc} in PLSDB",
+            href=f"https://ccb-microbe.cs.uni-saarland.de/plsdb2025/plasmid/{plsdb_acc}",
             target="_blank", className="btn-secondary",
             style={"marginRight": "8px", "display": "inline-block"}))
     if not uploaded_name or in_plsdb:
@@ -5300,11 +5323,11 @@ def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None):
         html.H4("MOB Typing & Incompatibility", className="chart-title",
                 style={"marginTop": "24px"}),
         html.Div(className="detail-grid", children=typing_items) if typing_items
-        else html.P("No MOB typing data available"
-                    + (" for an uploaded file." if uploaded_name else "."),
-                    className="text-muted"),
-        *_pling_card(shown_acc, plsdb_data.get("pling") if in_plsdb else None,
-                     in_plsdb, uploaded=bool(uploaded_name)),
+        else html.P("No MOB typing data available.", className="text-muted"),
+        *_pling_card(plsdb_acc if in_plsdb else shown_acc,
+                     plsdb_data.get("pling") if in_plsdb else None,
+                     in_plsdb, uploaded=bool(uploaded_name),
+                     length=plasmid_feat.get("length")),
         html.H4(f"All CDS ({len(cds_rows):,})", className="chart-title",
                 style={"marginTop": "24px"}),
         html.P("Every coding sequence annotated in the GenBank record. Filter "
@@ -5342,8 +5365,11 @@ def visualize_plasmid(n_clicks, upload_contents, accession, upload_name):
                 return html.P("Could not read a GenBank record from this file.",
                               className="text-danger", style={"marginTop": "12px"})
             accession = gb_data["metadata"].get("accession") or upload_name
-            view = _render_plasmid_view(accession, db.plasmid_summary(accession),
-                                        gb_data, uploaded_name=upload_name)
+            found = db.find_in_plsdb(accession)
+            plsdb_acc = found[0] if found else None
+            view = _render_plasmid_view(
+                accession, db.plasmid_summary(plsdb_acc) if plsdb_acc else None,
+                gb_data, uploaded_name=upload_name, plsdb_acc=plsdb_acc)
             if len(records) > 1:
                 return html.Div([
                     html.P(f"The file holds {len(records)} records; showing "
@@ -5357,13 +5383,17 @@ def visualize_plasmid(n_clicks, upload_contents, accession, upload_name):
         if not accession:
             return html.P("Please enter an accession number.", className="text-muted",
                           style={"marginTop": "12px"})
-        plsdb_data = db.plasmid_summary(accession)
+        # PLSDB may hold the plasmid under its RefSeq (or INSDC) accession
+        found = db.find_in_plsdb(accession)
+        plsdb_acc = found[0] if found else None
+        plsdb_data = db.plasmid_summary(plsdb_acc) if plsdb_acc else None
         gb_data = fetch_genbank_full(accession)
         if not plsdb_data and not gb_data:
             return html.P(
                 f"Accession '{accession}' not found in PLSDB or NCBI GenBank.",
                 className="text-danger", style={"marginTop": "12px"})
-        return _render_plasmid_view(accession, plsdb_data, gb_data)
+        return _render_plasmid_view(accession, plsdb_data, gb_data,
+                                    plsdb_acc=plsdb_acc)
     except dash.exceptions.PreventUpdate:
         raise
     except Exception as e:

@@ -30,7 +30,7 @@ import time
 import requests
 
 from ncbi_harvest import (API_KEY, BATCH_SIZE, DB_PATH, NCBI_ESEARCH,
-                          efetch_batch, parse_docsum)
+                          efetch_batch, parse_docsum, record_key)
 
 SEARCH_TERM = (
     "plasmid[title] AND complete[title] AND biomol_genomic[prop] "
@@ -70,16 +70,6 @@ def last_ok_run(conn):
         "SELECT run_at FROM sync_log WHERE status = 'ok' ORDER BY id DESC LIMIT 1"
     ).fetchone()
     return dt.datetime.fromisoformat(row[0]) if row else None
-
-
-def record_key(accession):
-    """One key for a sequence and its RefSeq copy.
-
-    RefSeq re-issues an INSDC record ``CP000001.1`` as ``NZ_CP000001.1``; the
-    two are the same plasmid and must be counted once.  Versions are ignored.
-    """
-    base = accession.split(".")[0]
-    return base[3:] if base.startswith("NZ_") else base
 
 
 def known_keys(conn):
