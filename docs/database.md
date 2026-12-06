@@ -139,6 +139,11 @@ python sync_ncbi.py --dry-run    # report without writing
   service to bring them up to date.
 - New plasmids arrive with NCBI metadata only (accession, length, topology,
   organism, dates). Typing and resistance genes need the annotation pipeline.
+- Topology is the value NCBI records, and is empty when NCBI has none (some
+  records from before 2000). A database harvested with an earlier version of
+  `ncbi_harvest.py` holds "linear" for nearly every NCBI record;
+  `python sync_ncbi.py --refresh-topology` reads the values again (about 20
+  minutes).
 
 In production a systemd timer runs the sync every 6 hours; see
 [Deployment](deployment.md#sync-with-ncbi).

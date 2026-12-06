@@ -23,11 +23,14 @@ python3 curation/01_download_plsdb.py --out-dir $W/01_plsdb --skip-fasta
 python3 curation/00_accession_overlap_from_db.py --out-dir $W/00_db \
     --plsdb-nuccore-csv $W/01_plsdb/nuccore.csv --report $W/accession_overlap_report.md
 python3 import_curation.py --overlap $W/00_db/db_records.tsv
+python3 sync_ncbi.py --refresh-topology      # topology of the NCBI records, about 20 min
 blastn -version                              # must work for Viewer > Compare
 ```
 
-Back up `data/plsdb.db` first (`sqlite3 data/plsdb.db ".backup data/plsdb.backup.db"`);
-the imports only add tables, and the backup makes that easy to verify.
+Back up `data/plsdb.db` first (`sqlite3 data/plsdb.db ".backup data/plsdb.backup.db"`).
+The imports only add tables; `--refresh-topology` rewrites one column of
+`ncbi_extra`, which earlier versions of the harvest filled with "linear" for
+nearly every record.
 
 The app pre-computes its charts at start-up, so it answers a few minutes
 after a restart.

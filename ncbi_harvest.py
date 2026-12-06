@@ -64,6 +64,7 @@ def efetch_batch(webenv, query_key, retstart, retmax=BATCH_SIZE):
         "retmax": retmax,
         "rettype": "docsum",
         "retmode": "xml",
+        "version": "2.0",  # the 1.0 summary has no topology field
     }
     if API_KEY:
         params["api_key"] = API_KEY
@@ -81,28 +82,35 @@ def efetch_batch(webenv, query_key, retstart, retmax=BATCH_SIZE):
                 raise
 
 
+def _summary_items(root):
+    """Yield (uid, {field: text}) for each record of an esummary answer.
+
+    Reads both formats: version 2.0 (``DocumentSummary`` with one element per
+    field) and the older 1.0 (``DocSum`` with ``Item`` elements).
+    """
+    for doc in root.iter("DocumentSummary"):
+        yield doc.get("uid", ""), {child.tag: (child.text or "") for child in doc}
+    for doc in root.iter("DocSum"):
+        items = {}
+        for item in doc.findall("Item"):
+            items[item.get("Name", "")] = item.text or ""
+            for sub in item.findall("Item"):
+                items[sub.get("Name", "")] = sub.text or ""
+        yield doc.findtext("Id", ""), items
+
+
 def parse_docsum(xml_text):
-    """Parse NCBI DocSum XML into a list of plasmid records."""
+    """Parse an NCBI esummary answer into a list of plasmid records."""
     records = []
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError:
         return records
 
-    for doc in root.findall(".//DocSum"):
-        uid = doc.findtext("Id", "")
-        items = {}
-        for item in doc.findall("Item"):
-            name = item.get("Name", "")
-            val = item.text or ""
-            items[name] = val
-            # Handle sub-items (e.g., BioSample in extra)
-            for sub in item.findall("Item"):
-                items[sub.get("Name", "")] = sub.text or ""
-
+    for uid, items in _summary_items(root):
         acc = items.get("AccessionVersion", items.get("Caption", ""))
         title = items.get("Title", "")
-        length = int(items.get("Length", 0) or 0)
+        length = int(items.get("Slen") or items.get("Length") or 0)
         create_date = items.get("CreateDate", "")
         update_date = items.get("UpdateDate", "")
         taxid = items.get("TaxId", "")
@@ -112,14 +120,11 @@ def parse_docsum(xml_text):
             organism = title.split(" strain ")[0].strip()
         elif not organism and " plasmid " in title:
             organism = title.split(" plasmid ")[0].strip()
-        # Topology from extra field or title
-        extra = items.get("Extra", "")
-        if "topology=circular" in extra.lower():
-            topology = "circular"
-        elif "topology=linear" in extra.lower():
-            topology = "linear"
-        else:
-            topology = "circular" if "circular" in title.lower() else "linear"
+        # Topology as NCBI records it; empty when the answer does not say
+        # (the 1.0 format never does), rather than a guess.
+        topology = items.get("Topology", "").strip().lower()
+        if topology not in ("circular", "linear"):
+            topology = ""
 
         # Skip non-plasmid entries
         if length < 1000 or length > 10_000_000:

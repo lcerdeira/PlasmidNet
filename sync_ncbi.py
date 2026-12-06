@@ -11,8 +11,12 @@ reads the new totals from the database on the next page load.
     python sync_ncbi.py                # since the last run (first run: 30 days)
     python sync_ncbi.py --days 90      # look back a fixed number of days
     python sync_ncbi.py --dry-run      # report what would be added
+    python sync_ncbi.py --refresh-topology   # re-read the topology of every record
 
 Meant to run from the systemd timer in deploy/plasmidnet-sync.timer.
+
+``--refresh-topology`` is a one-off repair for databases harvested before the
+topology was read from NCBI (those hold "linear" for nearly every record).
 
 New plasmids arrive with NCBI metadata only (accession, length, topology,
 organism, dates).  Typing, resistance genes and curation come from the
@@ -30,7 +34,7 @@ import time
 import requests
 
 from ncbi_harvest import (API_KEY, BATCH_SIZE, DB_PATH, NCBI_ESEARCH,
-                          efetch_batch, parse_docsum, record_key)
+                          NCBI_ESUMMARY, efetch_batch, parse_docsum, record_key)
 
 SEARCH_TERM = (
     "plasmid[title] AND complete[title] AND biomol_genomic[prop] "
@@ -172,13 +176,87 @@ def sync(days=None, dry_run=False, db_path=DB_PATH):
         conn.close()
 
 
+def summaries_by_accession(accessions):
+    """esummary answer (XML) for a list of accessions."""
+    data = {"db": "nuccore", "id": ",".join(accessions), "version": "2.0",
+            "retmode": "xml", "tool": "plasmidnet"}
+    if API_KEY:
+        data["api_key"] = API_KEY
+    for attempt in range(4):
+        try:
+            resp = requests.post(NCBI_ESUMMARY, data=data, timeout=120)
+            resp.raise_for_status()
+            return resp.text
+        except Exception as e:
+            if attempt == 3:
+                raise
+            print(f"    retry {attempt + 1} after error: {e}")
+            time.sleep(5 * (attempt + 1))
+
+
+def refresh_topology(db_path=DB_PATH, batch_size=200):
+    """Set ncbi_extra.topology to what NCBI records for each accession.
+
+    A record NCBI no longer returns gets an empty topology (unknown).  A
+    batch that could not be read is left as it was and reported, so the
+    command can simply be run again.
+    """
+    conn = sqlite3.connect(db_path, timeout=60)
+    accessions = [a for (a,) in conn.execute(
+        "SELECT accession FROM ncbi_extra ORDER BY accession")]
+    print(f"Re-reading the topology of {len(accessions):,} NCBI records")
+    changed = not_returned = 0
+    failed = []
+    try:
+        for start in range(0, len(accessions), batch_size):
+            batch = accessions[start:start + batch_size]
+            try:
+                found = {r["accession"]: r["topology"]
+                         for r in parse_docsum(summaries_by_accession(batch))}
+            except Exception as e:
+                print(f"    batch at {start:,} failed: {e}")
+                found = {}
+            if not found:  # nothing readable: do not blank 200 records on it
+                failed.append(start)
+                continue
+            not_returned += sum(1 for acc in batch if acc not in found)
+            with conn:  # one short transaction per batch
+                for acc in batch:
+                    topology = found.get(acc, "")
+                    cur = conn.execute(
+                        "UPDATE ncbi_extra SET topology = ? "
+                        "WHERE accession = ? AND IFNULL(topology, '') != ?",
+                        (topology, acc, topology))
+                    changed += cur.rowcount
+            done = start + len(batch)
+            if (start // batch_size) % 25 == 24 or done == len(accessions):
+                print(f"  {done:,} / {len(accessions):,} read, {changed:,} changed")
+            time.sleep(0.12 if API_KEY else 0.4)
+        counts = conn.execute(
+            "SELECT IFNULL(NULLIF(topology, ''), 'unknown'), COUNT(*) "
+            "FROM ncbi_extra GROUP BY 1 ORDER BY 2 DESC").fetchall()
+    finally:
+        conn.close()
+    print(f"Changed {changed:,} records; {not_returned:,} not returned by NCBI")
+    for topology, n in counts:
+        print(f"  {topology:9s} {n:,}")
+    if failed:
+        print(f"{len(failed)} batch(es) could not be read; run the command again")
+    return changed, len(failed)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--days", type=int, default=None,
                         help="look back this many days instead of since the last run")
     parser.add_argument("--dry-run", action="store_true",
                         help="report new plasmids without writing")
+    parser.add_argument("--refresh-topology", action="store_true",
+                        help="re-read the topology of every record in ncbi_extra, "
+                             "then exit")
     args = parser.parse_args()
+    if args.refresh_topology:
+        sys.exit(1 if refresh_topology()[1] else 0)
     try:
         sync(days=args.days, dry_run=args.dry_run)
     except Exception as e:
