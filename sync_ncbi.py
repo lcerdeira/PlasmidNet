@@ -34,7 +34,8 @@ import time
 import requests
 
 from ncbi_harvest import (API_KEY, BATCH_SIZE, DB_PATH, NCBI_ESEARCH,
-                          NCBI_ESUMMARY, efetch_batch, parse_docsum, record_key)
+                          NCBI_ESUMMARY, efetch_batch, parse_docsum, record_key,
+                          summary_count)
 
 SEARCH_TERM = (
     "plasmid[title] AND complete[title] AND biomol_genomic[prop] "
@@ -70,9 +71,12 @@ def ensure_tables(conn):
 
 
 def last_ok_run(conn):
-    row = conn.execute(
-        "SELECT run_at FROM sync_log WHERE status = 'ok' ORDER BY id DESC LIMIT 1"
-    ).fetchone()
+    try:
+        row = conn.execute(
+            "SELECT run_at FROM sync_log WHERE status = 'ok' ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+    except sqlite3.OperationalError:
+        return None  # no sync has run on this database
     return dt.datetime.fromisoformat(row[0]) if row else None
 
 
@@ -109,9 +113,28 @@ def search_since(since, until):
             root.findtext("QueryKey", "1"))
 
 
+def read_batch(webenv, query_key, start, expected):
+    """One batch of the search: (plasmid records, summaries NCBI returned).
+
+    NCBI now and then answers with an error document instead of the
+    summaries.  That is asked again, and raised when it persists: a run that
+    could not read a batch must not be logged as a success, or the plasmids
+    of that batch would never be looked at again.
+    """
+    for attempt in range(3):
+        xml_text = efetch_batch(webenv, query_key, start, BATCH_SIZE)
+        returned = summary_count(xml_text)
+        if returned > 0:
+            return parse_docsum(xml_text), returned
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"NCBI returned no summaries for records "
+                       f"{start + 1:,} to {start + expected:,}")
+
+
 def sync(days=None, dry_run=False, db_path=DB_PATH):
     conn = sqlite3.connect(db_path, timeout=60)
-    ensure_tables(conn)
+    if not dry_run:  # a dry run writes nothing, not even empty tables
+        ensure_tables(conn)
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 
     if days is None:
@@ -129,8 +152,9 @@ def sync(days=None, dry_run=False, db_path=DB_PATH):
         known = known_keys(conn)
         candidates = {}  # record_key -> row; a RefSeq copy replaces its INSDC twin
         for start in range(0, count, BATCH_SIZE):
-            records = parse_docsum(efetch_batch(webenv, query_key, start, BATCH_SIZE))
-            found += len(records)
+            records, returned = read_batch(webenv, query_key, start,
+                                           min(BATCH_SIZE, count - start))
+            found += returned
             for r in records:
                 acc = r["accession"]
                 if not acc or record_key(acc) in known:
@@ -143,6 +167,8 @@ def sync(days=None, dry_run=False, db_path=DB_PATH):
                     r["create_date"], r["organism"],
                     int(r["taxid"]) if str(r["taxid"]).isdigit() else None)
             time.sleep(0.12 if API_KEY else 0.4)
+        if found < 0.99 * count:  # a few records can vanish between the two calls
+            raise RuntimeError(f"NCBI returned {found:,} of {count:,} records")
         new_rows = list(candidates.values())
 
         print(f"New to PlasmidNet: {len(new_rows):,}")
@@ -202,12 +228,16 @@ def refresh_topology(db_path=DB_PATH, batch_size=200):
     command can simply be run again.
     """
     conn = sqlite3.connect(db_path, timeout=60)
-    accessions = [a for (a,) in conn.execute(
-        "SELECT accession FROM ncbi_extra ORDER BY accession")]
-    print(f"Re-reading the topology of {len(accessions):,} NCBI records")
     changed = not_returned = 0
     failed = []
     try:
+        try:
+            accessions = [a for (a,) in conn.execute(
+                "SELECT accession FROM ncbi_extra ORDER BY accession")]
+        except sqlite3.OperationalError:
+            print("This database has no ncbi_extra table: nothing to refresh")
+            return 0, 0
+        print(f"Re-reading the topology of {len(accessions):,} NCBI records")
         for start in range(0, len(accessions), batch_size):
             batch = accessions[start:start + batch_size]
             try:

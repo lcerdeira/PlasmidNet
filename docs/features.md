@@ -24,9 +24,12 @@ Charts, one under the other:
 Top 20 host genera, with a search by genus or species.
 
 Clicking a genus bar, or searching, opens a detail panel for that taxon: the
-number of plasmids, the table of matching records and two charts built from
-those plasmids only, **plasmid length** and **GC content**, in the same form as
-on the Overview tab.
+number of plasmids and two charts built from those plasmids only, **plasmid
+length** and **GC content**, in the same form as on the Overview tab.
+
+A name that exists is matched exactly, so "Bacillus" counts the genus
+*Bacillus* and not *Lactobacillus* or *Paenibacillus*, and the number equals
+the bar of the chart. Any other text is matched as a part of the name ("Esch").
 
 ## AMR
 

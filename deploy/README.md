@@ -81,10 +81,15 @@ systemctl list-timers plasmidnet-sync.timer     # next run
 python3 sync_ncbi.py --dry-run                  # what a run would add
 ```
 
-The timer fires every 6 hours. The total in the page header and the "Synced
-with NCBI" date are read from the database on each page load, so new plasmids
-appear without a restart. The charts are computed at start-up: restart the
-service (for example weekly, at a quiet hour) to bring them up to date.
+The timer fires every 6 hours. The total in the page header, the "Synced
+with NCBI" date and the Sequencing Platform chart are read from the database
+on each visit, so new plasmids appear without a restart. The other charts are
+computed at start-up: restart the service (for example weekly, at a quiet
+hour) to bring them up to date.
+
+A run that could not read every record NCBI announced is logged as failed
+(`sync_log.status` holds the reason) and the next run covers the same days
+again.
 
 New plasmids arrive with NCBI metadata only. Replicon typing, resistance
 genes and curation are added by the pipeline in `curation/`.
@@ -142,12 +147,12 @@ cd ~/plasmidnet/curation
 WORKDIR=/tmp/plasmidnet_cur ./run_all.sh 00 02 08
 cd ..
 python3 import_curation.py --platform /tmp/plasmidnet_cur/08_platform/platform.tsv
-sudo systemctl restart plasmidnet       # the chart is computed at start-up
 ```
 
-The steps can be run on another machine and `platform.tsv` copied over; the
-download can be interrupted and resumed. Without the table the dashboard
-leaves the chart and the block out.
+The chart appears on the next visit; no restart is needed. The steps can be
+run on another machine and `platform.tsv` copied over; the download can be
+interrupted and resumed. Without the table the dashboard leaves the chart and
+the block out.
 
 ## pling clusters
 

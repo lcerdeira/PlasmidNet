@@ -105,6 +105,10 @@ def redundant_rows(path):
 
 
 def import_overlap(conn, path):
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                        "AND name = 'ncbi_extra'").fetchone():
+        sys.exit("This database has no ncbi_extra table (run ncbi_harvest.py "
+                 "and build_db.py first); nothing was changed.")
     rows = list(redundant_rows(path))
     conn.execute("DROP TABLE IF EXISTS ncbi_redundant")
     conn.execute("""
@@ -139,7 +143,8 @@ def import_curated(conn, path):
         missing = [src for src, _ in CURATION_COLUMNS if src not in (reader.fieldnames or [])]
         if missing:
             sys.exit(f"{path}: missing column(s) {', '.join(missing)}")
-        rows = [tuple(row[src] for src, _ in CURATION_COLUMNS) for row in reader]
+        # a row cut short has None in its last columns
+        rows = [tuple(row[src] or "" for src, _ in CURATION_COLUMNS) for row in reader]
     cols = [dst for _, dst in CURATION_COLUMNS]
     conn.execute("DROP TABLE IF EXISTS curation")
     conn.execute("CREATE TABLE curation (accession TEXT PRIMARY KEY, "
@@ -169,7 +174,7 @@ def import_platform(conn, path):
             if row.get("platform_source") == "no_metadata":
                 not_returned += 1
                 continue
-            rows.append(tuple(row[src] for src, _ in PLATFORM_COLUMNS))
+            rows.append(tuple(row[src] or "" for src, _ in PLATFORM_COLUMNS))
     cols = [dst for _, dst in PLATFORM_COLUMNS]
     conn.execute("DROP TABLE IF EXISTS seq_platform")
     conn.execute("CREATE TABLE seq_platform (accession TEXT PRIMARY KEY, "

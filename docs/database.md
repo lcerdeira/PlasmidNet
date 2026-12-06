@@ -136,8 +136,11 @@ python sync_ncbi.py --dry-run    # report without writing
   is recorded in `sync_log` (time, first day searched, records found, records
   added, status).
 - The banner of the dashboard reads the totals and the date of the last sync
-  on every page load. The charts are computed when the app starts; restart the
-  service to bring them up to date.
+  on every page load, and the Sequencing Platform chart is read on each visit
+  to the Overview. The other charts are computed when the app starts; restart
+  the service to bring them up to date.
+- A run that could not read every record NCBI announced is logged as failed
+  and the next run covers the same days again.
 - New plasmids arrive with NCBI metadata only (accession, length, topology,
   organism, dates). Typing and resistance genes need the annotation pipeline.
 - Topology is the value NCBI records, and is empty when NCBI has none (some

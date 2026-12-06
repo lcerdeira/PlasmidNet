@@ -228,7 +228,7 @@ def cluster(sim, threshold=0.8):
     return {"order": order, "labels": labels, "linkage": Z}
 
 
-def pair_table(hsps, lengths, names, sim):
+def pair_table(lengths, names, sim):
     """One row per plasmid pair, most similar first."""
     rows = []
     n = len(lengths)
@@ -406,7 +406,6 @@ def circular_plot(sequences, names, hsps, features_list=None, reference=0,
     """
     import matplotlib
     matplotlib.use("Agg")
-    import matplotlib.patches as mpatches
     import matplotlib.pyplot as plt
     from pycirclize import Circos
 
@@ -472,11 +471,26 @@ def circular_plot(sequences, names, hsps, features_list=None, reference=0,
                     color="#1e293b")
     circos.text("genes", r=94.5, deg=0, size=5, color="#64748b")
     circos.text("GC", r=86, deg=0, size=5, color="#64748b")
-    circos.text(f"{names[reference]}\n{size:,} bp", r=0, size=8)
+    circos.text(f"{_plain(names[reference])}\n{size:,} bp", r=0, size=8)
 
     fig = circos.plotfig(dpi=150)
+    try:
+        return _finish_circular_figure(fig, names, sequences, others, gene_legend)
+    finally:
+        plt.close(fig)  # also when drawing fails, or figures pile up in pyplot
+
+
+def _plain(text):
+    """Text for matplotlib with "$" escaped, so a name is never read as maths."""
+    return str(text).replace("$", r"\$")
+
+
+def _finish_circular_figure(fig, names, sequences, others, gene_legend):
+    """Add the three legends to the circular figure and return it as a PNG URI."""
+    import matplotlib.patches as mpatches
+
     ring_handles = [
-        mpatches.Patch(color="none", label=f"{k + 1}  {names[i]} "
+        mpatches.Patch(color="none", label=f"{k + 1}  {_plain(names[i])} "
                                            f"({len(sequences[i]):,} bp)")
         for k, i in enumerate(others)
     ]
@@ -501,7 +515,6 @@ def circular_plot(sequences, names, hsps, features_list=None, reference=0,
 
     buf = io.BytesIO()
     fig.savefig(buf, format="png", bbox_inches="tight", facecolor="white", dpi=150)
-    plt.close(fig)
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 

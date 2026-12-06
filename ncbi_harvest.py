@@ -99,6 +99,18 @@ def _summary_items(root):
         yield doc.findtext("Id", ""), items
 
 
+def summary_count(xml_text):
+    """Number of records in an esummary answer; -1 when it is not XML.
+
+    Zero means NCBI sent an error document instead of the summaries.
+    """
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return -1
+    return sum(1 for _ in _summary_items(root))
+
+
 def parse_docsum(xml_text):
     """Parse an NCBI esummary answer into a list of plasmid records."""
     records = []

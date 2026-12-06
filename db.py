@@ -278,17 +278,31 @@ def _taxon_filter(genus=None, species=None):
     """JOIN and WHERE fragments restricting ``nuccore n`` to a taxon.
 
     Species are stored with underscores (``Escherichia_coli``); the match
-    accepts either spelling.  Returns ("", "", ()) when no taxon is given.
+    accepts either spelling.  A name that exists is matched exactly, so that
+    "Bacillus" does not also count Lactobacillus and Paenibacillus; any other
+    text is matched as a part of the name ("Esch").  Returns ("", "", ())
+    when no taxon is given.
     """
     where, params = [], []
     genus = (genus or "").strip()
     species = (species or "").strip().replace("_", " ")
     if genus:
-        where.append("t.TAXONOMY_genus LIKE ?")
-        params.append(f"%{genus}%")
+        if scalar("SELECT 1 FROM taxonomy WHERE TAXONOMY_genus = ? COLLATE NOCASE "
+                  "LIMIT 1", (genus,)):
+            where.append("t.TAXONOMY_genus = ? COLLATE NOCASE")
+            params.append(genus)
+        else:
+            where.append("t.TAXONOMY_genus LIKE ?")
+            params.append(f"%{genus}%")
     if species:
-        where.append("REPLACE(t.TAXONOMY_species, '_', ' ') LIKE ?")
-        params.append(f"%{species}%")
+        column = "REPLACE(t.TAXONOMY_species, '_', ' ')"
+        if scalar(f"SELECT 1 FROM taxonomy t WHERE {column} = ? COLLATE NOCASE "
+                  "LIMIT 1", (species,)):
+            where.append(f"{column} = ? COLLATE NOCASE")
+            params.append(species)
+        else:
+            where.append(f"{column} LIKE ?")
+            params.append(f"%{species}%")
     if not where:
         return "", "", ()
     join = " JOIN taxonomy t ON n.TAXONOMY_UID = t.TAXONOMY_UID"
@@ -1732,8 +1746,9 @@ def find_in_plsdb(accession):
     """The PLSDB record for an accession: (NUCCORE_ACC, how) or None.
 
     ``how`` is "exact"; "version" when the accession was given without its
-    version; or "twin" when PLSDB holds the RefSeq copy of an INSDC record
-    (NZ_CP000001.1 for CP000001.1) or the other way round.
+    version or with a version PLSDB does not hold; or "twin" when PLSDB holds
+    the RefSeq copy of an INSDC record (NZ_CP000001.1 for CP000001.1) or the
+    other way round.
     """
     accession = (accession or "").strip()
     if not accession:
@@ -1751,10 +1766,9 @@ def find_in_plsdb(accession):
         return max(hits, key=lambda a: int(a.rsplit(".", 1)[1])
                    if a.rsplit(".", 1)[1].isdigit() else 0) if hits else None
 
-    if "." not in accession:
-        hit = newest(base)
-        if hit:
-            return hit, "version"
+    hit = newest(base)  # no version given, or one PLSDB does not hold
+    if hit:
+        return hit, "version"
     if has_table("ncbi_redundant"):
         twin = scalar("SELECT twin FROM ncbi_redundant "
                       "WHERE accession = ? AND twin_set = 'plsdb'", (accession,))

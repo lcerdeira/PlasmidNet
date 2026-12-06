@@ -229,6 +229,9 @@ def build_amr_data():
 # ---------------------------------------------------------------------------
 
 NCBI_EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+# A GenBank record is about three times its sequence in text; this covers
+# the largest plasmids (a few Mb) and stops chromosomes.
+MAX_GENBANK_BYTES = 60 * 2**20
 
 
 def _prune_genbank_cache(max_files: int = 300):
@@ -267,9 +270,19 @@ def _fetch_genbank_text(accession: str):
     if api_key:
         params["api_key"] = api_key
     try:
-        resp = requests.get(NCBI_EFETCH, params=params, timeout=120)
-        resp.raise_for_status()
-        text = resp.text
+        # Read in pieces and stop at the limit: an accession typed into the
+        # Viewer may be a chromosome, hundreds of megabytes of text.
+        with requests.get(NCBI_EFETCH, params=params, timeout=120, stream=True) as resp:
+            resp.raise_for_status()
+            pieces, size = [], 0
+            for piece in resp.iter_content(chunk_size=1 << 16):
+                size += len(piece)
+                if size > MAX_GENBANK_BYTES:
+                    logger.error(f"GenBank record {accession} is larger than "
+                                 f"{MAX_GENBANK_BYTES // 2**20} MB; not loaded")
+                    return None
+                pieces.append(piece)
+        text = b"".join(pieces).decode("utf-8", errors="replace")
         if not text.lstrip().startswith("LOCUS"):
             logger.error(f"NCBI returned no GenBank record for {accession}")
             return None
@@ -312,6 +325,8 @@ def fetch_genbank_full(accession: str) -> dict:
     metadata = _parse_genbank_header(gb_text)
     if not metadata:
         return None
+    # with its version (AP015013.1), which is how the database keys records
+    metadata["accession"] = _record_accession(gb_text, metadata) or accession
 
     # Use cached CDS if available, else parse
     cache_name = f"gb_{accession.replace('.', '_')}"
@@ -332,10 +347,33 @@ def fetch_genbank_full(accession: str) -> dict:
             "sequence": sequence, "gc_profile": gc_profile}
 
 
+def _unix_newlines(text: str) -> str:
+    """Text with Windows and old Mac line ends turned into \\n."""
+    return (text or "").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _record_accession(gb_text: str, metadata: dict) -> str:
+    """Accession of a GenBank record, with its version when it states one.
+
+    Files written by annotation tools often leave VERSION and ACCESSION
+    empty, or hold a single dot; the LOCUS name is used for those.
+    """
+    def usable(value):
+        return bool(value) and value.lower() not in (".", "unknown")
+
+    version = re.search(r"^VERSION[ \t]+(\S+)", gb_text, re.MULTILINE)
+    if version and usable(version.group(1)):
+        return version.group(1)
+    if usable(metadata.get("accession")):
+        return metadata["accession"]
+    locus = re.search(r"^LOCUS[ \t]+(\S+)", gb_text, re.MULTILINE)
+    return locus.group(1) if locus else ""
+
+
 def split_genbank_records(text: str) -> list:
     """Split a (possibly multi-record) GenBank flat file into its records."""
     records = []
-    for chunk in re.split(r"^//[ \t]*$", text or "", flags=re.MULTILINE):
+    for chunk in re.split(r"^//[ \t]*$", _unix_newlines(text), flags=re.MULTILINE):
         start = chunk.find("LOCUS")
         if start >= 0:
             records.append(chunk[start:].rstrip() + "\n//\n")
@@ -349,15 +387,11 @@ def parse_genbank_text(gb_text: str):
     text has no LOCUS line.  ``metadata["accession"]`` carries the version
     (``CP000001.1``) when the record has a VERSION line.
     """
-    metadata = _parse_genbank_header(gb_text or "")
+    gb_text = _unix_newlines(gb_text)
+    metadata = _parse_genbank_header(gb_text)
     if not metadata:
         return None
-    version = re.search(r"^VERSION\s+(\S+)", gb_text, re.MULTILINE)
-    if version:
-        metadata["accession"] = version.group(1)
-    elif not metadata.get("accession") or metadata["accession"].lower() == "unknown":
-        locus = re.search(r"^LOCUS\s+(\S+)", gb_text, re.MULTILINE)
-        metadata["accession"] = locus.group(1) if locus else ""
+    metadata["accession"] = _record_accession(gb_text, metadata)
     features = _parse_genbank_cds(gb_text)
     sequence = _parse_genbank_sequence(gb_text)
     gc_profile = []
@@ -430,7 +464,8 @@ def _parse_genbank_header(gb_text: str):
         result["description"] = " ".join(def_match.group(1).split())
 
     # ACCESSION
-    acc_match = re.search(r'^ACCESSION\s+(\S+)', gb_text, re.MULTILINE)
+    # [ \t]+, not \s+: an empty ACCESSION line must not run on to the next line
+    acc_match = re.search(r'^ACCESSION[ \t]+(\S+)', gb_text, re.MULTILINE)
     result["accession"] = acc_match.group(1) if acc_match else ""
 
     # ORGANISM line (more specific than SOURCE)

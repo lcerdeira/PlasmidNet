@@ -50,7 +50,6 @@ else:
     logger.info("Built and cached correlations")
 gc_dist = db.gc_distribution()
 length_dist = db.length_distribution()
-platform_counts = db.platform_counts()  # empty until the platforms are imported
 logger.info(f"Loaded {overview['total']:,} plasmids from SQLite")
 
 # ---------------------------------------------------------------------------
@@ -313,7 +312,7 @@ def make_length_chart(data=None):
 def make_platform_chart(data=None):
     """Plasmids per sequencing platform (PLSDB plus the NCBI records counted
     in the banner); the hover text splits each bar by source."""
-    data = platform_counts if data is None else data
+    data = db.platform_counts() if data is None else data
     if not data:
         return go.Figure()
     df = pd.DataFrame(data)
@@ -841,10 +840,9 @@ def make_comparison_linear(names, lengths, genes_list, hsps, order, flips,
         pair = sorted(pair, key=lambda h: -h["length"])[:max_ribbons]
         ya, yb = track_y[a] - pad, track_y[b] + pad
         for h in pair:
-            text = (
-                f"<b>{h['identity']:.1f}% identity</b> over {h['length']:,} bp"
-                "{inv}<br>"
-                f"{names[a]}: {min(h['q_start'], h['q_end']):,}–"
+            head = f"<b>{h['identity']:.1f}% identity</b> over {h['length']:,} bp"
+            tail = (
+                f"<br>{names[a]}: {min(h['q_start'], h['q_end']):,}–"
                 f"{max(h['q_start'], h['q_end']):,}<br>"
                 f"{names[b]}: {min(h['s_start'], h['s_end']):,}–"
                 f"{max(h['s_start'], h['s_end']):,}")
@@ -858,7 +856,7 @@ def make_comparison_linear(names, lengths, genes_list, hsps, order, flips,
                 ys.extend([ya, ya, yb, yb, ya, None])
                 hover["x"].append((a1 + a2 + b1 + b2) / 4)
                 hover["y"].append((ya + yb) / 2)
-                hover["text"].append(text.format(inv=" (inverted)" if inverted else ""))
+                hover["text"].append(head + (" (inverted)" if inverted else "") + tail)
     bins = plasmid_compare.IDENTITY_BINS
     for inverted in (False, True):
         for b in range(len(bins) - 1, -1, -1):  # low identity first, high on top
@@ -2768,6 +2766,9 @@ TABS = html.Div(className="tabs-container", children=[
 
 
 def overview_tab():
+    # Read on every visit, like the banner: the NCBI sync and the imports
+    # change it while the app runs.  Empty until the platforms are imported.
+    platforms = db.platform_counts()
     return html.Div(className="tab-content", children=[
         html.Div(className="chart-grid-3", children=[
             html.Div(className="chart-card", children=[
@@ -2800,10 +2801,10 @@ def overview_tab():
                        "record. \"hybrid\" is two or more platforms; "
                        "\"unknown\" is a record that does not say, as is usual "
                        "for older records.", className="chart-subtitle"),
-                dcc.Graph(figure=make_platform_chart(),
+                dcc.Graph(figure=make_platform_chart(platforms),
                           config={"displayModeBar": False}),
             ]),
-        ])] if platform_counts else []),
+        ])] if platforms else []),
     ])
 
 
@@ -3839,7 +3840,8 @@ def toggle_viewer_pane(selected):
 def _decode_upload(contents):
     import base64 as b64
     _, content_string = contents.split(",", 1)
-    return b64.b64decode(content_string).decode("utf-8", errors="ignore")
+    text = b64.b64decode(content_string).decode("utf-8", errors="ignore")
+    return text.replace("\r\n", "\n").replace("\r", "\n")  # Windows / old Mac files
 
 
 def _looks_like_genbank(text):
@@ -3859,6 +3861,8 @@ def _records_from_upload(text, filename):
         for k, rec in enumerate(split_genbank_records(text), 1):
             parsed = parse_genbank_text(rec)
             if not parsed:
+                problems.append(f"{filename}: record {k} could not be read "
+                                f"(its LOCUS line gives no length).")
                 continue
             name = parsed["metadata"].get("accession") or f"{stem}_{k}"
             if not parsed["sequence"]:
@@ -4116,7 +4120,7 @@ def run_comparison(n_clicks, accessions_text, upload_contents, upload_filenames,
 
     # ── Homology & clustering ──────────────────────────────────────
     n_clusters = len(set(clustering["labels"]))
-    pair_rows = plasmid_compare.pair_table(hsps, lengths, names, sim)
+    pair_rows = plasmid_compare.pair_table(lengths, names, sim)
     homology_children = [
         html.P(
             "Similarity is the share of the two plasmids that aligns "
@@ -5294,7 +5298,8 @@ def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None,
                           if in_plsdb else "."))
     elif not in_plsdb:
         notices.append("Not found in PLSDB. Showing GenBank data from NCBI.")
-        info = db.curation_info(accession)
+        # the fetched record carries the version the database keys it by
+        info = db.curation_info(plasmid_feat["accession"]) or db.curation_info(accession)
         if info and info.get("twin"):
             notices.append(f"This record is a copy of {info['twin']}, which is "
                            "counted in its place.")
@@ -5450,7 +5455,9 @@ def visualize_plasmid(n_clicks, upload_contents, accession, upload_name):
         gb_data = fetch_genbank_full(accession)
         if not plsdb_data and not gb_data:
             return html.P(
-                f"Accession '{accession}' not found in PLSDB or NCBI GenBank.",
+                f"Accession '{accession}' was not found in PLSDB and no GenBank "
+                f"record could be loaded from NCBI (records far larger than a "
+                f"plasmid, such as chromosomes, are not loaded).",
                 className="text-danger", style={"marginTop": "12px"})
         return _render_plasmid_view(accession, plsdb_data, gb_data,
                                     plsdb_acc=plsdb_acc)
