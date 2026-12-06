@@ -44,6 +44,25 @@ sudo systemctl enable --now plasmidnet
 boot. The unit binds gunicorn to `127.0.0.1`, so the app is reachable only
 through nginx; port 8050 does not need to be open in the firewall.
 
+## No visitor logs
+
+PlasmidNet keeps no record of who visits. gunicorn writes no access log
+unless asked to, and the unit here does not ask. nginx does log every request
+with its IP address by default; turn that off in the `http` block of
+`/etc/nginx/nginx.conf` (or in the server block of the site):
+
+```nginx
+access_log off;
+```
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+sudo sh -c 'rm -f /var/log/nginx/access.log*'    # logs written so far
+```
+
+The error log stays on. It records failed requests only, but each entry
+carries the client address, so let logrotate keep it for a short time.
+
 ## Sync with NCBI
 
 `sync_ncbi.py` asks NCBI for complete plasmids added or changed since its last
