@@ -1,0 +1,16 @@
+[Unit]
+Description=PlasmidNet: add new NCBI plasmids to the database
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ec2-user
+Group=ec2-user
+WorkingDirectory=/home/ec2-user/plasmidnet
+Environment=PATH=/home/ec2-user/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Optional: put NCBI_API_KEY=... in this file to raise the NCBI rate limit.
+EnvironmentFile=-/home/ec2-user/plasmidnet/.env
+ExecStart=/usr/bin/python3 sync_ncbi.py
+StandardOutput=append:/home/ec2-user/plasmidnet/sync.log
+StandardError=append:/home/ec2-user/plasmidnet/sync.log

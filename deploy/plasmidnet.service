@@ -1,0 +1,20 @@
+[Unit]
+Description=PlasmidNet Dash app (gunicorn on :8050, proxied by nginx)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ec2-user
+Group=ec2-user
+WorkingDirectory=/home/ec2-user/plasmidnet
+Environment=PATH=/home/ec2-user/.local/bin:/usr/local/bin:/usr/bin:/bin
+# One worker: the app keeps finished comparisons in memory for downloads and
+# for changing the reference of the circular plot.
+ExecStart=/usr/bin/python3 -m gunicorn app:server --bind 127.0.0.1:8050 --workers 1 --threads 4 --timeout 600
+Restart=always
+RestartSec=15
+StandardOutput=append:/home/ec2-user/plasmidnet/plasmidnet.log
+StandardError=append:/home/ec2-user/plasmidnet/plasmidnet.log
+
+[Install]
+WantedBy=multi-user.target

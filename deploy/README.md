@@ -1,0 +1,79 @@
+# Deploying PlasmidNet
+
+PlasmidNet runs on one Linux host as a gunicorn service behind nginx. The
+files here are for systemd; paths assume the code is in
+`/home/ec2-user/plasmidnet` and runs with the system `python3`.
+
+## Update the code
+
+```bash
+cd ~/plasmidnet
+git pull
+python3 -m pip install --user -r requirements.txt
+python3 import_pling.py          # once: loads the pling clusters (see below)
+sudo systemctl restart plasmidnet
+```
+
+The app pre-computes its charts at start-up, so it answers a few minutes
+after a restart.
+
+## Always on
+
+```bash
+sudo cp deploy/plasmidnet.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now plasmidnet
+```
+
+`Restart=always` brings the app back if it stops, and `enable` starts it at
+boot. The unit binds gunicorn to `127.0.0.1`, so the app is reachable only
+through nginx; port 8050 does not need to be open in the firewall.
+
+## Sync with NCBI
+
+`sync_ncbi.py` asks NCBI for complete plasmids added or changed since its last
+run and inserts the ones PlasmidNet lacks into the `ncbi_extra` table. A
+RefSeq record and its INSDC original (`NZ_CP000001.1` / `CP000001.1`) count
+as one plasmid. Runs are recorded in the `sync_log` table.
+
+```bash
+sudo cp deploy/plasmidnet-sync.service deploy/plasmidnet-sync.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now plasmidnet-sync.timer
+systemctl list-timers plasmidnet-sync.timer     # next run
+python3 sync_ncbi.py --dry-run                  # what a run would add
+```
+
+The timer fires every 6 hours. The total in the page header and the "Synced
+with NCBI" date are read from the database on each page load, so new plasmids
+appear without a restart. The charts are computed at start-up: restart the
+service (for example weekly, at a quiet hour) to bring them up to date.
+
+New plasmids arrive with NCBI metadata only. Replicon typing, resistance
+genes and curation are added by the pipeline in `curation/`.
+
+## BLAST+ (needed by Viewer > Compare)
+
+The comparison runs `blastn`. Without it the page says so and shows the gene
+maps without homology. Amazon Linux 2023 has no BLAST+ package; install the
+NCBI build (282 MB download, about 90 MB kept):
+
+```bash
+cd /tmp
+curl -LO https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.17.0+-x64-linux.tar.gz
+curl -LO https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.17.0+-x64-linux.tar.gz.md5
+md5sum -c ncbi-blast-2.17.0+-x64-linux.tar.gz.md5
+tar -xzf ncbi-blast-2.17.0+-x64-linux.tar.gz ncbi-blast-2.17.0+/bin/blastn ncbi-blast-2.17.0+/bin/makeblastdb
+sudo install -m 755 ncbi-blast-2.17.0+/bin/blastn ncbi-blast-2.17.0+/bin/makeblastdb /usr/local/bin/
+rm -rf ncbi-blast-2.17.0+ ncbi-blast-2.17.0+-x64-linux.tar.gz*
+blastn -version
+```
+
+If `blastn` lives elsewhere, set `BLASTN_PATH` in the service environment.
+
+## pling clusters
+
+`import_pling.py` downloads the pling clustering of PLSDB from Zenodo
+(doi:10.5281/zenodo.23336685, two files, 3 MB) into `data/raw/pling/` and
+creates the `pling` table. Run it once after updating the code, and again
+if the Zenodo record is updated (`python3 import_pling.py --force`).
