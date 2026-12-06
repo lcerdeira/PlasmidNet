@@ -3,89 +3,69 @@
 [![Python](https://img.shields.io/badge/Python-blue.svg)](https://www.python.org/)
 ![PlasmidNet](assets/logo.png)
 
-Interactive dashboard for exploring **182,362 complete plasmids** from [PLSDB 2025](https://ccb-microbe.cs.uni-saarland.de/plsdb2025/) (72,556) + [NCBI Nucleotide](https://www.ncbi.nlm.nih.gov/nuccore/) (109,806 additional), powered by a local SQLite database. No API rate limits, instant startup.
+Interactive dashboard for exploring complete plasmids from [PLSDB 2025](https://ccb-microbe.cs.uni-saarland.de/plsdb2025/) and [NCBI Nucleotide](https://www.ncbi.nlm.nih.gov/nuccore/), kept in step with NCBI by an automatic sync and served from a local SQLite database.
 
-[Documentation](https://plasmidnet.readthedocs.io/en/latest/database.html)
+**Live**: [plasmidnet.org](https://plasmidnet.org) · **Documentation**: [plasmidnet.readthedocs.io](https://plasmidnet.readthedocs.io/en/latest/)
+
 ## Features
 
-### Overview
-Topology, source, kingdom distributions, temporal trends, GC content, and plasmid length distributions across the entire database.
+| Tab | What it shows |
+|-----|---------------|
+| **Overview** | Topology, data source, host kingdom, plasmid length and GC content |
+| **Taxonomy** | Top host genera; click a genus or search a species for its plasmids, their length and GC distributions |
+| **AMR** | Resistance genes with harmonised classes (AMRFinderPlus + CARD), in separate charts for antimicrobials, biocides/QAC and heavy metals |
+| **Inc/MOB/IS** | Replicon types, predicted mobility, relaxase and MPF types, IS and transposon families |
+| **Correlations** | Resistance vs Inc group and mobility, heavy metals, phage, pMLST, virulence, toxin–antitoxin, QAC |
+| **Geography** | Global map, country comparison, temporal spread, host and source |
+| **Analytics** | UMAP, matched comparisons, rarefaction, XGBoost + SHAP, temporal trends, integrons, co-mobilization, blaKPC context |
+| **API** | Explorer for the REST API |
+| **Viewer** | Plasmid map, comparison and sequence analysis (below) |
 
-### Taxonomy Explorer
-Top 20 host genera with interactive search by genus or species.
+### Viewer
 
-### AMR Analysis
-163 antimicrobial resistance drug classes and individual gene frequencies coloured by their real drug class from the database.
+- **Plasmid map**: circular and linear maps of any NCBI accession or of an uploaded GenBank file, genes coloured by function, table of all CDS, typing, and the [pling](https://doi.org/10.5281/zenodo.23336685) community of the plasmid.
+- **Compare (BLASTn)**: all-vs-all BLASTn of 2 to 10 plasmids (accessions, FASTA or GenBank). Linear Easyfig-style view with automatic orientation and origin rotation, circular BRIG-style view, homology matrix with clustering, alignment and CDS tables, FASTA/GenBank downloads.
+- **Sequence analysis**: restriction sites, cryptic promoters, vector signatures, IS elements and signs of engineering.
 
-### Plasmid Viewer
-Interactive circular plasmid map with zoom and hover tooltips. Enter any NCBI accession to visualize:
-- **CDS genes** (forward/reverse strand) with product descriptions
-- **AMR genes** highlighted in red (blaKPC-2, blaTEM, etc.)
-- **MOB elements** (mobilization genes: mobA, traI, etc.)
-- **Toxin-Antitoxin systems** (relE, higA, ccdA/B, vapB, etc.)
-- **Virulence factors** (iutA, sitA, hlyA, etc.)
-- **QAC resistance** (qacE, smr, etc.)
-- **GC content** deviation ring
-
-Works for both PLSDB plasmids and any NCBI GenBank accession (automatic fallback).
-
-### Inc Groups & Mobility
-Incompatibility group (replicon type) distribution, predicted mobility, relaxase types, and MPF types.
-
-### Correlations (n = 72,556)
-Cross-feature co-occurrence analysis using the **entire database**:
-1. **AMR Drug Class vs Inc Groups & Mobility** -- heatmap and grouped bar
-2. **Heavy Metal Resistance** -- mercury, arsenic, copper, silver, tellurium genes and Inc group associations
-3. **Phage & Mobile Elements** -- distribution and mobility correlation
-4. **pMLST Distribution** -- scheme frequency, alleles, mobility
-5. **Virulence Factors** (6,145 plasmids) -- top genes, Inc group and mobility
-6. **Toxin-Antitoxin Systems** (40,759 plasmids) -- vapB, ccdA/B, pemI/K from PGAP annotations
-7. **QAC Resistance** (7,023 plasmids) -- quaternary ammonium compound resistance vs Inc groups
-
-### Geography (57,751 geolocated plasmids)
-1. **Global Plasmid Map** -- scatter map coloured by mobility, hover for accession/country/Inc group
-2. **Country Comparison** -- mobility and Inc group distribution by top 20 countries
-3. **Temporal Spread Animations** -- animated timeline (2000-2024) showing cumulative plasmid reports per country; separate animations for specific Inc groups (IncFIB, IncFII, etc.) and mobility types (conjugative, mobilizable, non-mobilizable)
-4. **Plasmid Host & Source Correlations** -- plasmid distribution by host category (Human 11,464 / Animal 5,925 / Soil 1,576 / Water 1,332 / Food 1,059 / Environment 959), with heatmaps for Inc groups and AMR drug classes by host
-
-### Plasmid Lookup
-Search any accession to view metadata: length, GC, topology, taxonomy, source, creation date.
-
-## Quick Start
+## Quick start
 
 ```bash
 pip install -r requirements.txt
-python build_db.py    # downloads PLSDB CSVs from Figshare, builds SQLite DB
-python app.py         # open http://localhost:8050
+python build_db.py       # downloads the PLSDB tables from Figshare, builds data/plsdb.db
+python import_pling.py   # adds the pling clusters
+python app.py            # http://localhost:8050
 ```
 
-## Database
+The comparison needs NCBI BLAST+ (`blastn`) on the `PATH`: `brew install blast` or `apt install ncbi-blast+`.
 
-The dashboard uses a local SQLite database (`data/plsdb.db`, ~200 MB) built from [PLSDB Figshare](https://doi.org/10.6084/m9.figshare.27252609.v2) CSV exports including PGAP protein annotations. This eliminates all API calls and enables full-database analysis.
+## Data
 
-Tables: nuccore (72,556), taxonomy (7,439), typing (72,556), amr (251,138), plasmidfinder (60,619), typing_markers (333,648), pgap_features (613,902), biosample_location (23,522).
+| Source | Use |
+|--------|-----|
+| [PLSDB 2025](https://doi.org/10.6084/m9.figshare.27252609.v2) (version 2024_05_31_v2) | Curated plasmids with typing, resistance genes, taxonomy, locations |
+| [NCBI Nucleotide](https://www.ncbi.nlm.nih.gov/nuccore/) | Complete plasmids beyond PLSDB (`ncbi_harvest.py`, `sync_ncbi.py`); GenBank records for the Viewer |
+| [pling PLSDB clusters](https://doi.org/10.5281/zenodo.23336685) (Frolova, Roberts & Iqbal) | Community and subcommunity of each PLSDB plasmid |
 
-## Deploy to Heroku
+`sync_ncbi.py` adds the plasmids NCBI released since its last run; a RefSeq record and its INSDC original count once. See [Database](https://plasmidnet.readthedocs.io/en/latest/database.html).
 
-```bash
-heroku create plasmidnet
-git push heroku main
-heroku open
-```
+## Deployment
 
-The `bin/post_compile` hook automatically downloads PLSDB CSVs from Figshare and builds the SQLite DB during deploy. No large files in git.
+PlasmidNet runs as a gunicorn service behind nginx on one Linux host. The systemd units (app, and a timer for the NCBI sync) and the steps are in [`deploy/`](deploy/README.md).
 
-## Deploy to Render (free tier)
+## Repository
 
-1. Connect your GitHub repo at [render.com](https://render.com)
-2. Create a new Web Service
-3. Set build command: `pip install -r requirements.txt && bash bin/post_compile`
-4. Set start command: `gunicorn app:server --bind 0.0.0.0:$PORT`
+| Path | Content |
+|------|---------|
+| `app.py` | Dash application: layout, figures, callbacks |
+| `db.py`, `api.py` | Database queries and the REST API |
+| `plasmid_compare.py` | BLASTn comparison, similarity, clustering, circular plot |
+| `amr_harmonize.py` | Harmonisation of resistance classes and gene symbols |
+| `seq_analysis.py` | Sequence analysis |
+| `build_db.py`, `ncbi_harvest.py`, `sync_ncbi.py`, `import_pling.py` | Building and updating the database |
+| `curation/` | Offline pipeline: sequences, de-duplication, quality filters |
+| `deploy/` | systemd units and deployment notes |
+| `docs/` | Documentation (Read the Docs) |
 
-## Tech Stack
+## Tech stack
 
-- [Dash](https://dash.plotly.com/) + [Plotly](https://plotly.com/) for interactive visualizations
-- SQLite for local full-database queries (72,556 plasmids, 251K AMR, 614K PGAP annotations)
-- [PLSDB 2025](https://ccb-microbe.cs.uni-saarland.de/plsdb2025/) as data source (version 2024_05_31_v2)
-- NCBI GenBank as fallback for plasmid viewer (CDS + GC content)
-- Gunicorn for production serving
+[Dash](https://dash.plotly.com/) + [Plotly](https://plotly.com/), SQLite, [pyCirclize](https://github.com/moshi4/pyCirclize), NCBI BLAST+, SciPy, scikit-learn, XGBoost, gunicorn.

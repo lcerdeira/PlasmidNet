@@ -1,94 +1,119 @@
 # Deployment
 
-## Local Development
+## Local development
 
 ```bash
 git clone https://github.com/lcerdeira/plasmidnet.git
 cd plasmidnet
 pip install -r requirements.txt
-python build_db.py    # ~2 min, downloads 200 MB from Figshare
-python app.py         # http://localhost:8050
+python build_db.py       # downloads the PLSDB tables from Figshare, builds data/plsdb.db
+python import_pling.py   # adds the pling clusters (3 MB from Zenodo)
+python app.py            # http://localhost:8050
 ```
+
+The app pre-computes its charts when it starts, so the first page takes a few
+minutes to answer.
 
 ### Requirements
 
-- Python 3.9+
-- BLAST+ (for plasmid comparison): `brew install blast` or `apt install ncbi-blast+`
-- ~500 MB disk space for the database
+- Python 3.9 or later
+- NCBI BLAST+ (`blastn`) for **Viewer → Compare**: `brew install blast` or
+  `apt install ncbi-blast+`. Without it the comparison page says so and shows
+  the gene maps without homology.
+- About 500 MB of disk for the database
 
-## Heroku
+### Environment variables
 
-PlasmidNet is deployed on Heroku with automatic database building.
+| Variable | Purpose |
+|----------|---------|
+| `PORT` | Port of the development server (default 8050) |
+| `BLASTN_PATH` | Location of `blastn` when it is not on `PATH` |
+| `NCBI_API_KEY` | Optional. Raises the NCBI rate limit for the viewer and the sync |
+
+## Production: one Linux host with systemd
+
+[plasmidnet.org](https://plasmidnet.org) runs on a single small server: gunicorn
+as a systemd service, behind nginx with a Let's Encrypt certificate. The unit
+files and the step-by-step notes are in the
+[`deploy/`](https://github.com/lcerdeira/plasmidnet/tree/main/deploy) folder of
+the repository.
+
+### Always on
 
 ```bash
-heroku create plasmidnet
-git push heroku main
-heroku open
+sudo cp deploy/plasmidnet.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now plasmidnet
 ```
 
-### How it works
+`Restart=always` brings the app back if it stops and `enable` starts it at
+boot. gunicorn listens on `127.0.0.1:8050` only; nginx is the public entry
+point, so port 8050 does not need to be open in the firewall.
 
-1. **heroku-community/apt** buildpack installs `ncbi-blast+` from `Aptfile`
-2. **heroku/python** buildpack installs pip packages from `requirements.txt`
-3. **bin/post_compile** hook:
-   - Downloads PLSDB CSVs from Figshare
-   - Filters proteins.csv for TA/phage/transposase genes
-   - Harvests additional plasmids from NCBI
-   - Builds the SQLite database
-   - Pre-builds the correlations cache
+The service uses **one gunicorn worker** (with threads). Finished comparisons
+are kept in the memory of that worker so that the circular plot can be redrawn
+and the sequences downloaded; with several workers those requests could reach a
+worker that does not hold the result.
 
-### Heroku Limits
+### Sync with NCBI
 
-- **RAM**: 512 MB (Eco dyno). App uses ~107 MB at startup.
-- **Slug size**: 500 MB limit. Current: ~140 MB.
-- **Ephemeral filesystem**: Database is rebuilt on each deploy.
-
-### Buildpacks
-
-```
-1. heroku-community/apt      (installs BLAST+)
-2. heroku/python              (installs pip packages)
+```bash
+sudo cp deploy/plasmidnet-sync.service deploy/plasmidnet-sync.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now plasmidnet-sync.timer
 ```
 
-## Render (free tier)
+Every 6 hours `sync_ncbi.py` adds the complete plasmids that NCBI released or
+changed since the last run. See [Keeping up with NCBI](database.md#keeping-up-with-ncbi).
 
-1. Connect your GitHub repo at [render.com](https://render.com)
-2. Create a new Web Service
-3. Set build command: `pip install -r requirements.txt && bash bin/post_compile`
-4. Set start command: `gunicorn app:server --bind 0.0.0.0:$PORT`
+### Updating the code
+
+```bash
+cd ~/plasmidnet
+git pull
+python3 -m pip install --user -r requirements.txt
+sudo systemctl restart plasmidnet
+```
+
+### nginx
+
+A minimal server block; certbot adds the TLS lines.
+
+```nginx
+server {
+    server_name plasmidnet.org;
+    location / {
+        proxy_pass http://127.0.0.1:8050;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;   # a comparison of ten large plasmids takes a while
+    }
+}
+```
 
 ## Docker (optional)
 
 ```dockerfile
 FROM python:3.12-slim
-RUN apt-get update && apt-get install -y ncbi-blast+ curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y ncbi-blast+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY . .
-RUN bash bin/post_compile
-CMD gunicorn app:server --bind 0.0.0.0:$PORT
+RUN python build_db.py && python import_pling.py
+CMD gunicorn app:server --workers 1 --threads 4 --timeout 300 --bind 0.0.0.0:${PORT:-8050}
 ```
 
-## EC2 Pipeline (MOBsuite + AMRFinderPlus)
+## Typing the NCBI plasmids (MOB-suite + AMRFinderPlus)
 
-For typing the 109K NCBI plasmids:
+Plasmids that come from NCBI rather than PLSDB arrive with metadata only. Their
+typing and resistance genes are computed offline, on a machine with enough
+cores, and imported:
 
 ```bash
-# On EC2 (c6i.4xlarge or larger, 50 GB disk)
-scp ec2_run.sh ec2-user@<ip>:/data/plasmidnet_pipeline/
-scp data/ncbi_accessions.txt ec2-user@<ip>:/data/plasmidnet_pipeline/
-ssh ec2-user@<ip>
-cd /data/plasmidnet_pipeline
-nohup bash run_now.sh > pipeline.log 2>&1 &
-
-# Monitor
-tail -f pipeline.log
-
-# When done, download results
-scp ec2-user@<ip>:/data/plasmidnet_pipeline/results/mob_results.csv .
-scp ec2-user@<ip>:/data/plasmidnet_pipeline/results/amr_results.tsv .
-
-# Import
 python import_mobsuite_results.py mob_results.csv amr_results.tsv
 ```
+
+The `curation/` folder holds the pipeline that downloads the sequences, removes
+duplicates between PLSDB and NCBI and prepares the inputs. See
+[Curation pipeline](database.md#curation-pipeline).

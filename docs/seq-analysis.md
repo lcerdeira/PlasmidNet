@@ -1,6 +1,6 @@
 # Sequence Analysis
 
-The Seq Analysis tab scans any DNA sequence for functional elements, cloning artifacts, and engineering indicators.
+**Viewer → Sequence analysis** scans any DNA sequence for functional elements, cloning artifacts, and engineering indicators. The sequence can be an NCBI accession, an uploaded FASTA or GenBank file, or pasted text.
 
 ## Input Methods
 

@@ -2,7 +2,7 @@
 
 PlasmidNet provides a REST API for programmatic access to the plasmid database. All endpoints return JSON.
 
-**Base URL**: `https://plasmidnet-7302570f4818.herokuapp.com/api/`
+**Base URL**: `https://plasmidnet.org/api/`
 
 ## Endpoints
 
@@ -11,7 +11,7 @@ PlasmidNet provides a REST API for programmatic access to the plasmid database. 
 API documentation and endpoint list.
 
 ```bash
-curl https://plasmidnet-7302570f4818.herokuapp.com/api/
+curl https://plasmidnet.org/api/
 ```
 
 ```json
@@ -20,25 +20,32 @@ curl https://plasmidnet-7302570f4818.herokuapp.com/api/
   "version": "1.0",
   "total_plasmids": 72556,
   "endpoints": {
-    "/api/plasmid/<accession>": "Get plasmid details",
-    "/api/search?q=<query>": "Search plasmids",
-    "/api/amr?gene=<gene>": "AMR gene search",
-    "/api/amr/classes": "Drug class counts",
-    "/api/typing?inc=<inc>": "Inc group search",
-    "/api/stats": "Database statistics"
+    "/api/plasmid/<accession>": "Get plasmid details (nuccore + typing + AMR)",
+    "/api/search?q=<query>": "Search plasmids by description, organism, or accession",
+    "/api/amr?gene=<gene>": "Get plasmids carrying a specific AMR gene",
+    "/api/amr/classes": "List all AMR drug classes with counts",
+    "/api/typing?inc=<inc_group>": "Get plasmids by Inc group",
+    "/api/typing/mobility": "Mobility distribution",
+    "/api/taxonomy?genus=<genus>": "Get plasmids by genus",
+    "/api/pling/<accession>": "pling community and subcommunity of a plasmid",
+    "/api/pling?community=<n>&subcommunity=<m>": "Plasmids in a pling community or subcommunity",
+    "/api/pling/stats": "pling clustering summary",
+    "/api/stats": "Database summary statistics"
   }
 }
 ```
+
+`total_plasmids` counts the PLSDB plasmids, which carry full annotation.
 
 ### GET /api/plasmid/{accession}
 
 Get full details for a single plasmid including nuccore, typing, and AMR data.
 
 ```bash
-curl https://plasmidnet-7302570f4818.herokuapp.com/api/plasmid/NZ_CP031107.1
+curl https://plasmidnet.org/api/plasmid/NZ_CP031107.1
 ```
 
-**Response**: JSON with `nuccore`, `taxonomy`, `typing`, `amr`, `mob` fields.
+**Response**: JSON with `nuccore`, `taxonomy`, `typing`, `amr`, `mob` and `pling` fields (`pling` is `null` for plasmids without an assignment).
 
 ### GET /api/search
 
@@ -51,10 +58,10 @@ Search plasmids by description, organism, or accession.
 
 ```bash
 # Search for KPC plasmids
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/search?q=KPC&limit=10"
+curl "https://plasmidnet.org/api/search?q=KPC&limit=10"
 
 # Search by organism
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/search?q=Klebsiella"
+curl "https://plasmidnet.org/api/search?q=Klebsiella"
 ```
 
 ### GET /api/amr
@@ -69,10 +76,10 @@ Get plasmids carrying a specific AMR gene or drug class.
 
 ```bash
 # Find plasmids with blaKPC
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/amr?gene=blaKPC"
+curl "https://plasmidnet.org/api/amr?gene=blaKPC"
 
 # Find mercury resistance
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/amr?class=MERCURY"
+curl "https://plasmidnet.org/api/amr?class=MERCURY"
 ```
 
 ### GET /api/amr/classes
@@ -80,7 +87,7 @@ curl "https://plasmidnet-7302570f4818.herokuapp.com/api/amr?class=MERCURY"
 List all AMR drug classes with plasmid counts.
 
 ```bash
-curl https://plasmidnet-7302570f4818.herokuapp.com/api/amr/classes
+curl https://plasmidnet.org/api/amr/classes
 ```
 
 ### GET /api/amr/genes
@@ -88,7 +95,7 @@ curl https://plasmidnet-7302570f4818.herokuapp.com/api/amr/classes
 Top AMR genes with counts.
 
 ```bash
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/amr/genes?limit=10"
+curl "https://plasmidnet.org/api/amr/genes?limit=10"
 ```
 
 ### GET /api/typing
@@ -103,10 +110,10 @@ Get plasmids by Inc group or mobility type.
 
 ```bash
 # Find IncFIB plasmids
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/typing?inc=IncFIB&limit=5"
+curl "https://plasmidnet.org/api/typing?inc=IncFIB&limit=5"
 
 # Find conjugative plasmids
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/typing?mobility=conjugative&limit=5"
+curl "https://plasmidnet.org/api/typing?mobility=conjugative&limit=5"
 ```
 
 ### GET /api/typing/mobility
@@ -114,7 +121,7 @@ curl "https://plasmidnet-7302570f4818.herokuapp.com/api/typing?mobility=conjugat
 Get mobility distribution.
 
 ```bash
-curl https://plasmidnet-7302570f4818.herokuapp.com/api/typing/mobility
+curl https://plasmidnet.org/api/typing/mobility
 ```
 
 ```json
@@ -130,7 +137,7 @@ curl https://plasmidnet-7302570f4818.herokuapp.com/api/typing/mobility
 Top Inc groups with counts.
 
 ```bash
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/typing/inc?limit=10"
+curl "https://plasmidnet.org/api/typing/inc?limit=10"
 ```
 
 ### GET /api/taxonomy
@@ -144,7 +151,7 @@ Get plasmids by genus or species.
 | `limit` | int | Max results (default 100) |
 
 ```bash
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/taxonomy?genus=Klebsiella&limit=5"
+curl "https://plasmidnet.org/api/taxonomy?genus=Klebsiella&limit=5"
 ```
 
 ### GET /api/taxonomy/genera
@@ -152,7 +159,57 @@ curl "https://plasmidnet-7302570f4818.herokuapp.com/api/taxonomy?genus=Klebsiell
 Top genera with counts.
 
 ```bash
-curl "https://plasmidnet-7302570f4818.herokuapp.com/api/taxonomy/genera?limit=10"
+curl "https://plasmidnet.org/api/taxonomy/genera?limit=10"
+```
+
+### GET /api/pling/{accession}
+
+[pling](database.md#pling-communities) community and subcommunity of one PLSDB
+plasmid, with the size of both.
+
+```bash
+curl https://plasmidnet.org/api/pling/NZ_CP031107.1
+```
+
+```json
+{
+  "NUCCORE_ACC": "NZ_CP031107.1",
+  "community": 0,
+  "subcommunity": 6169,
+  "pling_type": "community_0_subcommunity_6169",
+  "is_hub": 0,
+  "community_size": 44069,
+  "subcommunity_size": 5
+}
+```
+
+Hub plasmids have `"is_hub": 1` and no community. A plasmid without an
+assignment returns 404.
+
+### GET /api/pling
+
+Plasmids of one pling community, or of one subcommunity.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `community` | int | Community number (required) |
+| `subcommunity` | int | Subcommunity number within that community |
+| `limit` | int | Max results (default 100, max 500) |
+
+```bash
+curl "https://plasmidnet.org/api/pling?community=0&subcommunity=6169"
+```
+
+Each result carries the accession, length, topology, host species, replicon
+type and predicted mobility.
+
+### GET /api/pling/stats
+
+Number of typed plasmids, hubs, communities and subcommunities, and the DOI of
+the source data.
+
+```bash
+curl https://plasmidnet.org/api/pling/stats
 ```
 
 ### GET /api/stats
@@ -160,7 +217,7 @@ curl "https://plasmidnet-7302570f4818.herokuapp.com/api/taxonomy/genera?limit=10
 Database summary statistics.
 
 ```bash
-curl https://plasmidnet-7302570f4818.herokuapp.com/api/stats
+curl https://plasmidnet.org/api/stats
 ```
 
 ## Python Example
@@ -168,7 +225,7 @@ curl https://plasmidnet-7302570f4818.herokuapp.com/api/stats
 ```python
 import requests
 
-BASE = "https://plasmidnet-7302570f4818.herokuapp.com/api"
+BASE = "https://plasmidnet.org/api"
 
 # Get all KPC plasmids
 kpc = requests.get(f"{BASE}/amr", params={"gene": "blaKPC"}).json()
@@ -192,7 +249,7 @@ for r in results["results"][:5]:
 library(httr)
 library(jsonlite)
 
-base <- "https://plasmidnet-7302570f4818.herokuapp.com/api"
+base <- "https://plasmidnet.org/api"
 
 # Get mobility distribution
 mob <- fromJSON(content(GET(paste0(base, "/typing/mobility")), "text"))
@@ -205,4 +262,4 @@ print(sal$results)
 
 ## Rate Limits
 
-No authentication required. Please limit requests to 10/second to avoid overloading the Heroku dyno.
+No authentication required. Please keep to 10 requests per second or fewer: the service runs on one small server.
