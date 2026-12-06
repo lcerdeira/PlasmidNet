@@ -178,8 +178,14 @@ python import_curation.py --overlap $W/00_db/db_records.tsv
 python import_curation.py --clear      # back to the raw counts
 ```
 
-Step 00 reads the database only (no sequences) and writes its findings to
-`curation/reports/accession_overlap_report.md`.
+Step 00 reads the database only (no sequences) and writes a report next to
+its output; the report of the run on the current database is kept in
+`curation/reports/accession_overlap_report.md`. The pairs it finds are claims
+based on accession strings. For a small share of them (fewer than 1 in 300)
+the INSDC record held is not the version the RefSeq record was made from;
+`ncbi_redundant.same_version` marks those, and only the sequences can tell
+whether they still match. That is one of the things the pipeline
+below checks.
 
 ## Curation pipeline
 
@@ -192,25 +198,35 @@ machine (about 50 GB of disk):
 | Step | What it does |
 |------|--------------|
 | 00 | Accession-level overlap between PLSDB and the NCBI set (above) |
-| 01–03 | Download the PLSDB sequences, and the NCBI metadata and FASTA of the other records |
-| 04–05 | Reconcile the accessions obtained with those requested; build one sequence store |
-| 06 | Group duplicate sequences (identical, reverse-complemented, or rotated for circular plasmids) |
-| 07 | Report whether every PLSDB plasmid is found in the NCBI set |
+| 01 | Download the PLSDB sequences and record table from Figshare |
+| 02 | NCBI metadata of every record (title, topology, completeness, status, assembly data), without the sequences |
+| 03 | Download the FASTA of the NCBI set |
+| 04 | Match RefSeq/INSDC twins and versions across the two sets, using the metadata |
+| 05 | One sequence store, with a fingerprint of each sequence that does not depend on strand or on where a circular sequence starts |
+| 06 | Group duplicates: the same sequence, its reverse complement, or a rotation of either. Exact matches only, so near-identical plasmids stay separate |
+| 07 | Report whether each PLSDB plasmid is found in the NCBI set, by accession and by sequence |
 | 08 | Sequencing platform of each record, from the assembly data in its GenBank record |
-| 09 | Quality filters adapted from the literature (title terms for partial records and genes, completeness tags, length range, suppressed or superseded records) |
+| 09 | Quality filters taken from the PLSDB and pATLAS papers (title terms for genes and partial records, completeness, bacteria or archaea, length range) and records suppressed or replaced at the source |
 | 10 | The curated, non-redundant collection: FASTA, one table with the outcome and reason for every record, and a summary |
 
+By default one record is kept per duplicate group, the PLSDB one when there is
+one, and the quality filters remove only records that are not in PLSDB (PLSDB
+records already passed its own curation). Both choices are options of the
+pipeline; `curation/README.md` lists every filter with its source.
+
 `curation/run_all.sh` runs the steps on any machine and `curation/slurm/` holds
-the job scripts. Every step can be restarted. The result is loaded with:
+job scripts to adapt to a cluster. Every step can be restarted. The result is
+loaded with:
 
 ```bash
 python import_curation.py --curated WORK/10_final/curated_records.tsv
 ```
 
 which fills the `curation` table (kept or removed, the reason, the
-representative of a duplicate group, the sequencing platform). Records the
-pipeline removed are then left out of the NCBI total in the same way as the
-flagged copies.
+representative of a duplicate group, the sequencing platform). NCBI records
+the pipeline removed are then left out of the NCBI total in the same way as
+the flagged copies. PLSDB records are always counted as PLSDB publishes them,
+whatever the pipeline says about them.
 
 ## Updating to a new PLSDB release
 

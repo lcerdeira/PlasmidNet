@@ -21,8 +21,14 @@ counts, drop the tables:
     python import_curation.py --clear
 
 Usage:
-    python curation/00_accession_overlap_from_db.py --out-dir /tmp/plasmidnet_cur/00_db
-    python import_curation.py --overlap /tmp/plasmidnet_cur/00_db/db_records.tsv
+    W=/tmp/plasmidnet_cur
+    python curation/01_download_plsdb.py --out-dir $W/01_plsdb --skip-fasta
+    python curation/00_accession_overlap_from_db.py --out-dir $W/00_db \
+        --plsdb-nuccore-csv $W/01_plsdb/nuccore.csv
+    python import_curation.py --overlap $W/00_db/db_records.tsv
+
+The first command fetches the PLSDB record table (17 MB).  Without it step 00
+cannot match the ``NC_`` records and finds fewer copies.
 """
 
 import argparse

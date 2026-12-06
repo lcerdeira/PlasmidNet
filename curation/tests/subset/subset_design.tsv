@@ -1,0 +1,275 @@
+accession	set	category	db_length
+KT900038.1	plsdb	PLSDB STATUS=suppressed	805
+NZ_AJ223173.1	plsdb	PLSDB STATUS=suppressed	552
+NZ_OY725896.1	plsdb	PLSDB STATUS=suppressed	911
+NZ_OY725902.1	plsdb	PLSDB STATUS=suppressed	543
+NC_006675.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	13223
+NZ_CP018108.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	5310
+NZ_CP018120.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	5310
+NZ_CP051664.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	5167
+NZ_CP068892.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	6141
+NZ_CP069691.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	1552
+NZ_CP122385.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	6141
+NZ_CP125153.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	1552
+NZ_CP141205.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	5167
+NZ_LT900342.1	plsdb	PLSDB nucc_identical pair (different isolates, same sequence according to PLSDB)	13223
+CP001732.1	ncbi	archaeal plasmid (kept: PLSDB 2025 includes Archaea)	26615
+U95372.1	ncbi	archaeal plasmid (kept: PLSDB 2025 includes Archaea)	8455
+U95373.1	ncbi	archaeal plasmid (kept: PLSDB 2025 includes Archaea)	9780
+CP147489.1	ncbi	large NCBI-only record (1-1.8 Mb)	1155666
+CP178491.1	ncbi	large NCBI-only record (1-1.8 Mb)	1562251
+AB597522.1	ncbi	no accession-level twin, NCBI-only, created 2008-2013	113463
+AMSD01000003.1	ncbi	no accession-level twin, NCBI-only, created 2008-2013	14477
+CP001460.1	ncbi	no accession-level twin, NCBI-only, created 2008-2013	8706
+HE603235.1	ncbi	no accession-level twin, NCBI-only, created 2008-2013	7471
+NC_012148.1	ncbi	no accession-level twin, NCBI-only, created 2008-2013	30026
+NC_012189.1	ncbi	no accession-level twin, NCBI-only, created 2008-2013	30134
+NC_017800.1	ncbi	no accession-level twin, NCBI-only, created 2008-2013	2287
+AP017608.1	ncbi	no accession-level twin, NCBI-only, created 2014-2018	80491
+CM008904.1	ncbi	no accession-level twin, NCBI-only, created 2014-2018	106482
+CM009137.1	ncbi	no accession-level twin, NCBI-only, created 2014-2018	8497
+CM010403.1	ncbi	no accession-level twin, NCBI-only, created 2014-2018	2890
+CP004514.1	ncbi	no accession-level twin, NCBI-only, created 2014-2018	6118
+JMSW01000004.1	ncbi	no accession-level twin, NCBI-only, created 2014-2018	13840
+KF792823.1	ncbi	no accession-level twin, NCBI-only, created 2014-2018	13614
+AP019311.1	ncbi	no accession-level twin, NCBI-only, created 2019-2022	5877
+CM017253.1	ncbi	no accession-level twin, NCBI-only, created 2019-2022	69296
+CM019090.1	ncbi	no accession-level twin, NCBI-only, created 2019-2022	6058
+CM019100.1	ncbi	no accession-level twin, NCBI-only, created 2019-2022	4593
+CP021631.1	ncbi	no accession-level twin, NCBI-only, created 2019-2022	28607
+CP052256.1	ncbi	no accession-level twin, NCBI-only, created 2019-2022	2278
+CP055978.1	ncbi	no accession-level twin, NCBI-only, created 2019-2022	66037
+CP174835.1	ncbi	no accession-level twin, NCBI-only, created 2023+	6183
+CP179996.1	ncbi	no accession-level twin, NCBI-only, created 2023+	3257
+CP179998.1	ncbi	no accession-level twin, NCBI-only, created 2023+	238313
+CP184965.1	ncbi	no accession-level twin, NCBI-only, created 2023+	15867
+NZ_OZ410697.1	ncbi	no accession-level twin, NCBI-only, created 2023+	30299
+PV654916.1	ncbi	no accession-level twin, NCBI-only, created 2023+	64266
+PV654973.1	ncbi	no accession-level twin, NCBI-only, created 2023+	62238
+AF124843.1	ncbi	no accession-level twin, NCBI-only, created <2008	1905
+AY048738.1	ncbi	no accession-level twin, NCBI-only, created <2008	2891
+CP000396.1	ncbi	no accession-level twin, NCBI-only, created <2008	59958
+CP000710.1	ncbi	no accession-level twin, NCBI-only, created <2008	11934
+CP000722.1	ncbi	no accession-level twin, NCBI-only, created <2008	70305
+J03319.1	ncbi	no accession-level twin, NCBI-only, created <2008	2140
+NC_001456.1	ncbi	no accession-level twin, NCBI-only, created <2008	3054
+CP001136.1	plsdb	no accession-level twin, PLSDB-only, created 2008-2013	43703
+CP003092.1	plsdb	no accession-level twin, PLSDB-only, created 2008-2013	115232
+KC170281.1	plsdb	no accession-level twin, PLSDB-only, created 2008-2013	33736
+NC_013930.1	plsdb	no accession-level twin, PLSDB-only, created 2008-2013	240256
+NZ_AM886278.1	plsdb	no accession-level twin, PLSDB-only, created 2008-2013	7499
+NZ_CP016167.1	plsdb	no accession-level twin, PLSDB-only, created 2014-2018	2125
+NZ_CP017109.1	plsdb	no accession-level twin, PLSDB-only, created 2014-2018	29788
+NZ_CP019762.1	plsdb	no accession-level twin, PLSDB-only, created 2014-2018	21891
+NZ_CP027370.1	plsdb	no accession-level twin, PLSDB-only, created 2014-2018	176149
+NZ_LT985310.1	plsdb	no accession-level twin, PLSDB-only, created 2014-2018	35258
+CP056478.1	plsdb	no accession-level twin, PLSDB-only, created 2019-2022	4921
+CP067876.1	plsdb	no accession-level twin, PLSDB-only, created 2019-2022	15271
+NZ_CP044088.1	plsdb	no accession-level twin, PLSDB-only, created 2019-2022	1410
+NZ_LR025089.1	plsdb	no accession-level twin, PLSDB-only, created 2019-2022	220174
+OW849423.1	plsdb	no accession-level twin, PLSDB-only, created 2019-2022	63589
+CP086652.1	plsdb	no accession-level twin, PLSDB-only, created 2023+	13075
+CP098935.1	plsdb	no accession-level twin, PLSDB-only, created 2023+	98231
+CP098994.1	plsdb	no accession-level twin, PLSDB-only, created 2023+	5875
+CP131047.1	plsdb	no accession-level twin, PLSDB-only, created 2023+	32339
+NZ_OY754854.1	plsdb	no accession-level twin, PLSDB-only, created 2023+	8119
+EF221636.1	plsdb	no accession-level twin, PLSDB-only, created <2008	2175
+NC_002013.1	plsdb	no accession-level twin, PLSDB-only, created <2008	2910
+NC_004833.1	plsdb	no accession-level twin, PLSDB-only, created <2008	1488
+NC_005701.1	plsdb	no accession-level twin, PLSDB-only, created <2008	1669
+NC_008790.1	plsdb	no accession-level twin, PLSDB-only, created <2008	45025
+CP004524.1	ncbi	taxonomy filter expected: eukaryote	6303
+CP004548.1	ncbi	taxonomy filter expected: eukaryote	6117
+AF416989.1	ncbi	taxonomy filter expected: synthetic construct	6192
+AY159365.1	ncbi	taxonomy filter expected: synthetic construct	7494
+D10842.1	ncbi	title filter expected: 'complete'	1509
+M96957.1	ncbi	title filter expected: 'complete'	2476
+AUPT01000023.1	ncbi	title filter expected: 'contig'	8882
+CP163886.1	ncbi	title filter expected: 'contig'	5136
+CP000276.1	ncbi	title filter expected: 'fragment'	21928
+CP000404.1	ncbi	title filter expected: 'fragment'	8579
+AF022114.1	ncbi	title filter expected: 'gene'	1775
+AF543471.1	ncbi	title filter expected: 'gene'	5131
+EU105468.1	ncbi	title filter expected: 'insertion element'	9300
+AF060871.1	ncbi	title filter expected: 'insertion sequence'	13151
+KC999080.2	ncbi	title filter expected: 'insertion sequence'	9046
+FJ004895.1	ncbi	title filter expected: 'integron'	10925
+HQ875011.1	ncbi	title filter expected: 'integron'	4050
+AF449498.2	ncbi	title filter expected: 'locus'	21019
+U77087.1	ncbi	title filter expected: 'locus'	1696
+AY316524.1	ncbi	title filter expected: 'operon'	3509
+J02591.1	ncbi	title filter expected: 'operon'	4347
+FJ705312.1	ncbi	title filter expected: 'partial sequence'	3192
+FJ844401.1	ncbi	title filter expected: 'partial sequence'	5244
+AP026728.1	ncbi	title filter expected: 'phage'	31251
+KF664568.1	ncbi	title filter expected: 'phage'	10621
+AF105019.1	ncbi	title filter expected: 'region'	38245
+HM565230.1	ncbi	title filter expected: 'region'	1063
+AVEZ01000044.1	ncbi	title filter expected: 'scaffold'	7914
+AVEZ01000046.1	ncbi	title filter expected: 'scaffold'	6283
+AF288421.1	ncbi	title filter expected: 'synthetic'	6447
+GQ925917.1	ncbi	title filter expected: 'synthetic'	40000
+AB049198.1	ncbi	title filter expected: 'transposon'	15604
+EF059914.1	ncbi	title filter expected: 'transposon'	6585
+U14127.1	ncbi	title filter expected: 'vector'	5508
+U35126.1	ncbi	title filter expected: 'vector'	4051
+AZNS01000034.1	ncbi	title filter expected: 'whole genome shotgun'	37565
+AZNT01000024.1	ncbi	title filter expected: 'whole genome shotgun'	37852
+A13198.1	ncbi	title matches neither Orlek inclusion nor exclusion pattern / odd old record	7336
+M11163.1	ncbi	title matches neither Orlek inclusion nor exclusion pattern / odd old record	1913
+M11815.1	ncbi	title matches neither Orlek inclusion nor exclusion pattern / odd old record	8876
+X51320.1	ncbi	title matches neither Orlek inclusion nor exclusion pattern / odd old record	1508
+CP100399.2	ncbi	twin with version drift (lengths differ)	35502
+CP109514.2	ncbi	twin with version drift (lengths differ)	205306
+CP120605.2	ncbi	twin with version drift (lengths differ)	32388
+NZ_CP100399.1	plsdb	twin with version drift (lengths differ)	44579
+NZ_CP109514.1	plsdb	twin with version drift (lengths differ)	205385
+NZ_CP120605.1	plsdb	twin with version drift (lengths differ)	20604
+CP068702.2	plsdb	twin with version drift (same length)	18956
+CP070291.2	ncbi	twin with version drift (same length)	96586
+CP070300.2	ncbi	twin with version drift (same length)	97847
+KY000068.2	ncbi	twin with version drift (same length)	200539
+NZ_CP068702.1	ncbi	twin with version drift (same length)	18956
+NZ_CP070291.1	plsdb	twin with version drift (same length)	96586
+NZ_CP070300.1	plsdb	twin with version drift (same length)	97847
+NZ_KY000068.1	plsdb	twin with version drift (same length)	200539
+AP031464.1	plsdb	twin: PLSDB INSDC + NCBI NZ_ RefSeq	196566
+CP035920.1	plsdb	twin: PLSDB INSDC + NCBI NZ_ RefSeq	90006
+CP124581.1	plsdb	twin: PLSDB INSDC + NCBI NZ_ RefSeq	4757
+CP124593.1	plsdb	twin: PLSDB INSDC + NCBI NZ_ RefSeq	10375
+CP151669.1	plsdb	twin: PLSDB INSDC + NCBI NZ_ RefSeq	58104
+NZ_AP031464.1	ncbi	twin: PLSDB INSDC + NCBI NZ_ RefSeq	196566
+NZ_CP035920.1	ncbi	twin: PLSDB INSDC + NCBI NZ_ RefSeq	90006
+NZ_CP124581.1	ncbi	twin: PLSDB INSDC + NCBI NZ_ RefSeq	4757
+NZ_CP124593.1	ncbi	twin: PLSDB INSDC + NCBI NZ_ RefSeq	10375
+NZ_CP151669.1	ncbi	twin: PLSDB INSDC + NCBI NZ_ RefSeq	58104
+NZ_OX344835.1	ncbi	twin: PLSDB INSDC + NCBI NZ_ RefSeq	43666
+OX344835.1	plsdb	twin: PLSDB INSDC + NCBI NZ_ RefSeq	43666
+CP000779.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	74117
+CP000824.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	5601
+CP002093.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	94824
+CP002968.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	102535
+CP003636.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	28816
+D10841.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	2287
+FJ207465.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	5713
+FO681495.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	45224
+GQ484954.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	42602
+HE717025.1	ncbi	twin: PLSDB NC_ RefSeq + NCBI INSDC source	3329
+NC_002060.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	2287
+NC_009794.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	5601
+NC_010846.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	74117
+NC_011605.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	5713
+NC_017665.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	102535
+NC_017670.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	3329
+NC_017727.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	94824
+NC_019213.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	42602
+NC_019742.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	28816
+NC_022539.1	plsdb	twin: PLSDB NC_ RefSeq + NCBI INSDC source	45224
+AP017565.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	111135
+AP025549.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	7278
+CP012704.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	30496
+CP015152.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	171171
+CP016558.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	52449
+CP030108.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	2359
+CP033710.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	69815
+CP038274.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	47309
+CP047006.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	46161
+CP047322.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	2473
+CP058291.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	9540
+CP063316.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	7058
+CP063998.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	41956
+CP071894.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	45402
+CP072312.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	84178
+CP073834.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	15634
+CP074150.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	94231
+CP081866.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	55288
+CP083023.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	5359
+CP090997.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	7169
+CP091055.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	2667
+CP092686.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	77175
+CP094112.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	3477
+CP106859.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	4110
+CP109569.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	50215
+CP114885.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	4565
+CP118694.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	87095
+CP121005.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	24483
+CP125141.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	9294
+CP131132.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	221542
+CP146078.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	94902
+KR822247.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	74852
+KT352922.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	7547
+KX856065.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	187257
+KY000073.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	201992
+MG886287.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	5361
+MH121702.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	47686
+MT039219.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	70304
+MZ753460.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	138583
+NZ_AP017565.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	111135
+NZ_AP025549.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	7278
+NZ_CP012704.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	30496
+NZ_CP015152.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	171171
+NZ_CP016558.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	52449
+NZ_CP030108.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	2359
+NZ_CP033710.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	69815
+NZ_CP038274.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	47309
+NZ_CP047006.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	46161
+NZ_CP047322.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	2473
+NZ_CP058291.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	9540
+NZ_CP063316.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	7058
+NZ_CP063998.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	41956
+NZ_CP071894.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	45402
+NZ_CP072312.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	84178
+NZ_CP073834.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	15634
+NZ_CP074150.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	94231
+NZ_CP081866.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	55288
+NZ_CP083023.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	5359
+NZ_CP090997.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	7169
+NZ_CP091055.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	2667
+NZ_CP092686.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	77175
+NZ_CP094112.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	3477
+NZ_CP106859.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	4110
+NZ_CP109569.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	50215
+NZ_CP114885.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	4565
+NZ_CP118694.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	87095
+NZ_CP121005.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	24483
+NZ_CP125141.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	9294
+NZ_CP131132.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	221542
+NZ_CP146078.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	94902
+NZ_KR822247.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	74852
+NZ_KT352922.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	7547
+NZ_KX856065.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	187257
+NZ_KY000073.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	201992
+NZ_MG886287.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	5361
+NZ_MH121702.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	47686
+NZ_MT039219.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	70304
+NZ_MZ753460.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	138583
+NZ_OP242229.1	plsdb	twin: PLSDB NZ_ RefSeq + NCBI INSDC	98237
+OP242229.1	ncbi	twin: PLSDB NZ_ RefSeq + NCBI INSDC	98237
+CP075598.1	ncbi	twin: both in NCBI set	33508
+CP077580.1	ncbi	twin: both in NCBI set	5698
+CP096311.1	ncbi	twin: both in NCBI set	166775
+CP122367.1	ncbi	twin: both in NCBI set	70100
+CP157821.1	ncbi	twin: both in NCBI set	4644
+CP186633.1	ncbi	twin: both in NCBI set	243522
+CP194074.1	ncbi	twin: both in NCBI set	109319
+NZ_CP075598.1	ncbi	twin: both in NCBI set	33508
+NZ_CP077580.1	ncbi	twin: both in NCBI set	5698
+NZ_CP096311.1	ncbi	twin: both in NCBI set	166775
+NZ_CP122367.1	ncbi	twin: both in NCBI set	70100
+NZ_CP157821.1	ncbi	twin: both in NCBI set	4644
+NZ_CP186633.1	ncbi	twin: both in NCBI set	243522
+NZ_CP194074.1	ncbi	twin: both in NCBI set	109319
+NZ_PV654812.1	ncbi	twin: both in NCBI set	15056
+PV654812.1	ncbi	twin: both in NCBI set	15056
+AB011548.2	plsdb	twin: both members inside PLSDB	3306
+AE006471.2	plsdb	twin: both members inside PLSDB	93933
+LC483178.2	plsdb	twin: both members inside PLSDB	93889
+NC_002127.1	plsdb	twin: both members inside PLSDB	3306
+NC_003277.2	plsdb	twin: both members inside PLSDB	93933
+NZ_LC483178.1	plsdb	twin: both members inside PLSDB	93836
+NZ_CP118754.1	plsdb	two versions of one accession inside PLSDB	174118
+NZ_CP118754.2	plsdb	two versions of one accession inside PLSDB	174118
+NZ_CP119135.1	plsdb	two versions of one accession inside PLSDB	191382
+NZ_CP119135.2	plsdb	two versions of one accession inside PLSDB	191380
+NZ_CP128378.1	plsdb	two versions of one accession inside PLSDB	286732
+NZ_CP128378.2	plsdb	two versions of one accession inside PLSDB	286682
