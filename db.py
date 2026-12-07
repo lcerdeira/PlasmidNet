@@ -68,8 +68,9 @@ def _ncbi_counted_where(alias="e"):
 
     Left out, when import_curation.py has loaded them: records flagged as a
     copy of another record (``ncbi_redundant``: the RefSeq/INSDC twin of a
-    record already listed, or the same sequence as a PLSDB plasmid) and
-    records the curation pipeline removed (``curation``).
+    record already listed, or the same sequence as a PLSDB plasmid or as
+    another NCBI record) and records the curation pipeline removed
+    (``curation``).
     """
     parts = []
     if has_table("ncbi_redundant"):
@@ -1796,9 +1797,22 @@ def curation_info(accession):
         if twin:
             info = dict(info or {"accession": accession})
             info["twin"], info["twin_set"] = twin["twin"], twin["twin_set"]
-            # for twin_set 'plsdb_sequence': identical, rotation,
-            # reverse_complement or rotation_revcomp
+            # twin_set: 'plsdb' / 'ncbi' (accession twins), 'plsdb_sequence' /
+            # 'ncbi_sequence' (same sequence).  For 'plsdb_sequence' the
+            # evidence is identical, rotation, reverse_complement or
+            # rotation_revcomp
             info["twin_evidence"] = twin["evidence"] or ""
+            # the twin can itself be the copy of another record: follow it to
+            # the record that is counted
+            counted_as, seen = twin["twin"], {accession}
+            while counted_as not in seen:
+                seen.add(counted_as)
+                step = q1("SELECT twin FROM ncbi_redundant WHERE accession = ?",
+                          (counted_as,))
+                if not step:
+                    break
+                counted_as = step["twin"]
+            info["counted_as"] = counted_as
     return info
 
 

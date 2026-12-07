@@ -131,14 +131,15 @@ The PLSDB record table names the INSDC original of each `NC_` record; without
 it (drop the first command and `--plsdb-nuccore-csv`) only the `NZ_` copies
 are matched. Step 00 reads the database and takes a few seconds.
 
-Some NCBI records carry the sequence of a PLSDB plasmid under an unrelated
-accession, which only a comparison of the sequences shows. The curation
-pipeline lists them (step 07, `07_containment/ncbi_vs_plsdb.tsv`, 11 MB); copy
-that file from the machine that ran the pipeline and flag them too, so that
-no plasmid of PLSDB is counted a second time from NCBI:
+Some NCBI records carry a sequence that is already counted, of a PLSDB plasmid
+or of another NCBI record, under an unrelated accession, which only a
+comparison of the sequences shows. The curation pipeline lists them (step 07,
+`07_containment/ncbi_vs_plsdb.tsv`, 11 MB); copy that file from the machine
+that ran the pipeline and flag them too, so that no sequence is counted twice
+between PLSDB and NCBI or within the NCBI records:
 
 ```bash
-python3 import_curation.py --plsdb-duplicates /tmp/plasmidnet_cur/ncbi_vs_plsdb.tsv
+python3 import_curation.py --duplicates /tmp/plasmidnet_cur/ncbi_vs_plsdb.tsv
 ```
 
 Run it after `--overlap`, and again whenever `--overlap` is run (that command

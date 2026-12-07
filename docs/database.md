@@ -172,15 +172,24 @@ PlasmidNet treats the two copies as one plasmid:
   many records are not counted.
 - The Viewer accepts either accession: opening `CP031107.1` shows the typing,
   resistance and pling data PLSDB holds for `NZ_CP031107.1`.
-- `import_curation.py --plsdb-duplicates` adds the NCBI records that carry the
-  sequence of a PLSDB plasmid under an unrelated accession, which the
-  accessions cannot show. They come from step 07 of the curation pipeline
-  below, which compares the sequences: identical, or the same circular
-  molecule written from another start position or on the other strand. With
-  both imports no plasmid of PLSDB is counted a second time from NCBI. In the
-  Viewer such a record opens as an NCBI record with a note naming the PLSDB
-  plasmid it equals; the PLSDB typing is not shown for it, because host and
-  sample belong to the other record.
+- `import_curation.py --duplicates` adds what the accessions cannot show: the
+  NCBI records that carry a sequence already counted under an unrelated
+  accession. They come from step 07 of the curation pipeline below, which
+  compares the sequences: identical, or the same circular molecule written
+  from another start position or on the other strand. Two kinds are flagged
+  (`twin_set` in `ncbi_redundant`):
+  - `plsdb_sequence`: the sequence of a PLSDB plasmid. In the Viewer such a
+    record opens as an NCBI record with a note naming the PLSDB plasmid it
+    equals; the PLSDB typing is not shown for it, because host and sample
+    belong to the other record.
+  - `ncbi_sequence`: the sequence of another NCBI record. One record is kept
+    per sequence: the RefSeq one, then the highest version, which is the rule
+    of the pipeline. The others open in the Viewer with a note naming it.
+
+  With both imports no sequence is counted twice between PLSDB and NCBI, or
+  within the NCBI records. PLSDB itself is counted as it is published, and it
+  does list the same sequence under several records, mostly the same plasmid
+  found in different isolates (the figures are in `curation/README.md`).
 
 ```bash
 W=/tmp/plasmidnet_cur
@@ -189,11 +198,11 @@ python curation/00_accession_overlap_from_db.py --out-dir $W/00_db \
     --plsdb-nuccore-csv $W/01_plsdb/nuccore.csv
 python import_curation.py --overlap $W/00_db/db_records.tsv
 # after the curation pipeline has run (WORK is its work directory):
-python import_curation.py --plsdb-duplicates WORK/07_containment/ncbi_vs_plsdb.tsv
+python import_curation.py --duplicates WORK/07_containment/ncbi_vs_plsdb.tsv
 python import_curation.py --clear      # back to the raw counts
 ```
 
-`--overlap` rebuilds the table, so give `--plsdb-duplicates` again (or both in
+`--overlap` rebuilds the table, so give `--duplicates` again (or both in
 one command) whenever it is run.
 
 Step 00 reads the database only (no sequences) and writes a report next to
