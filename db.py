@@ -66,9 +66,10 @@ def has_table(name):
 def _ncbi_counted_where(alias="e"):
     """SQL condition selecting the ncbi_extra rows that count as plasmids.
 
-    Left out, when import_curation.py has loaded them: records flagged as the
-    RefSeq/INSDC twin of another record (``ncbi_redundant``) and records the
-    curation pipeline removed (``curation``).
+    Left out, when import_curation.py has loaded them: records flagged as a
+    copy of another record (``ncbi_redundant``: the RefSeq/INSDC twin of a
+    record already listed, or the same sequence as a PLSDB plasmid) and
+    records the curation pipeline removed (``curation``).
     """
     parts = []
     if has_table("ncbi_redundant"):
@@ -1790,11 +1791,14 @@ def curation_info(accession):
     if has_table("curation"):
         info = q1("SELECT * FROM curation WHERE accession = ?", (accession,))
     if has_table("ncbi_redundant"):
-        twin = q1("SELECT twin, twin_set FROM ncbi_redundant WHERE accession = ?",
-                  (accession,))
+        twin = q1("SELECT twin, twin_set, evidence FROM ncbi_redundant "
+                  "WHERE accession = ?", (accession,))
         if twin:
             info = dict(info or {"accession": accession})
             info["twin"], info["twin_set"] = twin["twin"], twin["twin_set"]
+            # for twin_set 'plsdb_sequence': identical, rotation,
+            # reverse_complement or rotation_revcomp
+            info["twin_evidence"] = twin["evidence"] or ""
     return info
 
 

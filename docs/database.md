@@ -30,7 +30,7 @@ the banner of the dashboard and in `GET /api/stats`.
 | `ncbi_extra` | NCBI plasmids that are not in PLSDB (metadata only) |
 | `pling` | pling community and subcommunity per PLSDB plasmid |
 | `sync_log` | One row per run of the NCBI sync |
-| `ncbi_redundant` | NCBI records that are the RefSeq/INSDC copy of another record (optional, see below) |
+| `ncbi_redundant` | NCBI records that are a plasmid already listed: the RefSeq/INSDC copy of another record, or the same sequence as a PLSDB plasmid (optional, see below) |
 | `curation` | Outcome of the curation pipeline per record (optional, see below) |
 | `seq_platform` | Sequencing platform, assembly method and coverage per record (optional, see below) |
 
@@ -172,6 +172,15 @@ PlasmidNet treats the two copies as one plasmid:
   many records are not counted.
 - The Viewer accepts either accession: opening `CP031107.1` shows the typing,
   resistance and pling data PLSDB holds for `NZ_CP031107.1`.
+- `import_curation.py --plsdb-duplicates` adds the NCBI records that carry the
+  sequence of a PLSDB plasmid under an unrelated accession, which the
+  accessions cannot show. They come from step 07 of the curation pipeline
+  below, which compares the sequences: identical, or the same circular
+  molecule written from another start position or on the other strand. With
+  both imports no plasmid of PLSDB is counted a second time from NCBI. In the
+  Viewer such a record opens as an NCBI record with a note naming the PLSDB
+  plasmid it equals; the PLSDB typing is not shown for it, because host and
+  sample belong to the other record.
 
 ```bash
 W=/tmp/plasmidnet_cur
@@ -179,8 +188,13 @@ python curation/01_download_plsdb.py --out-dir $W/01_plsdb --skip-fasta    # PLS
 python curation/00_accession_overlap_from_db.py --out-dir $W/00_db \
     --plsdb-nuccore-csv $W/01_plsdb/nuccore.csv
 python import_curation.py --overlap $W/00_db/db_records.tsv
+# after the curation pipeline has run (WORK is its work directory):
+python import_curation.py --plsdb-duplicates WORK/07_containment/ncbi_vs_plsdb.tsv
 python import_curation.py --clear      # back to the raw counts
 ```
+
+`--overlap` rebuilds the table, so give `--plsdb-duplicates` again (or both in
+one command) whenever it is run.
 
 Step 00 reads the database only (no sequences) and writes a report next to
 its output; the report of the run on the current database is kept in

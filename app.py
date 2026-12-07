@@ -2681,9 +2681,10 @@ def stats_row():
                              className="hero-sync"))
     if live["ncbi_not_counted"]:
         synced.append(html.P(
-            f"{live['ncbi_not_counted']:,} NCBI records are not counted: they are "
-            "the RefSeq or INSDC copy of a plasmid already listed, or were set "
-            "aside by curation.", className="hero-sync"))
+            f"{live['ncbi_not_counted']:,} NCBI records are not counted: each is "
+            "a plasmid already listed (its RefSeq or INSDC copy, or the same "
+            "sequence as a PLSDB plasmid) or was set aside by curation.",
+            className="hero-sync"))
     return html.Div(className="hero-banner", children=[
         html.Div(className="hero-inner", children=[
             html.Img(src="/assets/logo.png", className="hero-logo"),
@@ -5301,8 +5302,22 @@ def _render_plasmid_view(accession, plsdb_data, gb_data, uploaded_name=None,
         # the fetched record carries the version the database keys it by
         info = db.curation_info(plasmid_feat["accession"]) or db.curation_info(accession)
         if info and info.get("twin"):
-            notices.append(f"This record is a copy of {info['twin']}, which is "
-                           "counted in its place.")
+            if info.get("twin_set") == "plsdb_sequence":
+                how = {
+                    "identical": "exactly the same sequence as",
+                    "rotation": "the same circular sequence, written from "
+                                "another start position, as",
+                    "reverse_complement": "the same sequence, written on the "
+                                          "other strand, as",
+                    "rotation_revcomp": "the same circular sequence, written "
+                                        "from another start position on the "
+                                        "other strand, as",
+                }.get(info.get("twin_evidence"), "the same sequence as")
+                notices.append(f"This record has {how} the PLSDB plasmid "
+                               f"{info['twin']}, which is counted in its place.")
+            else:
+                notices.append(f"This record is a copy of {info['twin']}, which "
+                               "is counted in its place.")
     elif plsdb_acc != accession:
         notices.append(f"PLSDB holds this plasmid as {plsdb_acc}; typing, "
                        "resistance and cluster data come from that record.")

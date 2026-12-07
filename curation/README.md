@@ -372,6 +372,21 @@ the default rules and `FINAL_ARGS=--gzip`. The reports are in [`reports/`](repor
 * Sequencing platform of the kept records: hybrid 43.9%, PacBio 19.7%, Oxford Nanopore 16.4%,
   not stated 11.2%, Illumina 7.2%, all others below 1% each.
 
+What the dashboard uses of this: the duplicates between PLSDB and the NCBI set, and nothing
+else (no quality filter, and PLSDB is counted as published). 61,129 NCBI-set records are a
+PLSDB plasmid again - 54,784 as its RefSeq/INSDC twin and 6,345 with the same sequence under
+an unrelated accession (1,630 identical, 3,682 rotations, 1,024 rotated reverse complements,
+9 reverse complements). They are loaded with
+
+```bash
+python import_curation.py --overlap WORK/00_db/db_records.tsv \
+    --plsdb-duplicates WORK/07_containment/ncbi_vs_plsdb.tsv
+```
+
+which leaves 31,408 NCBI records counted next to the 72,556 of PLSDB. The whole result
+(`--curated WORK/10_final/curated_records.tsv`) would also set aside the records removed by
+the quality filters and the exact duplicates inside the NCBI set.
+
 Checked afterwards with separate code (brute force, its own FASTA reader): 824 removed
 duplicates sampled across the four relations all have the relation recorded; all 82,679 pairs
 of kept records of equal length up to 400 kb were compared and none is a rotation or reverse
