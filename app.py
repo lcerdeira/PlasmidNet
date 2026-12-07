@@ -2683,7 +2683,8 @@ def stats_row():
         synced.append(html.P(
             f"{live['ncbi_not_counted']:,} NCBI records are not counted: each is "
             "a plasmid already listed (its RefSeq or INSDC copy, or the same "
-            "sequence as a PLSDB plasmid) or was set aside by curation.",
+            "sequence as a PLSDB plasmid)"
+            + (" or was set aside by curation." if db.has_table("curation") else "."),
             className="hero-sync"))
     return html.Div(className="hero-banner", children=[
         html.Div(className="hero-inner", children=[
