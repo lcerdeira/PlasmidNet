@@ -36,9 +36,9 @@ The Analytics tab provides confound decomposition to answer: **are regional diff
 
 **Question**: What features best predict mobility?
 
-**Method**: XGBoost classifier trained on 57,580 plasmids. Features: country, genus, host source, year, length, GC%, Inc groups.
+**Method**: XGBoost classifier trained on the geolocated plasmids whose location names a country. Features: country, genus, host source, year, length, GC%, Inc groups.
 
-**Results**: 82.6% accuracy. SHAP values show feature importance.
+**Results**: about 82% accuracy (the chart gives the current figure). SHAP values show feature importance.
 
 If "Country" ranks high after controlling for species, host source, and year → regional differences are independent.
 

@@ -635,8 +635,9 @@ def build_correlations():
 
 def geo_plasmid_data():
     """
-    Return per-plasmid geographic data joined with typing and AMR info.
-    Used for global maps, country comparisons, and temporal animations.
+    Return per-plasmid geographic data joined with typing info, for the
+    global map. Every plasmid with coordinates is returned; ``country`` is
+    empty when the location names none (an ocean, a research station).
     """
     rows = q("""
         SELECT
@@ -647,7 +648,7 @@ def geo_plasmid_data():
         FROM nuccore n
         JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
         JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC
-        WHERE b.country != '' AND b.lat IS NOT NULL AND b.lng IS NOT NULL
+        WHERE b.lat IS NOT NULL AND b.lng IS NOT NULL
     """)
     return rows
 
@@ -656,6 +657,17 @@ def geo_plasmid_count():
     """Number of plasmids with a sampling location (those on the global map)."""
     return scalar("""
         SELECT COUNT(*)
+        FROM nuccore n
+        JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
+        JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC
+        WHERE b.lat IS NOT NULL AND b.lng IS NOT NULL
+    """) or 0
+
+
+def geo_country_count():
+    """Number of countries and territories the geolocated plasmids come from."""
+    return scalar("""
+        SELECT COUNT(DISTINCT b.country)
         FROM nuccore n
         JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
         JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC
@@ -716,62 +728,65 @@ def geo_country_inc_top(limit=15):
     return result
 
 
-def geo_temporal_data():
-    """Year-by-year plasmid appearance per country for animation."""
+def _country_points():
+    """One point per country: the coordinates most of its plasmids share.
+
+    Records that name only the country share the point the geocoder gives
+    for that country, and they are the largest group for most countries. A
+    country without such records is shown at its largest sampling site.
+    """
     rows = q("""
+        SELECT b.country, b.lat, b.lng, COUNT(*) AS cnt
+        FROM nuccore n
+        JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
+        WHERE b.country != '' AND b.lat IS NOT NULL AND b.lng IS NOT NULL
+        GROUP BY b.country, b.lat, b.lng
+        ORDER BY cnt DESC, b.lat, b.lng
+    """)
+    points = {}
+    for r in rows:
+        points.setdefault(r["country"], (r["lat"], r["lng"]))
+    return points
+
+
+def _geo_temporal(join="", where="", params=()):
+    """Plasmids per year and country since 2000, each country at its point."""
+    rows = q(f"""
         SELECT
             SUBSTR(n.NUCCORE_CreateDate, 1, 4) AS year,
-            b.country, b.lat, b.lng,
+            b.country,
             COUNT(*) AS cnt
         FROM nuccore n
         JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
-        WHERE b.country != '' AND b.lat IS NOT NULL
+        {join}
+        WHERE b.country != '' AND b.lat IS NOT NULL AND b.lng IS NOT NULL
+          {where}
           AND LENGTH(n.NUCCORE_CreateDate) >= 4
           AND CAST(SUBSTR(n.NUCCORE_CreateDate, 1, 4) AS INTEGER) >= 2000
         GROUP BY year, b.country
         ORDER BY year, cnt DESC
-    """)
+    """, params)
+    points = _country_points()
+    for r in rows:
+        r["lat"], r["lng"] = points[r["country"]]
     return rows
+
+
+def geo_temporal_data():
+    """Year-by-year plasmid appearance per country for animation."""
+    return _geo_temporal()
 
 
 def geo_temporal_inc(inc_group="IncFIB"):
     """Year-by-year spread of a specific Inc group across countries."""
-    rows = q("""
-        SELECT
-            SUBSTR(n.NUCCORE_CreateDate, 1, 4) AS year,
-            b.country, b.lat, b.lng,
-            COUNT(*) AS cnt
-        FROM nuccore n
-        JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
-        JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC
-        WHERE b.country != '' AND b.lat IS NOT NULL
-          AND t.rep_type LIKE ?
-          AND LENGTH(n.NUCCORE_CreateDate) >= 4
-          AND CAST(SUBSTR(n.NUCCORE_CreateDate, 1, 4) AS INTEGER) >= 2000
-        GROUP BY year, b.country
-        ORDER BY year, cnt DESC
-    """, (f"%{inc_group}%",))
-    return rows
+    return _geo_temporal("JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC",
+                         "AND t.rep_type LIKE ?", (f"%{inc_group}%",))
 
 
 def geo_temporal_mobility(mobility_type="conjugative"):
     """Year-by-year spread of a mobility type across countries."""
-    rows = q("""
-        SELECT
-            SUBSTR(n.NUCCORE_CreateDate, 1, 4) AS year,
-            b.country, b.lat, b.lng,
-            COUNT(*) AS cnt
-        FROM nuccore n
-        JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
-        JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC
-        WHERE b.country != '' AND b.lat IS NOT NULL
-          AND t.predicted_mobility = ?
-          AND LENGTH(n.NUCCORE_CreateDate) >= 4
-          AND CAST(SUBSTR(n.NUCCORE_CreateDate, 1, 4) AS INTEGER) >= 2000
-        GROUP BY year, b.country
-        ORDER BY year, cnt DESC
-    """, (mobility_type,))
-    return rows
+    return _geo_temporal("JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC",
+                         "AND t.predicted_mobility = ?", (mobility_type,))
 
 
 # ── Host / source correlations ─────────────────────────────────────
@@ -1692,8 +1707,7 @@ EXPORT_QUERIES = {
                   t.predicted_mobility, t.rep_type
            FROM nuccore n
            JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
-           JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC
-           WHERE b.country != ''""",
+           JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC""",
     ),
     "ncbi_extra": (
         "NCBI Extra Plasmids",

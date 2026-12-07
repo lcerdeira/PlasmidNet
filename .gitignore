@@ -21,6 +21,7 @@ data/*.json
 data/raw/
 data/gb_*.json
 data/gb_text_*.json
+data/country_before_fix.csv
 
 # Figshare exports
 figshare/

@@ -84,11 +84,20 @@ Computed over the PLSDB plasmids, which carry full typing:
    only a country share one point in that country. Hovering a dot gives the
    place, the number of plasmids and their most frequent replicons (for a
    single plasmid, its accession).
-2. **Country comparison**: mobility and Inc distribution in the top 20 countries
+2. **Country comparison**: mobility and Inc distribution in the countries with
+   the most plasmids
 3. **Temporal spread animations**: all plasmids, a chosen Inc group or a
-   mobility type
+   mobility type, one dot per country
 4. **Plasmid host and source**: human, animal, soil, water, food, environment,
    with heat maps of Inc groups and AMR by host
+
+The country is read from the location text of the sample, which names it
+either first ("China,changchun") or last (a street address ending in
+"South Korea"); see [the location table](database.md#sample-locations). A few
+locations name no country: an ocean, a bay, a research station. Their plasmids
+are on the map and in the number of geolocated plasmids given under the
+title, and are left out of the country comparison and of the animations. The
+number of countries and territories under the title is counted from the data.
 
 ## Analytics
 

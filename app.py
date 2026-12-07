@@ -1775,11 +1775,11 @@ def _build_animated_map(raw_data, color_scale="YlOrRd", height=550):
     """Animated map of the plasmids reported per country up to each year.
 
     raw_data: rows of year, country, lat, lng and cnt, ordered by year.
+    Every row of a country carries the same point (db._country_points).
     """
     if not raw_data:
         return go.Figure()
 
-    # A country keeps the coordinates of its first row.
     place, by_year = {}, {}
     for r in raw_data:
         place.setdefault(r["country"], (round(r["lat"], 3), round(r["lng"], 3)))
@@ -3421,7 +3421,7 @@ def geography_tab():
         html.Div(className="section-header", children=[
             html.H2("Geographic Distribution", className="section-title"),
             html.P(f"{db.geo_plasmid_count():,} geolocated plasmids from PLSDB "
-                   "across 100+ countries",
+                   f"across {db.geo_country_count():,} countries and territories",
                    className="chart-subtitle"),
         ]),
 

@@ -26,7 +26,7 @@ the banner of the dashboard and in `GET /api/stats`.
 | `plasmidfinder` | PlasmidFinder typing results |
 | `typing_markers` | MOB-suite markers with coordinates |
 | `pgap_features` | PGAP annotations (toxin–antitoxin, phage, transposase) |
-| `biosample_location` | Geographic locations with host category |
+| `biosample_location` | Sample locations: coordinates, country and host category ([details](#sample-locations)) |
 | `ncbi_extra` | NCBI plasmids that are not in PLSDB (metadata only) |
 | `pling` | pling community and subcommunity per PLSDB plasmid |
 | `sync_log` | One row per run of the NCBI sync |
@@ -97,6 +97,58 @@ the subcommunities, the largest subcommunities by host genus, and a table), View
 and "compare with members"), Viewer → Compare (badges and homology tab), the
 `pling` CSV export and the [`/api/pling`](api.md) endpoints. Run
 `python import_pling.py --force` when the Zenodo record is updated.
+
+## Sample locations
+
+`biosample_location` holds one row per BioSample that PLSDB could place on
+the map:
+
+| Column | Content |
+|--------|---------|
+| `BIOSAMPLE_UID` | BioSample, as in `nuccore` |
+| `lat`, `lng` | Coordinates given by PLSDB |
+| `location_raw` | Location text given by PLSDB (`LOCATION_name`), unchanged |
+| `country` | Country or territory read from `location_raw`; empty when the text names none |
+| `ecosystem` | Ecosystem tags given by PLSDB |
+| `host_category` | Human, Animal, Soil, Water, Food, Environment or Other |
+
+`location_raw` comes in two shapes, and the country sits at opposite ends:
+
+| Shape | Example | Country |
+|---|---|---|
+| INSDC style | `China,changchun` · `Switzerland,Kanton Zug` · `USA` | first element |
+| Geocoded address | `은계보로, Yusan-ri, Icheon-si, 17391, South Korea` | last element |
+
+`countries.py` holds the list of country names (the INSDC country list, with
+the short forms USA, South Korea, Russia, Vietnam and Czechia) and their
+variants ("United States", "Viet Nam", "Korea", "Czech Republic", …). The
+first element is taken when it is a country, otherwise the last element when
+that is one. When neither is, `country` stays empty; nothing is guessed from
+the coordinates.
+
+- A territory that INSDC lists on its own (Hong Kong, Puerto Rico, Greenland,
+  Svalbard, Reunion, …) is kept as such when the text names it as the country.
+  A street address in Hong Kong ends in "Hong Kong, China" and counts as
+  China.
+- Oceans and seas are not countries; neither is a country that no longer
+  exists and has more than one successor (Czechoslovakia).
+- A row without a country keeps its coordinates: the plasmid is on the global
+  map and in the `geography` CSV export, and is left out of the charts by
+  country.
+
+`build_db.py` applies this when it loads `biosample.csv`. A database built
+before it did stores streets, buildings and hospitals as countries ("NH38",
+"Guggenheim Pavilion"); `fix_country.py` recomputes the column in place:
+
+```bash
+python fix_country.py            # report: before and after, texts without a country
+python fix_country.py --apply    # write, then restart the app
+python fix_country.py --restore data/country_before_fix.csv   # undo
+```
+
+Only `country` is written. The report lists every text that names no country
+and every text whose two ends name different countries ("USA,Georgia"), so
+that both can be read after a new PLSDB release.
 
 ## Harmonised resistance classes
 

@@ -13,6 +13,8 @@ import os
 import sqlite3
 import sys
 
+from countries import resolve_country
+
 RAW_DIR = os.path.join(os.path.dirname(__file__), "data", "raw")
 DB_PATH = os.path.join(os.path.dirname(__file__), "data", "plsdb.db")
 
@@ -281,52 +283,6 @@ def main():
             )
         """)
 
-        COUNTRY_BOUNDS = {
-            "USA": (24, 50, -125, -66), "China": (18, 54, 73, 135),
-            "Japan": (24, 46, 123, 146), "South Korea": (33, 39, 124, 132),
-            "India": (6, 36, 68, 98), "United Kingdom": (49, 61, -11, 2),
-            "Germany": (47, 55, 5, 16), "France": (41, 51, -5, 10),
-            "Spain": (36, 44, -10, 5), "Brazil": (-34, 6, -74, -34),
-            "Australia": (-44, -10, 113, 154), "Canada": (42, 72, -141, -52),
-            "Taiwan": (21, 26, 119, 123), "Thailand": (5, 21, 97, 106),
-            "Myanmar": (9, 29, 92, 102), "Bangladesh": (20, 27, 88, 93),
-            "Denmark": (54, 58, 8, 16), "Switzerland": (45, 48, 5, 11),
-            "Netherlands": (50, 54, 3, 8), "Italy": (36, 47, 6, 19),
-            "Sweden": (55, 70, 10, 25), "Russia": (41, 82, 19, 180),
-            "Mexico": (14, 33, -118, -86), "Vietnam": (8, 24, 102, 110),
-            "Indonesia": (-11, 6, 95, 141), "Singapore": (1, 2, 103, 104),
-            "Israel": (29, 34, 34, 36), "Turkey": (35, 42, 25, 45),
-            "Colombia": (-5, 14, -82, -66), "Nigeria": (4, 14, 2, 15),
-            "South Africa": (-35, -22, 16, 33), "Kenya": (-5, 6, 33, 42),
-            "Egypt": (22, 32, 24, 37), "Pakistan": (23, 37, 60, 78),
-            "Iran": (25, 40, 44, 64), "Argentina": (-55, -21, -74, -53),
-            "Norway": (57, 72, 4, 32), "Poland": (49, 55, 14, 25),
-            "Belgium": (49, 52, 2, 7), "Portugal": (36, 42, -10, -6),
-            "Greece": (34, 42, 19, 30), "Saudi Arabia": (16, 33, 34, 56),
-            "Philippines": (4, 21, 116, 127), "Malaysia": (0, 8, 99, 120),
-            "New Zealand": (-47, -34, 166, 179),
-        }
-        COUNTRY_FIXES = {
-            "United States": "USA", "United States of America": "USA",
-            "Republic of Korea": "South Korea", "Korea": "South Korea",
-            "United Kingdom of Great Britain and Northern Ireland": "United Kingdom",
-            "Viet Nam": "Vietnam", "Russian Federation": "Russia",
-            "Brasil": "Brazil", "Czech Republic": "Czechia",
-        }
-
-        def _normalize_country(raw, lat, lng):
-            if not raw:
-                return ""
-            parts = raw.split(",")
-            country = parts[0].strip()
-            if len(country) > 25:
-                # Try lat/lng lookup
-                for c, (la1, la2, lo1, lo2) in COUNTRY_BOUNDS.items():
-                    if la1 <= lat <= la2 and lo1 <= lng <= lo2:
-                        return c
-                return ""
-            return COUNTRY_FIXES.get(country, country)
-
         HUMAN_TAXIDS = {9606}
         ANIMAL_TAXIDS = {9823, 9913, 9031, 9615, 9685, 9940, 9796, 8839,
                          9825, 10090, 7460, 8030, 9986, 9598, 9544}
@@ -369,6 +325,7 @@ def main():
 
         batch = []
         rows = 0
+        no_country = 0
         with open(bio_path, newline="") as f:
             reader = csv.DictReader(f)
             for row in reader:
@@ -392,17 +349,21 @@ def main():
                         lat_f, lng_f = float(lat_s), float(lng_s)
                     except ValueError:
                         continue
-                    country = _normalize_country(loc_raw, lat_f, lng_f)
+                    # A location that names no country keeps its
+                    # coordinates and gets an empty country: it stays on the
+                    # map and out of the per-country charts.
+                    country = resolve_country(loc_raw)
                     host_cat = _classify_host(eco, pkg, taxid)
-                    if country:
-                        batch.append((buid, lat_f, lng_f, loc_raw, country,
-                                      eco, host_cat))
-                        rows += 1
-                        if len(batch) >= 5000:
-                            cur.executemany(
-                                "INSERT OR IGNORE INTO biosample_location "
-                                "VALUES (?,?,?,?,?,?,?)", batch)
-                            batch = []
+                    batch.append((buid, lat_f, lng_f, loc_raw, country,
+                                  eco, host_cat))
+                    rows += 1
+                    if not country:
+                        no_country += 1
+                    if len(batch) >= 5000:
+                        cur.executemany(
+                            "INSERT OR IGNORE INTO biosample_location "
+                            "VALUES (?,?,?,?,?,?,?)", batch)
+                        batch = []
         if batch:
             cur.executemany(
                 "INSERT OR IGNORE INTO biosample_location VALUES (?,?,?,?,?,?,?)",
@@ -410,7 +371,9 @@ def main():
         cur.execute("CREATE INDEX idx_bsloc_country ON biosample_location(country)")
         cur.execute("CREATE INDEX idx_bsloc_host ON biosample_location(host_category)")
         conn.commit()
-        print(f"  {rows:,} biosample locations")
+        print(f"  {rows:,} biosample locations "
+              f"({no_country:,} name no country; "
+              "python fix_country.py lists them)")
     else:
         print("biosample.csv not found, skipping location data")
 
