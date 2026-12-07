@@ -79,7 +79,11 @@ Computed over the PLSDB plasmids, which carry full typing:
 
 ## Geography
 
-1. **Global plasmid map** by mobility
+1. **Global plasmid map** by mobility: one dot for each sampling location and
+   mobility class, larger where more plasmids come from. Records that name
+   only a country share one point in that country. Hovering a dot gives the
+   place, the number of plasmids and their most frequent replicons (for a
+   single plasmid, its accession).
 2. **Country comparison**: mobility and Inc distribution in the top 20 countries
 3. **Temporal spread animations**: all plasmids, a chosen Inc group or a
    mobility type
@@ -88,8 +92,8 @@ Computed over the PLSDB plasmids, which carry full typing:
 
 ## Analytics
 
-See [Analytics](analytics.md): UMAP clustering, pling plasmid clusters (PLSDB
-plasmids only), matched comparison, rarefaction,
+See [Analytics](analytics.md): UMAP clustering, [pling plasmid clusters](pling.md)
+(PLSDB plasmids only), matched comparison, rarefaction,
 XGBoost + SHAP, temporal trends, Simpson's paradox detector, AMR co-occurrence,
 integrons and gene cassettes, co-mobilization, retro-mobilization routes,
 blaKPC transposon context.
@@ -118,8 +122,9 @@ Uploaded files are read in memory and are not stored.
   in the database.
 - **Sequencing & assembly**: platform, the sequencing technology as the
   submitter wrote it, assembly method and coverage.
-- **pling cluster**: community and subcommunity of the plasmid, the other
-  members of its subcommunity and a button that sends them to the comparison.
+- **[pling](pling.md) cluster**: community and subcommunity of the plasmid, the
+  other members of its subcommunity and a button that sends them to the
+  comparison.
 - **All CDS**: every CDS of the plasmid in a sortable, filterable table that
   exports to CSV.
 

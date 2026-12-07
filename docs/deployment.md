@@ -91,6 +91,31 @@ server {
 }
 ```
 
+**Compression.** The charts travel as JSON and nginx does not compress by
+default. `deploy/nginx-compression.conf` turns gzip on for the scripts, the
+styles and the JSON:
+
+```bash
+sudo cp deploy/nginx-compression.conf /etc/nginx/conf.d/compression.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+**No visitor logs.** PlasmidNet keeps no record of who visits. gunicorn writes
+no access log, and nginx is told not to write one with `access_log off;` in the
+`http` block of `/etc/nginx/nginx.conf`. The error log stays on; it records
+failed requests only.
+
+### What makes a tab fast
+
+- The heavy charts (models, maps, co-occurrence) are computed once, when the
+  app starts. That is why a restart takes one to two minutes.
+- Each tab is then built once and kept in memory as plain data. A visit sends
+  that copy; nothing is queried or drawn again.
+- The copy is dropped when the database file changes (a sync, an import), and
+  the tab is built again on the next visit. The heavy charts of the first
+  point still need a restart to take new data in.
+- The Viewer and API tabs are built on every visit; they are small.
+
 ## Docker (optional)
 
 ```dockerfile

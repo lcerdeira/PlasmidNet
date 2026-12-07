@@ -7,11 +7,13 @@ import math
 import os
 import re
 import logging
+import threading as _threading
 
 import dash
 from dash import dcc, html, dash_table, callback, Input, Output, State
 import plotly.express as px
 import plotly.graph_objects as go
+from plotly.io.json import to_json_plotly as _to_json_plotly
 import pandas as pd
 from data_loader import (fetch_genbank_full, _fetch_genbank_text,
                          _parse_genbank_sequence, parse_genbank_text,
@@ -1570,40 +1572,123 @@ def _make_gene_frequency_chart(data_key, title_label, bar_color):
 # Geography charts
 # ---------------------------------------------------------------------------
 
+MAP_DOT_MIN = 5        # px across: a location with few plasmids
+MAP_DOT_MAX = 30       # px across: the location with the most plasmids
+MAP_PLACE_CHARS = 48   # longest location name shown in the hover text
+MAP_REPLICONS = 3      # replicons listed per location
+
+
+def _map_locations(rows):
+    """Group the plasmids of the map by sampling location and mobility class.
+
+    Thousands of plasmids share the coordinates of a country or a city. One
+    dot per plasmid draws them on top of each other, where only the last one
+    can be pointed at, and sends every one of them to the browser. One dot
+    per location shows the same places and also how many plasmids each holds.
+    """
+    groups = {}
+    for r in rows:
+        key = (round(r["lat"], 4), round(r["lng"], 4), r["predicted_mobility"])
+        g = groups.get(key)
+        if g is None:
+            g = groups[key] = {"n": 0, "places": _collections.Counter(),
+                               "replicons": _collections.Counter(),
+                               "accession": r["NUCCORE_ACC"]}
+        g["n"] += 1
+        g["places"][(r.get("location_raw") or r.get("country") or "").strip()] += 1
+        for rep in (r["rep_type"] or "").split(","):
+            rep = rep.strip()
+            if rep:
+                g["replicons"][rep] += 1
+    return groups
+
+
+def _map_place(group):
+    """The location as most records at this point give it, shortened."""
+    place = group["places"].most_common(1)[0][0] or "Location not named"
+    if len(place) > MAP_PLACE_CHARS:
+        place = place[:MAP_PLACE_CHARS - 1].rstrip(" ,") + "…"
+    return place
+
+
+def _map_detail(group, others):
+    """Rest of the hover text of a dot: the other mobility classes found at
+    the same location, then the accession of a single plasmid or the most
+    frequent replicons.
+
+    others: (mobility class, plasmids) of the other dots at this location.
+    The dots of one location lie on top of each other and only the upper one
+    can be pointed at, so each of them names the others.
+    """
+    lines = []
+    if others:
+        lines.append("Also here: " + ", ".join(f"{n:,} {mob}" for mob, n in others))
+    top = group["replicons"].most_common(MAP_REPLICONS)
+    if group["n"] == 1:
+        reps = ", ".join(rep for rep, _ in top) or "no replicon assigned"
+        lines.append(f"{group['accession']} · {reps}")
+    elif top:
+        lines.append("Most frequent replicons: "
+                     + ", ".join(f"{rep} ({n:,})" for rep, n in top))
+    else:
+        lines.append("No replicon assigned")
+    return "<br>".join(lines)
+
+
 def make_global_map():
-    """Scatter map of plasmid reports coloured by predicted mobility."""
+    """Map of the sampling locations: one dot per location and mobility class,
+    sized by the number of plasmids."""
     geo = db.geo_plasmid_data()
     if not geo:
         return go.Figure()
 
-    df = pd.DataFrame(geo)
-    mob_colors = {
-        "conjugative": COLORS["accent3"],
-        "mobilizable": COLORS["accent"],
-        "non-mobilizable": COLORS["accent4"],
-    }
-    fig = px.scatter_geo(
-        df, lat="lat", lon="lng", color="predicted_mobility",
-        hover_name="NUCCORE_ACC",
-        hover_data={"country": True, "rep_type": True, "predicted_mobility": True,
-                    "lat": False, "lng": False},
-        color_discrete_map=mob_colors,
-        opacity=0.5, size_max=8,
-        projection="natural earth",
-    )
+    groups = _map_locations(geo)
+    biggest = max(g["n"] for g in groups.values())
+    classes = (("conjugative", COLORS["accent3"]),
+               ("mobilizable", COLORS["accent"]),
+               ("non-mobilizable", COLORS["accent4"]))
+
+    def others(key):
+        return [(mob, groups[key[:2] + (mob,)]["n"]) for mob, _ in classes
+                if mob != key[2] and key[:2] + (mob,) in groups]
+
+    fig = go.Figure()
+    for mob, color in classes:
+        # largest first, so that a small dot is drawn over a large one
+        points = sorted(((key, g) for key, g in groups.items() if key[2] == mob),
+                        key=lambda kg: (-kg[1]["n"], kg[0]))
+        if not points:
+            continue
+        fig.add_trace(go.Scattergeo(
+            lat=[key[0] for key, _ in points],
+            lon=[key[1] for key, _ in points],
+            name=mob.capitalize(), mode="markers",
+            marker=dict(
+                size=[g["n"] for _, g in points], sizemode="area",
+                sizeref=2.0 * biggest / MAP_DOT_MAX ** 2, sizemin=MAP_DOT_MIN / 2,
+                color=color, opacity=0.55, line=dict(width=0.5, color="white"),
+            ),
+            customdata=[[_map_place(g), _map_detail(g, others(key))]
+                        for key, g in points],
+            hovertemplate=("<b>%{customdata[0]}</b><br>"
+                           f"{mob.capitalize()} plasmids here: "
+                           "%{marker.size:,}<br>%{customdata[1]}<extra></extra>"),
+        ))
     fig.update_layout(
         template=PLOTLY_TEMPLATE,
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font_color=COLORS["text"],
         margin=dict(t=10, b=10, l=10, r=10), height=550,
         geo=dict(
+            projection_type="natural earth",
             showland=True, landcolor="#f0ebe3",
             showocean=True, oceancolor="#e8f4f8",
             showcountries=True, countrycolor="#cbd5e1",
             showcoastlines=True, coastlinecolor="#94a3b8",
         ),
         legend=dict(orientation="h", yanchor="top", y=-0.02,
-                    xanchor="center", x=0.5, font_size=11),
+                    xanchor="center", x=0.5, font_size=11,
+                    itemsizing="constant"),
     )
     return fig
 
@@ -1683,99 +1768,62 @@ def make_country_inc_chart():
 
 def make_temporal_animation():
     """Animated scatter map: plasmid reports by year."""
-    temporal = db.geo_temporal_data()
-    if not temporal:
-        return go.Figure()
-
-    df = pd.DataFrame(temporal)
-    df["year"] = df["year"].astype(str)
-
-    # Cumulative counts per country per year
-    all_years = sorted(df["year"].unique())
-    cumulative_rows = []
-    country_totals = {}
-    for year in all_years:
-        year_data = df[df["year"] == year]
-        for _, row in year_data.iterrows():
-            c = row["country"]
-            country_totals[c] = country_totals.get(c, 0) + row["cnt"]
-        # Add all countries seen so far for this frame
-        for c, total in country_totals.items():
-            lat_row = df[df["country"] == c].iloc[0]
-            cumulative_rows.append({
-                "year": year, "country": c,
-                "lat": lat_row["lat"], "lng": lat_row["lng"],
-                "cumulative": total,
-            })
-
-    cum_df = pd.DataFrame(cumulative_rows)
-
-    fig = px.scatter_geo(
-        cum_df, lat="lat", lon="lng",
-        size="cumulative", color="cumulative",
-        hover_name="country",
-        hover_data={"cumulative": True, "year": True, "lat": False, "lng": False},
-        animation_frame="year",
-        color_continuous_scale="YlOrRd",
-        size_max=40,
-        projection="natural earth",
-    )
-    fig.update_layout(
-        template=PLOTLY_TEMPLATE,
-        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font_color=COLORS["text"],
-        margin=dict(t=30, b=10, l=10, r=10), height=600,
-        geo=dict(
-            showland=True, landcolor="#f0ebe3",
-            showocean=True, oceancolor="#e8f4f8",
-            showcountries=True, countrycolor="#cbd5e1",
-            showcoastlines=True, coastlinecolor="#94a3b8",
-        ),
-        coloraxis_colorbar=dict(title="Plasmids"),
-    )
-    fig.layout.updatemenus[0].buttons[0].args[1]["frame"]["duration"] = 800
-    fig.layout.updatemenus[0].buttons[0].args[1]["transition"]["duration"] = 400
-    return fig
+    return _build_animated_map(db.geo_temporal_data(), height=600)
 
 
-def _build_animated_map(raw_data, title_suffix="", color_scale="YlOrRd"):
-    """Generic cumulative animated scatter map builder."""
+def _build_animated_map(raw_data, color_scale="YlOrRd", height=550):
+    """Animated map of the plasmids reported per country up to each year.
+
+    raw_data: rows of year, country, lat, lng and cnt, ordered by year.
+    """
     if not raw_data:
         return go.Figure()
-    df = pd.DataFrame(raw_data)
-    df["year"] = df["year"].astype(str)
 
-    all_years = sorted(df["year"].unique())
-    cumulative_rows = []
-    country_totals = {}
-    for year in all_years:
-        year_data = df[df["year"] == year]
-        for _, row in year_data.iterrows():
-            c = row["country"]
-            country_totals[c] = country_totals.get(c, 0) + row["cnt"]
-        for c, total in country_totals.items():
-            lat_row = df[df["country"] == c].iloc[0]
-            cumulative_rows.append({
-                "year": year, "country": c,
-                "lat": lat_row["lat"], "lng": lat_row["lng"],
-                "cumulative": total,
-            })
+    # A country keeps the coordinates of its first row.
+    place, by_year = {}, {}
+    for r in raw_data:
+        place.setdefault(r["country"], (round(r["lat"], 3), round(r["lng"], 3)))
+        by_year.setdefault(str(r["year"]), []).append((r["country"], r["cnt"]))
+
+    totals, cumulative_rows = {}, []
+    for year in sorted(by_year):
+        for country, cnt in by_year[year]:
+            totals[country] = totals.get(country, 0) + cnt
+        # every country seen so far is in the frame of this year
+        for country, total in totals.items():
+            lat, lng = place[country]
+            cumulative_rows.append({"year": year, "country": country,
+                                    "lat": lat, "lng": lng, "cumulative": total})
 
     cum_df = pd.DataFrame(cumulative_rows)
     fig = px.scatter_geo(
         cum_df, lat="lat", lon="lng",
         size="cumulative", color="cumulative",
         hover_name="country",
-        hover_data={"cumulative": True, "year": True, "lat": False, "lng": False},
         animation_frame="year",
         color_continuous_scale=color_scale,
         size_max=40, projection="natural earth",
     )
+
+    # The count is already in the size of each dot and the year is the frame:
+    # no need to send both again, with the coordinates, for the hover text.
+    def _slim(trace, year):
+        trace.customdata = None
+        trace.hovertemplate = ("<b>%{hovertext}</b><br>"
+                               f"Plasmids up to {year}: "
+                               "%{marker.size:,}<extra></extra>")
+
+    for trace in fig.data:
+        _slim(trace, min(by_year))
+    for frame in fig.frames:
+        for trace in frame.data:
+            _slim(trace, frame.name)
+
     fig.update_layout(
         template=PLOTLY_TEMPLATE,
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font_color=COLORS["text"],
-        margin=dict(t=30, b=10, l=10, r=10), height=550,
+        margin=dict(t=30, b=10, l=10, r=10), height=height,
         geo=dict(showland=True, landcolor="#f0ebe3",
                  showocean=True, oceancolor="#e8f4f8",
                  showcountries=True, countrycolor="#cbd5e1",
@@ -2123,6 +2171,11 @@ def make_umap_chart(color_by="mobility"):
                          opacity=0.5)
 
     fig.update_traces(marker_size=3)
+    # The embedding is stored as 32-bit floats, which travel as 17 digits
+    # each; three decimals are far finer than a pixel of the plot.
+    for trace in fig.data:
+        trace.x = np.round(np.asarray(trace.x, dtype=float), 3)
+        trace.y = np.round(np.asarray(trace.y, dtype=float), 3)
     fig.update_layout(
         template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
@@ -3367,7 +3420,8 @@ def geography_tab():
     return html.Div(className="tab-content", children=[
         html.Div(className="section-header", children=[
             html.H2("Geographic Distribution", className="section-title"),
-            html.P("57,751 geolocated plasmids from PLSDB across 100+ countries",
+            html.P(f"{db.geo_plasmid_count():,} geolocated plasmids from PLSDB "
+                   "across 100+ countries",
                    className="chart-subtitle"),
         ]),
 
@@ -3376,8 +3430,12 @@ def geography_tab():
             html.H3("1. Global Plasmid Map by Mobility",
                      className="correlation-heading"),
             html.Div(className="chart-card", children=[
-                html.P("Each dot is a plasmid coloured by predicted mobility. "
-                       "Hover to see accession, country, and Inc group.",
+                html.P("Each dot is a sampling location, coloured by predicted "
+                       "mobility; the more plasmids come from it, the larger the "
+                       "dot. Records that name only a country share one point in "
+                       "that country, which is why some dots are large. Hover to "
+                       "see the place, the number of plasmids and their most "
+                       "frequent replicons.",
                        className="chart-subtitle"),
                 dcc.Graph(figure=make_global_map(),
                           config={"scrollZoom": True}),
@@ -3783,8 +3841,9 @@ def _pling_table_rows(summary):
 
 def _build_pling_section():
     """pling clusters of the PLSDB plasmids: coverage, largest subcommunities
-    and the table behind the chart.  Built on every visit: the summary is
-    kept by db.pling_summary and the NCBI count is the one of the banner."""
+    and the table behind the chart.  Built with the Analytics tab, so again
+    whenever the database changes: the summary is kept by db.pling_summary
+    and the NCBI count is the one of the banner."""
     summary = db.pling_summary(PLING_TABLE_MIN)
     if not summary or not summary["clustered"]:
         return html.Div()  # pling table not loaded
@@ -4177,27 +4236,52 @@ app.layout = serve_layout
 # Callbacks
 # ---------------------------------------------------------------------------
 
+# Tabs that show the same thing to every visitor. Building one (queries,
+# figures) and turning it into JSON takes from 0.1 s to over 1 s, so each is
+# built once and kept until the database changes. Viewer and API are cheap
+# and are built on every visit.
+KEPT_TABS = {
+    "overview": overview_tab,
+    "taxonomy": taxonomy_tab,
+    "amr": amr_tab,
+    "mobility": mobility_tab,
+    "correlations": correlations_tab,
+    "geography": geography_tab,
+    "analytics": analytics_tab,
+}
+_kept_tabs = {}      # tab -> (db.data_version() when built, content as plain JSON data)
+_kept_tab_locks = {tab: _threading.Lock() for tab in KEPT_TABS}
+
+
+def _kept_tab(tab):
+    """Content of a tab as plain lists and dicts, built at most once per
+    state of the database.
+
+    Dash sends plain data as it is, where components and figures have to be
+    converted on every request (the larger part of the time for big tabs).
+    """
+    version = db.data_version()
+    kept = _kept_tabs.get(tab)
+    if kept and kept[0] == version:
+        return kept[1]
+    with _kept_tab_locks[tab]:
+        kept = _kept_tabs.get(tab)
+        if kept and kept[0] == version:      # built while this request waited
+            return kept[1]
+        content = _json.loads(_to_json_plotly(KEPT_TABS[tab]()))
+        _kept_tabs[tab] = (version, content)
+        return content
+
+
 @callback(Output("tab-content", "children"), Input("main-tabs", "value"))
 def render_tab(tab):
-    if tab == "overview":
-        return overview_tab()
-    elif tab == "taxonomy":
-        return taxonomy_tab()
-    elif tab == "amr":
-        return amr_tab()
-    elif tab == "viewer":
+    if tab in KEPT_TABS:
+        return _kept_tab(tab)
+    if tab == "viewer":
         return viewer_tab()
-    elif tab == "mobility":
-        return mobility_tab()
-    elif tab == "correlations":
-        return correlations_tab()
-    elif tab == "geography":
-        return geography_tab()
-    elif tab == "analytics":
-        return analytics_tab()
-    elif tab == "api_explorer":
+    if tab == "api_explorer":
         return api_explorer_tab()
-    return overview_tab()
+    return _kept_tab("overview")
 
 
 # ── Viewer sub-tabs ─────────────────────────────────────────────────────
@@ -5946,7 +6030,7 @@ _cache_fns = [
     ("retromob_sec", _build_retromob_section, 120),
     ("kpc_sec", _build_kpc_section, 120),
     ("integron_ml_sec", _build_integron_ml_section, 180),
-    # warms db.pling_summary; the section itself is built on every visit
+    # warms db.pling_summary; the section itself is built with the Analytics tab
     ("pling_summary", lambda: (db.pling_summary(PLING_TABLE_MIN), True)[1], 60),
 ]
 for _name, _fn, _timeout in _cache_fns:
@@ -5992,6 +6076,14 @@ _build_integron_ml_section = lambda: _cached_or_fallback("integron_ml_sec")
 
 _cached_count = sum(1 for v in _CACHE.values() if v is not None)
 logger.info(f"Pre-computed {_cached_count}/{len(_CACHE)} charts. Tabs will load instantly.")
+
+# Build the tabs now, so that the first visitor does not wait for them.
+for _tab in KEPT_TABS:
+    try:
+        _kept_tab(_tab)
+    except Exception as e:      # the tab is then built when it is first opened
+        logger.warning(f"  tab {_tab} not built at startup: {e}")
+logger.info(f"Built {len(_kept_tabs)}/{len(KEPT_TABS)} tabs.")
 
 # ---------------------------------------------------------------------------
 # Run

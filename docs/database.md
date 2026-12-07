@@ -140,9 +140,14 @@ python sync_ncbi.py --dry-run    # report without writing
   is recorded in `sync_log` (time, first day searched, records found, records
   added, status).
 - The banner of the dashboard reads the totals and the date of the last sync
-  on every page load, and the Sequencing Platform chart is read on each visit
-  to the Overview. The other charts are computed when the app starts; restart
-  the service to bring them up to date.
+  on every page load. The tabs are built again when the database changes, so
+  what a tab reads while it is built (the Sequencing Platform chart, the pling
+  coverage) follows at once. The heavy charts are computed when the app
+  starts; restart the service to bring them up to date.
+- A new record is compared with the records already held by its accession,
+  not by its sequence. A plasmid that NCBI lists again under an unrelated
+  accession is found when the [curation pipeline](#curation-pipeline) is run
+  again and its duplicates are imported.
 - A run that could not read every record NCBI announced is logged as failed
   and the next run covers the same days again.
 - New plasmids arrive with NCBI metadata only (accession, length, topology,
@@ -153,7 +158,7 @@ python sync_ncbi.py --dry-run    # report without writing
   `python sync_ncbi.py --refresh-topology` reads the values again (about 20
   minutes).
 
-In production a systemd timer runs the sync every 6 hours; see
+A systemd timer can run the sync every 6 hours; see
 [Deployment](deployment.md#sync-with-ncbi).
 
 ## One plasmid, two accessions

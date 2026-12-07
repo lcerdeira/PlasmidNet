@@ -47,6 +47,24 @@ def scalar(sql, params=()):
     return row[0] if row else None
 
 
+def data_version():
+    """A value that changes whenever the database changes on disk.
+
+    sync_ncbi.py and the import scripts write to the database while the app
+    is running. Whatever the app keeps in memory compares this value to know
+    whether it is still current. In WAL mode a write goes to the -wal file
+    first, so both files are looked at.
+    """
+    stamp = []
+    for path in (DB_PATH, DB_PATH + "-wal"):
+        try:
+            st = os.stat(path)
+            stamp.append((st.st_mtime_ns, st.st_size))
+        except OSError:
+            stamp.append(None)
+    return tuple(stamp)
+
+
 # ── Overview stats ──────────────────────────────────────────────────
 
 def has_ncbi_extra():
@@ -624,14 +642,25 @@ def geo_plasmid_data():
         SELECT
             n.NUCCORE_ACC, n.NUCCORE_CreateDate,
             SUBSTR(n.NUCCORE_CreateDate, 1, 4) AS year,
-            b.lat, b.lng, b.country,
+            b.lat, b.lng, b.country, b.location_raw,
             t.rep_type, t.predicted_mobility, t.mpf_type, t.relaxase_type
         FROM nuccore n
         JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
         JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC
-        WHERE b.country != '' AND b.lat IS NOT NULL
+        WHERE b.country != '' AND b.lat IS NOT NULL AND b.lng IS NOT NULL
     """)
     return rows
+
+
+def geo_plasmid_count():
+    """Number of plasmids with a sampling location (those on the global map)."""
+    return scalar("""
+        SELECT COUNT(*)
+        FROM nuccore n
+        JOIN biosample_location b ON n.BIOSAMPLE_UID = b.BIOSAMPLE_UID
+        JOIN typing t ON n.NUCCORE_ACC = t.NUCCORE_ACC
+        WHERE b.country != '' AND b.lat IS NOT NULL AND b.lng IS NOT NULL
+    """) or 0
 
 
 def geo_country_summary():
