@@ -17,7 +17,7 @@ Interactive dashboard for exploring complete plasmids from [PLSDB 2025](https://
 | **Inc/MOB/IS** | Replicon types, predicted mobility, relaxase and MPF types, IS and transposon families |
 | **Correlations** | Resistance vs Inc group and mobility, heavy metals, phage, pMLST, virulence, toxin–antitoxin, QAC |
 | **Geography** | Global map, country comparison, temporal spread, host and source |
-| **Analytics** | UMAP, matched comparisons, rarefaction, XGBoost + SHAP, temporal trends, integrons, co-mobilization, blaKPC context |
+| **Analytics** | UMAP, pling plasmid clusters (PLSDB plasmids only: bubble chart, host genera, table), matched comparisons, rarefaction, XGBoost + SHAP, temporal trends, integrons, co-mobilization, blaKPC context |
 | **API** | Explorer for the REST API |
 | **Viewer** | Plasmid map, comparison and sequence analysis (below) |
 

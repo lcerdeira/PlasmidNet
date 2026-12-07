@@ -92,8 +92,8 @@ authors published the clustering of PLSDB:
   the clusters were computed for PLSDB only. The dashboard says so wherever
   pling is shown.
 
-Where it shows: Analytics → pling Plasmid Clusters (coverage, the largest
-subcommunities by host genus, and a table), Viewer → Plasmid map (cluster card
+Where it shows: Analytics → pling Plasmid Clusters (coverage, a bubble chart of
+the subcommunities, the largest subcommunities by host genus, and a table), Viewer → Plasmid map (cluster card
 and "compare with members"), Viewer → Compare (badges and homology tab), the
 `pling` CSV export and the [`/api/pling`](api.md) endpoints. Run
 `python import_pling.py --force` when the Zenodo record is updated.

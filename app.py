@@ -3502,8 +3502,134 @@ PLING_GENUS_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac",
                       "#008a17", "#6a4ce2"]
 PLING_OTHER_GENERA = "#a8adb3"
 PLING_CLUSTERED, PLING_HUB, PLING_NO_DATA = COLORS["accent"], "#f47230", "#b8bec6"
-PLING_TOP = 25          # subcommunities drawn
-PLING_TABLE_MIN = 20    # smallest subcommunity listed in the table
+# Three hues that stay apart in every pairing, as bubbles can touch any other
+# bubble.  Green and orange are the dashboard's colours for these two classes.
+PLING_MOBILITY_COLORS = {"conjugative": "#00b894", "mobilizable": "#257de0",
+                         "non-mobilizable": "#f47230"}
+PLING_TOP = 25          # subcommunities drawn as bars
+PLING_TABLE_MIN = 20    # smallest subcommunity in the bubble chart and the table
+PLING_NAMED = 8         # largest bubbles that get their name, where it fits
+
+
+def _pling_group_name(group):
+    return (f"{group['community']}/{group['subcommunity']} · "
+            f"{group['replicon'] or 'no replicon typed'}")
+
+
+def make_pling_bubble_chart(summary, named=PLING_NAMED):
+    """Every pling subcommunity of the summary as one bubble.
+
+    Across: median length of its plasmids (log scale).  Up: share of them
+    with an antimicrobial resistance gene.  Area: number of plasmids.
+    Colour: predominant mobility class.  The largest bubbles are named by
+    their most frequent replicon when the name does not run into another.
+    """
+    groups = [g for g in summary["groups"] if g["median_length"] > 0]
+    if not groups:
+        return go.Figure()
+    # largest first, so that a small bubble is drawn on top of a large one
+    groups = sorted(groups, key=lambda g: -g["plasmids"])
+    lengths = [g["median_length"] for g in groups]
+    x_range = [math.log10(min(lengths) / 1.7), math.log10(max(lengths) * 1.7)]
+    y_range = [-9, 109]
+    biggest = groups[0]["plasmids"]
+    diameter_max = 72
+
+    fig = go.Figure(go.Scatter(
+        x=lengths, y=[g["amr_share"] for g in groups], mode="markers",
+        showlegend=False,
+        marker=dict(
+            size=[g["plasmids"] for g in groups], sizemode="area",
+            sizeref=2.0 * biggest / diameter_max ** 2, sizemin=4,
+            color=[PLING_MOBILITY_COLORS.get(g["mobility"], PLING_OTHER_GENERA)
+                   for g in groups],
+            opacity=0.78, line=dict(color=COLORS["card"], width=1.5)),
+        customdata=[[_pling_group_name(g), g["plasmids"], g["mobility"],
+                     g["mobility_share"], g["species"], g["species_share"],
+                     g["n_genera"]] for g in groups],
+        hovertemplate=(
+            "%{customdata[0]}<br><b>%{customdata[1]:,} plasmids</b>"
+            "<br>Median length: %{x:,} bp"
+            "<br>With an antimicrobial resistance gene: %{y:.0f}%"
+            "<br>Mobility: %{customdata[2]} (%{customdata[3]:.0f}%)"
+            "<br>Species: %{customdata[4]} (%{customdata[5]:.0f}%)"
+            "<br>Host genera: %{customdata[6]}<extra></extra>"),
+    ))
+    present = {g["mobility"] for g in groups}
+    keys = [(name.capitalize(), color) for name, color in PLING_MOBILITY_COLORS.items()
+            if name in present]
+    if present - set(PLING_MOBILITY_COLORS):
+        keys.append(("Not predicted", PLING_OTHER_GENERA))
+    for name, color in keys:  # the legend: the bubbles are one trace
+        fig.add_scatter(x=[None], y=[None], mode="markers", name=name,
+                        marker=dict(size=11, color=color), hoverinfo="skip")
+
+    # Names for the largest bubbles, each replicon once.  Places are worked
+    # out for a plot of 720 x 380 px, the smallest the chart is shown at (a
+    # wider plot only moves the bubbles further apart).  A name sits next to
+    # its bubble or, where that is crowded, further out at the end of a thin
+    # line; it never covers another name or a sizeable bubble.  With no free
+    # place the name is left to the hover text.
+    plot_w, plot_h = 720.0, 380.0
+
+    def pixels(g):
+        px = (math.log10(g["median_length"]) - x_range[0]) / (x_range[1] - x_range[0]) * plot_w
+        py = (y_range[1] - g["amr_share"]) / (y_range[1] - y_range[0]) * plot_h
+        return px, py, diameter_max / 2 * math.sqrt(g["plasmids"] / biggest)
+
+    def apart(a, b):
+        return a[2] < b[0] or a[0] > b[2] or a[3] < b[1] or a[1] > b[3]
+
+    sizeable = [(g, pixels(g)) for g in groups[:60]]
+    sizeable = [(g, (px - r, py - r, px + r, py + r)) for g, (px, py, r) in sizeable if r >= 7]
+    directions = [(0, -1), (0, 1), (1, 0), (-1, 0),
+                  (0.7, -0.7), (-0.7, -0.7), (0.7, 0.7), (-0.7, 0.7)]
+    taken, used = [], set()
+    for g in groups[:named + 4]:
+        text = g["replicon"]
+        if not text or text in used or len(used) >= named:
+            continue
+        px, py, radius = pixels(g)
+        half_w, half_h = 3.3 * len(text) + 5, 8
+        places = [(ux * (radius + gap + abs(ux) * half_w), uy * (radius + gap + half_h))
+                  for gap in (4, 22, 42, 64) for ux, uy in directions]
+        for dx, dy in places:
+            box = (px + dx - half_w, py + dy - half_h, px + dx + half_w, py + dy + half_h)
+            if (box[0] >= 0 and box[2] <= plot_w and box[1] >= 0 and box[3] <= plot_h
+                    and all(apart(box, b) for b in taken)
+                    and all(apart(box, b) for other, b in sizeable if other is not g)):
+                taken.append(box)
+                used.add(text)
+                fig.add_annotation(
+                    x=math.log10(g["median_length"]), y=g["amr_share"], text=text,
+                    ax=dx, ay=dy, showarrow=True, arrowhead=0, arrowwidth=1,
+                    arrowcolor="#94a3b8", standoff=radius + 1,
+                    font=dict(size=11, color=COLORS["text"]),
+                    bgcolor="rgba(255,255,255,0.8)", borderpad=1)
+                break
+
+    ticks = [v for v in (300, 1e3, 3e3, 1e4, 3e4, 1e5, 3e5, 1e6, 3e6)
+             if x_range[0] <= math.log10(v) <= x_range[1]]
+    fig.update_layout(
+        template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
+        height=480, margin=dict(t=10, b=10, l=10, r=20), hovermode="closest",
+        hoverlabel=dict(bgcolor="#ffffff", font_size=12),
+        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0,
+                    title_text="Predominant mobility", itemclick=False,
+                    itemdoubleclick=False, font=dict(color=COLORS["text_muted"])),
+        xaxis=dict(title="Median plasmid length", type="log", range=x_range,
+                   tickvals=ticks,
+                   ticktext=[f"{v / 1000:g} kb" if v < 1e6 else f"{v / 1e6:g} Mb"
+                             for v in ticks],
+                   gridcolor="#eee9e1", zeroline=False,
+                   tickfont=dict(color=COLORS["text_muted"])),
+        yaxis=dict(title="Plasmids with an antimicrobial resistance gene",
+                   range=y_range, tickvals=[0, 25, 50, 75, 100], ticksuffix="%",
+                   gridcolor="#eee9e1", zeroline=False,
+                   tickfont=dict(color=COLORS["text_muted"])),
+    )
+    return fig
 
 
 def make_pling_subcommunity_chart(summary, top=PLING_TOP):
@@ -3516,8 +3642,7 @@ def make_pling_subcommunity_chart(summary, top=PLING_TOP):
     if not groups:
         return go.Figure()
     genera = summary["genera"][:len(PLING_GENUS_COLORS)]
-    labels = [f"{g['community']}/{g['subcommunity']} · "
-              f"{g['replicon'] or 'no replicon typed'}" for g in groups]
+    labels = [_pling_group_name(g) for g in groups]
 
     fig = go.Figure()
     # no mark of its own: heads the hover box with what the group has in common
@@ -3696,6 +3821,23 @@ def _build_pling_section():
                    className="chart-subtitle", style={"marginTop": "10px"}),
         ]),
         html.Div(className="chart-card", children=[
+            html.H3("pling Subcommunities at a Glance", className="chart-title"),
+            html.P(f"One bubble for each of the {len(summary['groups']):,} "
+                   f"subcommunities with {PLING_TABLE_MIN} or more PLSDB "
+                   "plasmids; the larger the bubble, the more plasmids (the "
+                   f"largest holds {summary['groups'][0]['plasmids']:,}). From "
+                   "left to right the plasmids get longer, and from bottom to "
+                   "top more of them carry an antimicrobial resistance gene. "
+                   "The colour is the mobility class most of them have. "
+                   "Large groups are named by their most frequent replicon "
+                   "where there is room; point at a bubble for its details. "
+                   "NCBI plasmids are not included.",
+                   className="chart-subtitle"),
+            html.Div(style={"overflowX": "auto"}, children=dcc.Graph(
+                figure=make_pling_bubble_chart(summary),
+                config={"displayModeBar": False}, style={"minWidth": "820px"})),
+        ]),
+        html.Div(className="chart-card", children=[
             html.H3("Largest pling Subcommunities and Their Hosts",
                     className="chart-title"),
             html.P(f"The {len(shown)} largest subcommunities, which hold "
@@ -3713,7 +3855,7 @@ def _build_pling_section():
                 config={"displayModeBar": False}, style={"minWidth": "640px"})),
             html.H4(f"Subcommunities with {PLING_TABLE_MIN} or more plasmids",
                     className="chart-title", style={"marginTop": "18px"}),
-            html.P("The figures behind the chart, for more groups. Shares are "
+            html.P("The figures behind the two charts. Shares are "
                    "percentages of the plasmids of the subcommunity; resistance "
                    "counts antimicrobial classes only, not metals or biocides. "
                    "The members of a subcommunity are listed in the Viewer and "

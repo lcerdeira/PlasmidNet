@@ -4,15 +4,17 @@ The Analytics tab provides confound decomposition to answer: **are regional diff
 
 ## pling Plasmid Clusters
 
-**Question**: Which groups of structurally similar plasmids are the most common, and in which hosts are they found?
+**Question**: Which groups of structurally similar plasmids are the most common, what kind of plasmids are they, and in which hosts are they found?
 
 **Scope**: [pling](database.md#pling-communities) clusters exist for PLSDB plasmids only. The plasmids PlasmidNet takes from NCBI were not clustered and are not part of this section; the first card says how many they are.
 
 **What pling covers**: two bars on one scale. The PLSDB bar is split into plasmids in a subcommunity, hub plasmids (which pling sets aside) and plasmids without an assignment; the NCBI bar is grey throughout.
 
+**Subcommunities at a glance**: a bubble chart with one bubble for every subcommunity of 20 or more plasmids. The area of a bubble is its number of plasmids. Its position gives the median length of the plasmids (horizontal, log scale) and the share of them that carry an antimicrobial resistance gene (vertical). Its colour is the mobility class most of them have: conjugative, mobilizable or non-mobilizable. The largest groups are named by their most frequent replicon, each replicon once and only where the name has room; pointing at a bubble gives its community/subcommunity, replicon, number of plasmids, species and number of host genera. Read it as a map: long, conjugative plasmids that nearly always carry resistance genes sit at the top right, small mobilizable plasmids with few resistance genes at the bottom left.
+
 **Largest subcommunities and their hosts**: the 25 largest subcommunities as ranked bars, each named `community/subcommunity` with its most frequent replicon and split by host genus. The seven genera with the most clustered plasmids have a colour each, the others share a grey. A bar of several colours is a plasmid found across genera. Hovering a bar shows the most frequent species, replicon and mobility class with their share, the share of plasmids with an antimicrobial resistance gene (metals and biocides are not counted) and the median length.
 
-**Table**: the same figures for every subcommunity with 20 or more plasmids, sortable, filterable and exportable as CSV. The members of a subcommunity are listed in the Viewer and by [`/api/pling`](api.md).
+**Table**: the figures behind both charts for every subcommunity with 20 or more plasmids, sortable, filterable and exportable as CSV. The members of a subcommunity are listed in the Viewer and by [`/api/pling`](api.md).
 
 ## 1. Matched Comparison
 
