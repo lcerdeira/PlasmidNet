@@ -66,6 +66,22 @@ sudo sh -c 'rm -f /var/log/nginx/access.log*'    # logs written so far
 The error log stays on. It records failed requests only, but each entry
 carries the client address, so let logrotate keep it for a short time.
 
+## Compression
+
+The charts travel as JSON and some tabs are large (Geography is close to 7 MB,
+Analytics over 2 MB), so most of the waiting is download time, not computing.
+nginx does not compress by default. Turn it on:
+
+```bash
+sudo cp deploy/nginx-compression.conf /etc/nginx/conf.d/compression.conf
+sudo nginx -t && sudo systemctl reload nginx
+curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' https://plasmidnet.org/_dash-layout | grep -i content-encoding
+```
+
+The last command prints `Content-Encoding: gzip` when it works. The reload does
+not interrupt the site. Geography goes down to about 1 MB and Analytics to
+about 0.6 MB.
+
 ## Sync with NCBI
 
 `sync_ncbi.py` asks NCBI for complete plasmids added or changed since its last
