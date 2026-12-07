@@ -2,6 +2,18 @@
 
 The Analytics tab provides confound decomposition to answer: **are regional differences in plasmid mobility biological or sampling bias?**
 
+## pling Plasmid Clusters
+
+**Question**: Which groups of structurally similar plasmids are the most common, and in which hosts are they found?
+
+**Scope**: [pling](database.md#pling-communities) clusters exist for PLSDB plasmids only. The plasmids PlasmidNet takes from NCBI were not clustered and are not part of this section; the first card says how many they are.
+
+**What pling covers**: two bars on one scale. The PLSDB bar is split into plasmids in a subcommunity, hub plasmids (which pling sets aside) and plasmids without an assignment; the NCBI bar is grey throughout.
+
+**Largest subcommunities and their hosts**: the 25 largest subcommunities as ranked bars, each named `community/subcommunity` with its most frequent replicon and split by host genus. The seven genera with the most clustered plasmids have a colour each, the others share a grey. A bar of several colours is a plasmid found across genera. Hovering a bar shows the most frequent species, replicon and mobility class with their share, the share of plasmids with an antimicrobial resistance gene (metals and biocides are not counted) and the median length.
+
+**Table**: the same figures for every subcommunity with 20 or more plasmids, sortable, filterable and exportable as CSV. The members of a subcommunity are listed in the Viewer and by [`/api/pling`](api.md).
+
 ## 1. Matched Comparison
 
 **Question**: Do mobility differences persist when comparing the same species across countries?

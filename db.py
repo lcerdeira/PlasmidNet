@@ -1945,6 +1945,124 @@ def pling_types(accessions):
     return {r["NUCCORE_ACC"]: r for r in rows}
 
 
+_pling_summary_cache = {}
+
+
+def pling_summary(min_size=20):
+    """The pling clustering as a whole, for the Analytics tab.
+
+    pling covers PLSDB plasmids only, so every count here is a count of PLSDB
+    records.  Returns None when the pling table is not loaded, else::
+
+        {"clustered":   PLSDB plasmids in a subcommunity,
+         "hubs":        PLSDB plasmids pling sets aside as hubs,
+         "unassigned":  PLSDB plasmids absent from the pling files,
+         "communities", "subcommunities", "single_plasmid_subcommunities",
+         "largest_community": {"community", "plasmids", "subcommunities"},
+         "genera":  host genera of the clustered plasmids, most plasmids first,
+         "groups":  the subcommunities with at least ``min_size`` plasmids,
+                    largest first}
+
+    Each group carries ``community``, ``subcommunity``, ``plasmids``,
+    ``genera`` ({genus: plasmids}), ``n_genera``, the most frequent
+    ``species``, ``replicon`` and ``mobility`` with their share of the
+    plasmids (0-100), ``amr_share`` (plasmids with at least one antimicrobial
+    resistance gene; metals and biocides are not counted) and
+    ``median_length``.  The result is kept until the pling or PLSDB tables
+    change size.
+    """
+    if not has_pling():
+        return None
+    key = (scalar("SELECT COUNT(*) FROM pling"),
+           scalar("SELECT COUNT(*) FROM nuccore"), min_size)
+    if key in _pling_summary_cache:
+        return _pling_summary_cache[key]
+
+    import amr_harmonize
+    from collections import Counter
+
+    rows = q("""
+        SELECT p.NUCCORE_ACC AS acc, p.community, p.subcommunity,
+               n.NUCCORE_Length AS length,
+               t.TAXONOMY_genus AS genus, t.TAXONOMY_species AS species,
+               ty.rep_type AS rep, ty.predicted_mobility AS mobility
+        FROM pling p
+        JOIN nuccore n ON n.NUCCORE_ACC = p.NUCCORE_ACC
+        LEFT JOIN taxonomy t ON t.TAXONOMY_UID = n.TAXONOMY_UID
+        LEFT JOIN typing ty ON ty.NUCCORE_ACC = p.NUCCORE_ACC
+        WHERE p.is_hub = 0
+    """)
+
+    # plasmids with at least one gene of an antimicrobial class
+    is_antimicrobial, with_amr = {}, set()
+    for r in q("SELECT DISTINCT a.NUCCORE_ACC AS acc, a.gene_symbol, a.drug_class "
+               "FROM amr a JOIN pling p ON p.NUCCORE_ACC = a.NUCCORE_ACC "
+               "WHERE p.is_hub = 0 AND a.drug_class IS NOT NULL AND a.drug_class != ''"):
+        pair = (r["drug_class"], r["gene_symbol"] or "")
+        if pair not in is_antimicrobial:
+            is_antimicrobial[pair] = any(
+                amr_harmonize.category(c) == amr_harmonize.ANTIMICROBIAL
+                for c in amr_harmonize.harmonize_classes(*pair))
+        if is_antimicrobial[pair]:
+            with_amr.add(r["acc"])
+
+    members = {}
+    for r in rows:
+        members.setdefault((r["community"], r["subcommunity"]), []).append(r)
+
+    def most_frequent(counter, n):
+        if not counter:
+            return "", 0.0
+        name, count = min(counter.items(), key=lambda kv: (-kv[1], kv[0]))
+        return name, 100.0 * count / n
+
+    groups = []
+    for (community, subcommunity), plasmids in members.items():
+        n = len(plasmids)
+        if n < min_size:
+            continue
+        genera = Counter((r["genus"] or "").strip() or "unknown" for r in plasmids)
+        species = Counter((r["species"] or "").replace("_", " ").strip() or "unknown"
+                          for r in plasmids)
+        replicons = Counter()
+        for r in plasmids:  # a plasmid counts once for each replicon it carries
+            replicons.update({x.strip() for x in (r["rep"] or "").split(",") if x.strip()})
+        mobility = Counter(r["mobility"] or "unknown" for r in plasmids)
+        lengths = sorted(r["length"] or 0 for r in plasmids)
+        group = {"community": community, "subcommunity": subcommunity, "plasmids": n,
+                 "genera": dict(genera), "n_genera": len(genera),
+                 "amr_share": 100.0 * sum(r["acc"] in with_amr for r in plasmids) / n,
+                 "median_length": lengths[n // 2]}
+        for name, counter in (("species", species), ("replicon", replicons),
+                              ("mobility", mobility)):
+            group[name], group[name + "_share"] = most_frequent(counter, n)
+        groups.append(group)
+    groups.sort(key=lambda g: (-g["plasmids"], g["community"], g["subcommunity"]))
+
+    by_community = Counter(r["community"] for r in rows)
+    largest = min(by_community.items(), key=lambda kv: (-kv[1], kv[0])) if rows else (None, 0)
+    genera = Counter((r["genus"] or "").strip() or "unknown" for r in rows)
+    genera.pop("unknown", None)
+    summary = {
+        "clustered": len(rows),
+        "hubs": scalar("SELECT COUNT(*) FROM pling p JOIN nuccore n "
+                       "ON n.NUCCORE_ACC = p.NUCCORE_ACC WHERE p.is_hub = 1") or 0,
+        "unassigned": scalar("SELECT COUNT(*) FROM nuccore n WHERE NOT EXISTS "
+                             "(SELECT 1 FROM pling p WHERE p.NUCCORE_ACC = n.NUCCORE_ACC)") or 0,
+        "communities": len(by_community),
+        "subcommunities": len(members),
+        "single_plasmid_subcommunities": sum(1 for m in members.values() if len(m) == 1),
+        "largest_community": {
+            "community": largest[0], "plasmids": largest[1],
+            "subcommunities": sum(1 for c, _ in members if c == largest[0])},
+        "genera": [g for g, _ in sorted(genera.items(), key=lambda kv: (-kv[1], kv[0]))],
+        "groups": groups,
+    }
+    _pling_summary_cache.clear()
+    _pling_summary_cache[key] = summary
+    return summary
+
+
 def pling_stats():
     """Counts for the API and the documentation."""
     if not has_pling():

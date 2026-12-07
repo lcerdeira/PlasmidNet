@@ -3495,6 +3495,235 @@ def geography_tab():
     ])
 
 
+# ── pling clusters (Analytics) ──────────────────────────────────────
+# Seven hues in a fixed order whose neighbours stay apart for colour-blind
+# readers (checked for the white card); the remaining genera share a grey.
+PLING_GENUS_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac",
+                      "#008a17", "#6a4ce2"]
+PLING_OTHER_GENERA = "#a8adb3"
+PLING_CLUSTERED, PLING_HUB, PLING_NO_DATA = COLORS["accent"], "#f47230", "#b8bec6"
+PLING_TOP = 25          # subcommunities drawn
+PLING_TABLE_MIN = 20    # smallest subcommunity listed in the table
+
+
+def make_pling_subcommunity_chart(summary, top=PLING_TOP):
+    """The largest pling subcommunities, each bar split by host genus.
+
+    Genera keep their colour whatever ``top`` is: the seven with the most
+    clustered plasmids overall take the seven hues, in that order.
+    """
+    groups = summary["groups"][:top]
+    if not groups:
+        return go.Figure()
+    genera = summary["genera"][:len(PLING_GENUS_COLORS)]
+    labels = [f"{g['community']}/{g['subcommunity']} · "
+              f"{g['replicon'] or 'no replicon typed'}" for g in groups]
+
+    fig = go.Figure()
+    # no mark of its own: heads the hover box with what the group has in common
+    fig.add_bar(
+        y=labels, x=[0] * len(groups), orientation="h", showlegend=False,
+        marker_color="rgba(0,0,0,0)",
+        customdata=[[g["plasmids"], g["species"], g["species_share"],
+                     g["replicon"] or "none typed", g["replicon_share"],
+                     g["mobility"], g["mobility_share"], g["amr_share"],
+                     g["median_length"], g["n_genera"]] for g in groups],
+        hovertemplate=(
+            "<b>%{customdata[0]:,} plasmids</b>, %{customdata[9]} host genera"
+            "<br>Species: %{customdata[1]} (%{customdata[2]:.0f}%)"
+            "<br>Replicon: %{customdata[3]} (%{customdata[4]:.0f}%)"
+            "<br>Mobility: %{customdata[5]} (%{customdata[6]:.0f}%)"
+            "<br>With an antimicrobial resistance gene: %{customdata[7]:.0f}%"
+            "<br>Median length: %{customdata[8]:,} bp<extra></extra>"),
+    )
+    series = [(genus, color, [g["genera"].get(genus, 0) for g in groups])
+              for genus, color in zip(genera, PLING_GENUS_COLORS)]
+    series.append(("Other genera", PLING_OTHER_GENERA,
+                   [g["plasmids"] - sum(g["genera"].get(x, 0) for x in genera)
+                    for g in groups]))
+    def share(count, total):
+        """Whole percent, without calling a part of the group all or none of it."""
+        pct = 100 * count / total
+        if 0 < pct < 0.5:
+            return "<1%"
+        if 99.5 <= pct < 100:
+            return ">99%"
+        return f"{pct:.0f}%"
+
+    for name, color, counts in series:
+        fig.add_bar(
+            y=labels, x=[c or None for c in counts], name=name, orientation="h",
+            # a line in the card colour leaves a gap between the segments
+            marker=dict(color=color, line=dict(color=COLORS["card"], width=1)),
+            customdata=[share(c, g["plasmids"]) for c, g in zip(counts, groups)],
+            hovertemplate="<b>%{x:,}</b> " + name + " (%{customdata})<extra></extra>",
+        )
+    fig.add_scatter(
+        y=labels, x=[g["plasmids"] for g in groups], mode="text",
+        text=[f"  {g['plasmids']:,}" for g in groups], textposition="middle right",
+        textfont=dict(color=COLORS["text"], size=11), cliponaxis=False,
+        hoverinfo="skip", showlegend=False,
+    )
+    fig.update_layout(
+        template=PLOTLY_TEMPLATE, paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)", font_color=COLORS["text"],
+        barmode="stack", bargap=0.38, barcornerradius=4, hovermode="y unified",
+        height=90 + 27 * len(groups), margin=dict(t=10, b=10, l=10, r=30),
+        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0,
+                    title_text="Host genus", traceorder="normal",
+                    font=dict(color=COLORS["text_muted"])),
+        xaxis=dict(title="PLSDB plasmids", gridcolor="#eee9e1", zeroline=False,
+                   range=[0, groups[0]["plasmids"] * 1.1],
+                   tickfont=dict(color=COLORS["text_muted"])),
+        yaxis=dict(title="", autorange="reversed", ticks="", automargin=True,
+                   tickfont=dict(size=11), spikedash="solid", spikethickness=1,
+                   spikecolor="#c2c2c2"),
+    )
+    return fig
+
+
+def _pling_coverage(summary, ncbi_counted):
+    """Two bars on one scale: what pling says about the PLSDB plasmids, and
+    the NCBI plasmids, which it does not cover."""
+    plsdb = summary["clustered"] + summary["hubs"] + summary["unassigned"]
+    scale = max(plsdb, ncbi_counted, 1)
+
+    def block(count, total, color, text_color, name, label=""):
+        return html.Div(
+            html.Span(label), className="coverage-block",
+            title=f"{name}: {count:,} ({100 * count / max(total, 1):.1f}%)",
+            style={"flex": f"{count} 1 0", "backgroundColor": color,
+                   "color": text_color})
+
+    def row(source, total, blocks, said):
+        return [
+            html.Div([source, html.Span(f"{total:,} plasmids")],
+                     className="coverage-source"),
+            html.Div(className="coverage-track", role="img",
+                     style={"width": f"{100 * total / scale:.2f}%"},
+                     children=[b for b in blocks if b is not None],
+                     **{"aria-label": said}),
+        ]
+
+    in_sub = 100 * summary["clustered"] / max(plsdb, 1)
+    rows = row(
+        "PLSDB", plsdb,
+        [block(summary["clustered"], plsdb, PLING_CLUSTERED, "#ffffff",
+               "In a pling subcommunity",
+               f"{summary['clustered']:,} in a subcommunity ({in_sub:.0f}%)"),
+         block(summary["hubs"], plsdb, PLING_HUB, "#ffffff", "Hub plasmids")
+         if summary["hubs"] else None,
+         block(summary["unassigned"], plsdb, PLING_NO_DATA, "#0b0b0b",
+               "No pling information") if summary["unassigned"] else None],
+        f"PLSDB: {summary['clustered']:,} plasmids in a pling subcommunity, "
+        f"{summary['hubs']:,} hub plasmids, {summary['unassigned']:,} without "
+        f"pling information.")
+    no_data = f"{summary['unassigned']:,} PLSDB"
+    if ncbi_counted:
+        rows += row(
+            "NCBI", ncbi_counted,
+            [block(ncbi_counted, ncbi_counted, PLING_NO_DATA, "#0b0b0b",
+                   "No pling information", "not clustered by pling")],
+            f"NCBI: none of the {ncbi_counted:,} plasmids has pling information.")
+        no_data += f" + {ncbi_counted:,} NCBI"
+
+    def key(color, text):
+        return html.Span([html.I(style={"backgroundColor": color}), text])
+
+    return html.Div([
+        html.Div(rows, className="coverage-rows"),
+        html.Div(className="coverage-legend", children=[
+            key(PLING_CLUSTERED, f"In a pling subcommunity: {summary['clustered']:,}"),
+            key(PLING_HUB, f"Hub plasmids, which pling sets aside: {summary['hubs']:,}"),
+            key(PLING_NO_DATA, f"No pling information: {no_data}"),
+        ]),
+    ])
+
+
+def _pling_table_rows(summary):
+    return [{
+        "Community": g["community"], "Subcommunity": g["subcommunity"],
+        "Plasmids": g["plasmids"],
+        "Most frequent species": g["species"],
+        "Species (%)": round(g["species_share"]),
+        "Most frequent replicon": g["replicon"] or "none typed",
+        "Replicon (%)": round(g["replicon_share"]),
+        "Predominant mobility": g["mobility"],
+        "Mobility (%)": round(g["mobility_share"]),
+        "With antimicrobial resistance gene (%)": round(g["amr_share"]),
+        "Host genera": g["n_genera"],
+        "Median length (bp)": g["median_length"],
+    } for g in summary["groups"]]
+
+
+def _build_pling_section():
+    """pling clusters of the PLSDB plasmids: coverage, largest subcommunities
+    and the table behind the chart.  Built on every visit: the summary is
+    kept by db.pling_summary and the NCBI count is the one of the banner."""
+    summary = db.pling_summary(PLING_TABLE_MIN)
+    if not summary or not summary["clustered"]:
+        return html.Div()  # pling table not loaded
+    ncbi_counted = db.live_totals()["ncbi_extra"]
+    cite = html.A("Frolova, Roberts & Iqbal, pling PLSDB clusters (Zenodo)",
+                  href="https://doi.org/10.5281/zenodo.23336685", target="_blank",
+                  style={"color": COLORS["accent"]})
+    shown = summary["groups"][:PLING_TOP]
+    shown_share = 100 * sum(g["plasmids"] for g in shown) / summary["clustered"]
+    largest = summary["largest_community"]
+    ncbi_note = (
+        f" The {ncbi_counted:,} plasmids that PlasmidNet takes from NCBI were "
+        "not clustered, so none of them appears in this section."
+        if ncbi_counted else "")
+    return html.Div(className="correlation-section", children=[
+        html.H3("pling Plasmid Clusters (PLSDB plasmids only)",
+                className="correlation-heading"),
+        html.Div(className="chart-card", children=[
+            html.H3("What pling Covers", className="chart-title"),
+            html.P(["pling groups plasmids by the rearrangements and indels "
+                    "that separate them: plasmids that share sequence form a "
+                    "community, and those with nearly the same structure a "
+                    "subcommunity. Source: ", cite, "."],
+                   className="chart-subtitle"),
+            html.P([html.B("The clusters were computed for PLSDB only."), ncbi_note],
+                   className="chart-subtitle"),
+            _pling_coverage(summary, ncbi_counted),
+            html.P(f"{summary['subcommunities']:,} subcommunities in "
+                   f"{summary['communities']:,} communities. Community "
+                   f"{largest['community']} alone holds {largest['plasmids']:,} "
+                   f"plasmids in {largest['subcommunities']:,} subcommunities, "
+                   f"and {summary['single_plasmid_subcommunities']:,} "
+                   "subcommunities hold a single plasmid.",
+                   className="chart-subtitle", style={"marginTop": "10px"}),
+        ]),
+        html.Div(className="chart-card", children=[
+            html.H3("Largest pling Subcommunities and Their Hosts",
+                    className="chart-title"),
+            html.P(f"The {len(shown)} largest subcommunities, which hold "
+                   f"{shown_share:.0f}% of the clustered PLSDB plasmids. Each "
+                   "bar is one group of structurally similar plasmids, named "
+                   "community/subcommunity with its most frequent replicon, "
+                   "and split by host genus: a bar of several colours is a "
+                   "plasmid found across genera. NCBI plasmids are not "
+                   "included.",
+                   className="chart-subtitle"),
+            # on a narrow screen the chart keeps its width and scrolls sideways,
+            # so the labels do not squeeze the bars
+            html.Div(style={"overflowX": "auto"}, children=dcc.Graph(
+                figure=make_pling_subcommunity_chart(summary),
+                config={"displayModeBar": False}, style={"minWidth": "640px"})),
+            html.H4(f"Subcommunities with {PLING_TABLE_MIN} or more plasmids",
+                    className="chart-title", style={"marginTop": "18px"}),
+            html.P("The figures behind the chart, for more groups. Shares are "
+                   "percentages of the plasmids of the subcommunity; resistance "
+                   "counts antimicrobial classes only, not metals or biocides. "
+                   "The members of a subcommunity are listed in the Viewer and "
+                   "by /api/pling.",
+                   className="chart-subtitle"),
+            _data_table(_pling_table_rows(summary), page_size=10),
+        ]),
+    ])
+
+
 def analytics_tab():
     return html.Div(className="tab-content", children=[
         html.Div(className="section-header", children=[
@@ -3526,6 +3755,9 @@ def analytics_tab():
                 ]),
             ]),
         ]),
+
+        # --- pling clusters (PLSDB only) ---
+        _build_pling_section(),
 
         # --- 1. Matched comparison ---
         html.Div(className="correlation-section", children=[
@@ -5572,6 +5804,8 @@ _cache_fns = [
     ("retromob_sec", _build_retromob_section, 120),
     ("kpc_sec", _build_kpc_section, 120),
     ("integron_ml_sec", _build_integron_ml_section, 180),
+    # warms db.pling_summary; the section itself is built on every visit
+    ("pling_summary", lambda: (db.pling_summary(PLING_TABLE_MIN), True)[1], 60),
 ]
 for _name, _fn, _timeout in _cache_fns:
     _t0 = _time.time()

@@ -88,11 +88,15 @@ authors published the clustering of PLSDB:
 - **Hubs** are plasmids close to many plasmids that are otherwise unrelated to
   each other. pling sets them aside, so they have no community.
 - PLSDB plasmids absent from the pling files have no assignment.
+- The plasmids PlasmidNet takes from NCBI are not in the pling files either:
+  the clusters were computed for PLSDB only. The dashboard says so wherever
+  pling is shown.
 
-Where it shows: Viewer → Plasmid map (cluster card and "compare with members"),
-Viewer → Compare (badges and homology tab), the `pling` CSV export and the
-[`/api/pling`](api.md) endpoints. Run `python import_pling.py --force` when the
-Zenodo record is updated.
+Where it shows: Analytics → pling Plasmid Clusters (coverage, the largest
+subcommunities by host genus, and a table), Viewer → Plasmid map (cluster card
+and "compare with members"), Viewer → Compare (badges and homology tab), the
+`pling` CSV export and the [`/api/pling`](api.md) endpoints. Run
+`python import_pling.py --force` when the Zenodo record is updated.
 
 ## Harmonised resistance classes
 

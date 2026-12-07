@@ -88,7 +88,8 @@ Computed over the PLSDB plasmids, which carry full typing:
 
 ## Analytics
 
-See [Analytics](analytics.md): UMAP clustering, matched comparison, rarefaction,
+See [Analytics](analytics.md): UMAP clustering, pling plasmid clusters (PLSDB
+plasmids only), matched comparison, rarefaction,
 XGBoost + SHAP, temporal trends, Simpson's paradox detector, AMR co-occurrence,
 integrons and gene cassettes, co-mobilization, retro-mobilization routes,
 blaKPC transposon context.

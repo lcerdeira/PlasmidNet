@@ -789,3 +789,57 @@ details[open] .about-toggle::before {
     font-size: 0.8rem;
     color: #64748b;
 }
+
+/* --- pling coverage bars (Analytics) --- */
+.coverage-rows {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 14px;
+    align-items: center;
+    margin: 14px 0 12px;
+}
+.coverage-source {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+.coverage-source span {
+    display: block;
+    font-weight: 400;
+    color: #64748b;
+}
+.coverage-track {
+    display: flex;
+    gap: 2px;
+    height: 28px;
+    min-width: 0;
+}
+.coverage-block {
+    border-radius: 4px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.coverage-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 0.82rem;
+    color: #64748b;
+}
+.coverage-legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+}
+@media (max-width: 720px) {
+    /* the blocks are too narrow for their labels; the legend has the numbers */
+    .coverage-block span { display: none; }
+    .coverage-block { padding: 0; }
+}
