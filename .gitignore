@@ -37,6 +37,5 @@ Aptfile
 runtime.txt
 bin/
 
-# Manuscript outputs
-manuscript/*.docx
-manuscript/*.pdf
+# Manuscript drafts and outputs (local only, never published)
+manuscript/
