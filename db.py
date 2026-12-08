@@ -100,6 +100,23 @@ def _ncbi_counted_where(alias="e"):
     return " AND ".join(parts) or "1"
 
 
+def _amr_counted_where(alias="amr"):
+    """SQL condition keeping only the amr rows on plasmids the platform counts.
+
+    The amr table also holds annotations for NCBI records that were set aside
+    as copies of a record already listed (see ``_ncbi_counted_where``).  Those
+    rows describe a plasmid counted under another accession, so a chart that
+    reads the whole table counts the same plasmid twice.
+    """
+    if not has_ncbi_extra():
+        return "1"
+    return (f"(EXISTS (SELECT 1 FROM nuccore n "
+            f"WHERE n.NUCCORE_ACC = {alias}.NUCCORE_ACC)"
+            f" OR EXISTS (SELECT 1 FROM ncbi_extra e "
+            f"WHERE e.accession = {alias}.NUCCORE_ACC "
+            f"AND {_ncbi_counted_where()}))")
+
+
 def ncbi_extra_counts():
     """(records in ncbi_extra, records counted as separate plasmids)."""
     if not has_ncbi_extra():
@@ -127,8 +144,10 @@ def overview_stats():
         JOIN taxonomy t ON n.TAXONOMY_UID = t.TAXONOMY_UID
         WHERE t.TAXONOMY_superkingdom LIKE 'Archaea%'
     """)
-    total_amr = scalar("SELECT COUNT(*) FROM amr WHERE drug_class IS NOT NULL AND drug_class != ''")
-    total_vir = scalar("SELECT COUNT(*) FROM amr WHERE drug_class IS NULL OR drug_class=''") or 0
+    total_amr = scalar(f"SELECT COUNT(*) FROM amr WHERE {_amr_counted_where()} "
+                       f"AND drug_class IS NOT NULL AND drug_class != ''")
+    total_vir = scalar(f"SELECT COUNT(*) FROM amr WHERE {_amr_counted_where()} "
+                       f"AND (drug_class IS NULL OR drug_class='')") or 0
     return {
         "total": total, "topology_circular": circular, "topology_linear": linear,
         "source_RefSeq": refseq or 0, "source_INSDC": insdc or 0,
@@ -180,10 +199,11 @@ def top_genera(limit=20):
 # ── AMR data ────────────────────────────────────────────────────────
 
 def amr_drug_class_counts():
-    rows = q("""
+    rows = q(f"""
         SELECT drug_class, COUNT(DISTINCT NUCCORE_ACC) AS cnt
         FROM amr
-        WHERE drug_class IS NOT NULL AND drug_class != ''
+        WHERE {_amr_counted_where()}
+          AND drug_class IS NOT NULL AND drug_class != ''
         GROUP BY drug_class
         ORDER BY cnt DESC
     """)
@@ -192,10 +212,11 @@ def amr_drug_class_counts():
 
 def amr_genes_with_class(limit=30):
     """Return top AMR genes with their drug class from the database."""
-    rows = q("""
+    rows = q(f"""
         SELECT gene_symbol, drug_class, COUNT(DISTINCT NUCCORE_ACC) AS cnt
         FROM amr
-        WHERE gene_symbol IS NOT NULL AND gene_symbol != ''
+        WHERE {_amr_counted_where()}
+          AND gene_symbol IS NOT NULL AND gene_symbol != ''
           AND drug_class IS NOT NULL AND drug_class != ''
         GROUP BY gene_symbol, drug_class
         ORDER BY cnt DESC
@@ -215,19 +236,21 @@ def amr_harmonized():
     """Resistance classes and genes on one vocabulary, split into
     antimicrobial, biocide and heavy-metal categories (see amr_harmonize)."""
     import amr_harmonize
-    rows = q("""
+    rows = q(f"""
         SELECT NUCCORE_ACC, gene_symbol, drug_class
         FROM amr
-        WHERE drug_class IS NOT NULL AND drug_class != ''
+        WHERE {_amr_counted_where()}
+          AND drug_class IS NOT NULL AND drug_class != ''
     """)
     return amr_harmonize.summarise(rows)
 
 
 def amr_gene_counts(limit=30):
-    rows = q("""
+    rows = q(f"""
         SELECT gene_symbol, COUNT(DISTINCT NUCCORE_ACC) AS cnt
         FROM amr
-        WHERE gene_symbol IS NOT NULL AND gene_symbol != ''
+        WHERE {_amr_counted_where()}
+          AND gene_symbol IS NOT NULL AND gene_symbol != ''
         GROUP BY gene_symbol
         ORDER BY cnt DESC
         LIMIT ?
@@ -1072,23 +1095,26 @@ def integron_analysis():
     Class 1 signature: qacEdelta1 + sul1 (3' conserved segment).
     """
     # Plasmids with integron markers
-    class1_total = scalar("""
+    class1_total = scalar(f"""
         SELECT COUNT(DISTINCT a1.NUCCORE_ACC) FROM amr a1
         JOIN amr a2 ON a1.NUCCORE_ACC = a2.NUCCORE_ACC
-        WHERE a1.gene_symbol = 'qacEdelta1' AND a2.gene_symbol = 'sul1'
+        WHERE {_amr_counted_where("a1")}
+          AND a1.gene_symbol = 'qacEdelta1' AND a2.gene_symbol = 'sul1'
     """) or 0
 
     qac_total = scalar(
-        "SELECT COUNT(DISTINCT NUCCORE_ACC) FROM amr WHERE gene_symbol='qacEdelta1'"
+        f"SELECT COUNT(DISTINCT NUCCORE_ACC) FROM amr "
+        f"WHERE {_amr_counted_where()} AND gene_symbol='qacEdelta1'"
     ) or 0
 
     # Gene cassettes within 5kb of qacEdelta1
-    cassette_genes = q("""
+    cassette_genes = q(f"""
         SELECT a2.gene_symbol AS gene, a2.drug_class AS drug_class,
                COUNT(DISTINCT a1.NUCCORE_ACC) AS cnt
         FROM amr a1
         JOIN amr a2 ON a1.NUCCORE_ACC = a2.NUCCORE_ACC
-        WHERE a1.gene_symbol = 'qacEdelta1' AND a2.gene_symbol != 'qacEdelta1'
+        WHERE {_amr_counted_where("a1")}
+          AND a1.gene_symbol = 'qacEdelta1' AND a2.gene_symbol != 'qacEdelta1'
           AND a2.gene_symbol != '' AND a1.input_gene_start IS NOT NULL
           AND a2.input_gene_start IS NOT NULL
           AND ABS(CAST(a1.input_gene_start AS INT) - CAST(a2.input_gene_start AS INT)) < 5000
