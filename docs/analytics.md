@@ -22,7 +22,7 @@ The Analytics tab provides confound decomposition to answer: **are regional diff
 
 **Method**: Heatmap of conjugative % for each (species, country) pair. Green = more conjugative, red = less.
 
-**Key finding**: *Escherichia* in China is 54% conjugative vs 35% in Germany — the effect persists within the same species, suggesting a real biological or sampling-context difference.
+**Key finding**: *Escherichia* in China is 53% conjugative vs 35% in Germany — the effect persists within the same species, suggesting a real biological or sampling-context difference.
 
 ## 2. Rarefaction Analysis
 
@@ -60,7 +60,9 @@ If "Country" ranks high after controlling for species, host source, and year →
 
 **Question**: Which resistance genes travel together?
 
-**Method**: Heatmap of pairwise gene co-occurrence on the same plasmid (minimum 100 co-occurrences). Reveals multi-drug resistance cassettes.
+**Method**: Heatmap of pairwise gene co-occurrence on the same plasmid (minimum 100 co-occurrences), counted on the plasmids the platform counts. Reveals multi-drug resistance cassettes.
+
+**Finding**: the strongest pair is qacEdelta1 + sul1, the 3' conserved segment of class 1 integrons, followed by the aminoglycoside-sulfonamide block aph(3'')-Ib + aph(6)-Id + sul2.
 
 ## 7. Integron & Gene Cassette Analysis
 
@@ -68,7 +70,7 @@ If "Country" ranks high after controlling for species, host source, and year →
 
 **Method**: Identify plasmids with qacEdelta1 + sul1 (class 1 integron 3' conserved segment). Map all genes within 5 kb of qacEdelta1.
 
-**Finding**: 5,371 plasmids carry class 1 integrons. Top cassettes: sul1, aadA2, dfrA12, arr-3, catB3, blaOXA-1. 74% on conjugative plasmids.
+**Finding**: the heading of the section gives the number of plasmids carrying a class 1 integron, counted live. Top cassettes: sul1, aadA2, dfrA12, arr-3, aac(6')-Ib-cr5, aadA5. Of those with replicon typing, 74% are conjugative.
 
 ## 8. Co-mobilization Analysis
 
@@ -104,12 +106,12 @@ Heatmap of observed co-location vs literature-known compatibility:
 
 **Question**: What genetic elements carry blaKPC, and are NTEKPC elements true transposons?
 
-**Method**: Analyse 4,800+ blaKPC-carrying plasmids. Map genes within 5 kb of blaKPC. Cross-reference with Inc groups and mobility.
+**Method**: Map the genes within 5 kb of blaKPC on every plasmid that carries it, and cross-reference with Inc groups and mobility. The heading of the section gives the number of such plasmids, counted live.
 
 **Key findings**:
-- blaTEM is the most common gene near blaKPC (192 plasmids) — part of NTEKPC-IId structure
-- 59% of KPC plasmids are conjugative (self-transmissible)
-- IncFIB/FII dominate, followed by IncN and IncL/M
+- TEM beta-lactamases are the most frequent genes near blaKPC, then blaCTX-M-65 — part of the NTEKPC-IId structure
+- of the KPC plasmids with replicon typing, 59% are conjugative (self-transmissible)
+- IncFII leads, then IncU, IncFIA and IncR
 - NTEKPC elements share structural features with classical transposons (IRs, TSDs, IS element associations), supporting their classification as true transposons
 
 ## 11. Integron ML & Transposon-AMR Correlations

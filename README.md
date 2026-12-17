@@ -3,7 +3,9 @@
 [![Python](https://img.shields.io/badge/Python-blue.svg)](https://www.python.org/)
 ![PlasmidNet](assets/logo.png)
 
-Interactive dashboard for exploring complete plasmids from [PLSDB 2025](https://ccb-microbe.cs.uni-saarland.de/plsdb2025/) and [NCBI Nucleotide](https://www.ncbi.nlm.nih.gov/nuccore/), kept in step with NCBI by an automatic sync and served from a local SQLite database.
+Interactive dashboard for exploring complete plasmids from [PLSDB 2025](https://ccb-microbe.cs.uni-saarland.de/plsdb2025/) and [NCBI Nucleotide](https://www.ncbi.nlm.nih.gov/nuccore/), each plasmid counted once and served from a local SQLite database.
+
+The same plasmid often reaches the two sources more than once: as a RefSeq record and its INSDC original, or under an unrelated accession with the same sequence. Those copies are flagged, left out of the totals, the charts and the exports, and still open in the Viewer with a note naming the record counted in their place. See [What's New](https://plasmidnet.readthedocs.io/en/latest/whatsnew.html).
 
 **Live**: [plasmidnet.org](https://plasmidnet.org) · **Documentation**: [plasmidnet.readthedocs.io](https://plasmidnet.readthedocs.io/en/latest/)
 
@@ -16,7 +18,7 @@ Interactive dashboard for exploring complete plasmids from [PLSDB 2025](https://
 | **AMR** | Resistance genes with harmonised classes (AMRFinderPlus + CARD), in separate charts for antimicrobials, biocides/QAC and heavy metals |
 | **Inc/MOB/IS** | Replicon types, predicted mobility, relaxase and MPF types, IS and transposon families |
 | **Correlations** | Resistance vs Inc group and mobility, heavy metals, phage, pMLST, virulence, toxin–antitoxin, QAC |
-| **Geography** | Global map, country comparison, temporal spread, host and source |
+| **Geography** | Global map with one dot per sampling location, sized by the number of plasmids; country comparison, temporal spread, host and source |
 | **Analytics** | UMAP, pling plasmid clusters (PLSDB plasmids only: bubble chart, host genera, table), matched comparisons, rarefaction, XGBoost + SHAP, temporal trends, integrons, co-mobilization, blaKPC context |
 | **API** | Explorer for the REST API |
 | **Viewer** | Plasmid map, comparison and sequence analysis (below) |
@@ -46,7 +48,7 @@ The comparison needs NCBI BLAST+ (`blastn`) on the `PATH`: `brew install blast` 
 | [NCBI Nucleotide](https://www.ncbi.nlm.nih.gov/nuccore/) | Complete plasmids beyond PLSDB (`ncbi_harvest.py`, `sync_ncbi.py`); GenBank records for the Viewer |
 | [pling PLSDB clusters](https://doi.org/10.5281/zenodo.23336685) (Frolova, Roberts & Iqbal) | Community and subcommunity of each PLSDB plasmid |
 
-`sync_ncbi.py` adds the plasmids NCBI released since its last run; a RefSeq record and its INSDC original count once. See [Database](https://plasmidnet.readthedocs.io/en/latest/database.html).
+`sync_ncbi.py` adds the plasmids NCBI released since its last run; a RefSeq record and its INSDC original count once. It is run by hand, or from the systemd timer in [`deploy/`](deploy/README.md) where that is wanted. A record it adds is compared by accession only, so a sequence already listed under an unrelated accession is found when the `curation/` pipeline is run again. See [Database](https://plasmidnet.readthedocs.io/en/latest/database.html).
 
 ## Deployment
 
@@ -61,7 +63,10 @@ PlasmidNet runs as a gunicorn service behind nginx on one Linux host. The system
 | `plasmid_compare.py` | BLASTn comparison, similarity, clustering, circular plot |
 | `amr_harmonize.py` | Harmonisation of resistance classes and gene symbols |
 | `seq_analysis.py` | Sequence analysis |
-| `build_db.py`, `ncbi_harvest.py`, `sync_ncbi.py`, `import_pling.py` | Building and updating the database |
+| `build_db.py`, `ncbi_harvest.py`, `sync_ncbi.py` | Building and updating the database |
+| `import_pling.py`, `import_curation.py`, `import_mobsuite_results.py` | Loading the pling clusters, the curation results and the typing of the NCBI plasmids |
+| `countries.py`, `fix_country.py` | Country names and the repair of the column in a database already built |
+| `data_loader.py` | GenBank records fetched from NCBI for the Viewer |
 | `curation/` | Offline pipeline: sequences, de-duplication, quality filters |
 | `deploy/` | systemd units and deployment notes |
 | `docs/` | Documentation (Read the Docs) |

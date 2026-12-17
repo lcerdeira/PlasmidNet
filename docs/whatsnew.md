@@ -41,6 +41,15 @@ Records added later by the [NCBI sync](database.md#keeping-up-with-ncbi) are
 checked by accession only. A new record with the sequence of a plasmid already
 listed is found when the curation pipeline is run again.
 
+The same rule now applies to what is counted *about* a plasmid. The
+resistance annotations of a record set aside as a copy describe a plasmid
+already listed, so the charts that read them counted it twice. The AMR tab,
+the harmonised vocabulary behind it, the class 1 integron counts, the gene
+co-occurrence heatmap, the blaKPC section and the totals of `GET /api/stats`
+now count each plasmid once. The figures in those charts are therefore lower
+than in earlier versions, and the ones in the pages here that quote a count
+were read again.
+
 Details: [One plasmid, two accessions](database.md#one-plasmid-two-accessions).
 
 ## pling plasmid clusters
@@ -113,6 +122,20 @@ each other; the number of plasmids at a place is now visible and the hover text
 gives the place, the count and the most frequent replicons.
 
 Details: [Dashboard Features](features.md#geography).
+
+## The country of a sample read correctly
+
+The location of a sample is written in two ways, and the country sits at
+opposite ends: `China,changchun` begins with it, a geocoded address ends with
+it. The country used to be taken from the front in both cases, so streets,
+buildings and hospitals were stored as countries, and the charts by country
+showed them. The country is now read from whichever end names one, against the
+INSDC list of country names; a location that names none leaves the field
+empty and nothing is guessed from the coordinates. A plasmid without a country
+keeps its coordinates and stays on the map.
+
+Details: [Sample locations](database.md#sample-locations). A database built
+before this needs `fix_country.py --apply` once.
 
 ## Faster pages
 
