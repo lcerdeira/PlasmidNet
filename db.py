@@ -1340,12 +1340,13 @@ def amr_cooccurrence(min_count=50):
     AMR gene co-occurrence: which resistance genes appear together
     on the same plasmid. Returns list of (gene1, gene2, count).
     """
-    rows = q("""
+    rows = q(f"""
         SELECT a1.gene_symbol AS gene1, a2.gene_symbol AS gene2,
                COUNT(DISTINCT a1.NUCCORE_ACC) AS cnt
         FROM amr a1
         JOIN amr a2 ON a1.NUCCORE_ACC = a2.NUCCORE_ACC
-        WHERE a1.gene_symbol < a2.gene_symbol
+        WHERE {_amr_counted_where("a1")}
+          AND a1.gene_symbol < a2.gene_symbol
           AND a1.drug_class != '' AND a2.drug_class != ''
           AND a1.gene_symbol != '' AND a2.gene_symbol != ''
         GROUP BY a1.gene_symbol, a2.gene_symbol
@@ -1481,19 +1482,20 @@ def is_family_by_inc():
 def kpc_context_analysis():
     """Analyse the genetic context around blaKPC genes database-wide."""
     # KPC variants
-    variants = q("""
+    variants = q(f"""
         SELECT gene_symbol, COUNT(DISTINCT NUCCORE_ACC) as cnt
-        FROM amr WHERE gene_symbol LIKE '%KPC%'
+        FROM amr WHERE {_amr_counted_where()} AND gene_symbol LIKE '%KPC%'
         GROUP BY gene_symbol ORDER BY cnt DESC LIMIT 20
     """)
 
     # Gene context (within 5kb)
-    context = q("""
+    context = q(f"""
         SELECT a2.gene_symbol AS gene, a2.drug_class,
                COUNT(DISTINCT a1.NUCCORE_ACC) AS cnt
         FROM amr a1
         JOIN amr a2 ON a1.NUCCORE_ACC = a2.NUCCORE_ACC
-        WHERE a1.gene_symbol LIKE '%KPC%' AND a2.gene_symbol NOT LIKE '%KPC%'
+        WHERE {_amr_counted_where("a1")}
+          AND a1.gene_symbol LIKE '%KPC%' AND a2.gene_symbol NOT LIKE '%KPC%'
           AND a2.gene_symbol != ''
           AND a1.input_gene_start IS NOT NULL AND a2.input_gene_start IS NOT NULL
           AND ABS(CAST(a1.input_gene_start AS INT) - CAST(a2.input_gene_start AS INT)) < 5000
@@ -1522,7 +1524,8 @@ def kpc_context_analysis():
         GROUP BY t.predicted_mobility ORDER BY cnt DESC
     """)
 
-    total_kpc = scalar("SELECT COUNT(DISTINCT NUCCORE_ACC) FROM amr WHERE gene_symbol LIKE '%KPC%'")
+    total_kpc = scalar(f"SELECT COUNT(DISTINCT NUCCORE_ACC) FROM amr "
+                       f"WHERE {_amr_counted_where()} AND gene_symbol LIKE '%KPC%'")
 
     return {
         "total": total_kpc,
@@ -1566,7 +1569,11 @@ def integron_ml_features():
 
 
 def transposon_amr_cooccurrence():
-    """Which IS families co-occur with which AMR drug classes. SQL-based."""
+    """Which IS families co-occur with which AMR drug classes. SQL-based.
+
+    No ``_amr_counted_where``: ``pgap_features`` holds PLSDB plasmids only,
+    so the join already leaves out the records set aside as copies.
+    """
     import re as re_mod
     # Use SQL JOIN to avoid loading everything into Python
     rows = q("""
